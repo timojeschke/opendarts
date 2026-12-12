@@ -1,0 +1,133 @@
+// Profil: Abschnitt TRAININGSDATEN (Schalter, Zähler, Löschen) gegen das echte Skript aus profil.html.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { inlineSkripte, funktion, lies } from './hilfe.mjs';
+import { SpracheDe as Sprache } from './sprache-de.mjs';
+
+const seite = lies('profil.html');
+const skript = inlineSkripte(seite).find((s) => s.code.includes('function tdSchalten')).code;
+
+class El {
+  constructor() { this.text = ''; this.attr = {}; this.hidden = false; this.disabled = false; this.onclick = null; this.klassen = new Set(); this.fokus = 0; }
+  set textContent(v) { this.text = String(v); }
+  get textContent() { return this.text; }
+  setAttribute(n, v) { this.attr[n] = String(v); }
+  focus() { this.fokus++; }
+  get classList() { return { toggle: (k, an) => { an ? this.klassen.add(k) : this.klassen.delete(k); }, add: (k) => this.klassen.add(k), remove: (k) => this.klassen.delete(k) }; }
+}
+const IDS = ['abTd', 'tdSchalter', 'tdStand', 'tdAnzahl', 'tdZaehler', 'tdLoeschen', 'mTd', 'mTdDlg', 'tdOk', 'tdAb', 'abFreunde', 'pBild', 'pSpitz', 'pVoll', 'pKonto', 'bBearb', 'bFreunde'];
+const fluss = async () => { for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); };
+
+function baue({ anfrage, ich = { konto: 'timo' }, profil = { konto: 'timo' } } = {}) {
+  const el = Object.fromEntries(IDS.map((i) => [i, new El()]));
+  const aufrufe = [], dialoge = [];
+  const Konto = {
+    _anfrage: async (...a) => { aufrufe.push(JSON.parse(JSON.stringify(a))); return anfrage(...a); },
+    meinProfil: async () => profil, kontoProfil: async () => profil, avatar() {},
+  };
+  const ctx = { Konto, EL: el, aufrufe, dialoge, Number, Object, String, console, ICH: ich, Sprache };
+  vm.createContext(ctx);
+  const block = skript.slice(skript.indexOf('const TD_FASSUNG'), skript.indexOf('// ---------- Gekoppelte Geräte ('));
+  const code = `const $=id=>EL[id];let konto='',PROFIL=null;
+const offen=id=>dialoge.push('auf:'+id), zu=id=>dialoge.push('zu:'+id);
+${block}
+async ${funktion(skript, 'kopfZeigen')}
+({tdLaden,kopfZeigen,setKonto:v=>{konto=v}})`;
+  return { el, aufrufe, dialoge, ...vm.runInContext(code, ctx, { filename: 'profil.html' }) };
+}
+const Fehler = (code) => Object.assign(new Error('x'), { code });
+
+test('profil.html: Abschnitt hat Schalter mit role=switch, Erklärtext wörtlich, Zähler und Löschknopf', () => {
+  assert.match(seite, /<section class="abschnitt" id="abTd" hidden><div class="td-kopf"><h2>TRAININGSDATEN<\/h2>/);
+  assert.match(seite, /id="tdSchalter" role="switch" aria-checked="false"/);
+  assert.ok(seite.includes('Bei deinen Würfen speichert die Seite die drei Kamerabilder des Boards und das Ergebnis. Damit trainieren wir eine eigene Dart-Erkennung. Auf den Bildern ist nur die Scheibe zu sehen, ggf. auch deine Hand. Du kannst jederzeit widerrufen und alles löschen.'));
+  assert.match(seite, /AUFNAHMEN GESPENDET/);
+  assert.match(seite, /id="tdLoeschen" disabled>MEINE AUFNAHMEN LÖSCHEN/);
+  assert.ok(seite.indexOf('id="abStimme"') < seite.indexOf('id="abTd"') && seite.indexOf('id="abTd"') < seite.indexOf('id="abGeraete"'), 'Platz zwischen Caller-Stimme und Geräten');
+  assert.match(seite, /\.schalter:focus-visible/, 'sichtbarer Fokus');
+  assert.doesNotMatch(seite, /#abTd\s*\{[^}]*display|\.td-[a-z]+\s*\{[^}]*display:\s*none/, 'kein display, das hidden überschreibt');
+});
+
+test('Laden: AN mit Zähler in deutscher Schreibweise, Löschknopf aktiv', async () => {
+  const { el, tdLaden, aufrufe } = baue({ anfrage: async () => ({ an: true, seit: 1, fassung: 1, anzahl: 1284 }) });
+  await tdLaden();
+  assert.deepEqual(aufrufe[0], ['GET', 'ich/trainingsdaten']);
+  assert.equal(el.tdSchalter.attr['aria-checked'], 'true');
+  assert.equal(el.tdStand.text, 'AN');
+  assert.equal(el.tdAnzahl.text, '1.284');
+  assert.equal(el.tdLoeschen.disabled, false);
+});
+
+test('Laden: AUS mit 0 Aufnahmen, Löschknopf gesperrt', async () => {
+  const { el, tdLaden } = baue({ anfrage: async () => ({ an: false, seit: null, fassung: 1, anzahl: 0 }) });
+  await tdLaden();
+  assert.equal(el.tdSchalter.attr['aria-checked'], 'false');
+  assert.equal(el.tdStand.text, 'AUS');
+  assert.equal(el.tdAnzahl.text, '0');
+  assert.equal(el.tdLoeschen.disabled, true);
+});
+
+test('Laden schlägt fehl: Meldung sichtbar', async () => {
+  const { el, tdLaden } = baue({ anfrage: async () => { throw Fehler(500); } });
+  await tdLaden();
+  assert.match(el.mTd.text, /nicht geladen/);
+});
+
+test('Umschalten sendet PUT mit an und fassung 1 und zeigt AN', async () => {
+  const { el, tdLaden, aufrufe } = baue({ anfrage: async (m, p, d) => (m === 'PUT' ? { an: d.an, anzahl: 3 } : { an: false, anzahl: 3 }) });
+  await tdLaden(); el.tdSchalter.onclick(); await fluss();
+  assert.deepEqual(aufrufe[1], ['PUT', 'ich/trainingsdaten', { an: true, fassung: 1 }]);
+  assert.equal(el.tdSchalter.attr['aria-checked'], 'true');
+  assert.equal(el.tdStand.text, 'AN');
+  assert.equal(el.tdSchalter.disabled, false);
+  el.tdSchalter.onclick(); await fluss();
+  assert.deepEqual(aufrufe[2], ['PUT', 'ich/trainingsdaten', { an: false, fassung: 1 }]);
+  assert.equal(el.tdStand.text, 'AUS');
+});
+
+test('Fehler beim Umschalten: Schalter springt zurück und Meldung erscheint', async () => {
+  for (const [code, muster] of [[500, /nicht geklappt/], [0, /nicht geklappt/], [409, /Text hat sich geändert/]]) {
+    const { el, tdLaden } = baue({ anfrage: async (m) => { if (m === 'PUT') throw Fehler(code); return { an: false, anzahl: 5 }; } });
+    await tdLaden(); el.tdSchalter.onclick(); await fluss();
+    assert.equal(el.tdSchalter.attr['aria-checked'], 'false', `Code ${code}`);
+    assert.equal(el.tdStand.text, 'AUS');
+    assert.equal(el.tdAnzahl.text, '5');
+    assert.match(el.mTd.text, muster);
+    assert.equal(el.tdSchalter.disabled, false);
+  }
+});
+
+test('Löschen: Knopf öffnet nur den Dialog, DELETE erst nach Bestätigung, danach Zähler 0', async () => {
+  const { el, tdLaden, aufrufe, dialoge } = baue({ anfrage: async (m) => (m === 'DELETE' ? { geloescht: 7 } : { an: true, anzahl: 7 }) });
+  await tdLaden(); el.tdLoeschen.onclick(); await fluss();
+  assert.deepEqual(dialoge, ['auf:dlgTd']);
+  assert.ok(!aufrufe.some((a) => a[0] === 'DELETE'), 'ohne Bestätigung kein DELETE');
+  assert.equal(el.tdAb.fokus, 1, 'Fokus auf ABBRECHEN');
+  el.tdOk.onclick(); await fluss();
+  assert.deepEqual(aufrufe.at(-1), ['DELETE', 'ich/trainingsdaten', {}]);
+  assert.equal(el.tdAnzahl.text, '0');
+  assert.equal(el.tdLoeschen.disabled, true);
+  assert.equal(el.tdSchalter.attr['aria-checked'], 'true', 'Schalter bleibt unberührt');
+  assert.deepEqual(dialoge, ['auf:dlgTd', 'zu:dlgTd']);
+});
+
+test('Löschen schlägt fehl: Dialog bleibt offen, Zähler bleibt, Meldung im Dialog', async () => {
+  const { el, tdLaden, dialoge } = baue({ anfrage: async (m) => { if (m === 'DELETE') throw Fehler(500); return { an: true, anzahl: 7 }; } });
+  await tdLaden(); el.tdLoeschen.onclick(); el.tdOk.onclick(); await fluss();
+  assert.equal(el.tdAnzahl.text, '7');
+  assert.match(el.mTdDlg.text, /Löschen hat nicht geklappt/);
+  assert.equal(el.tdOk.disabled, false);
+  assert.ok(!dialoge.includes('zu:dlgTd'));
+});
+
+test('Eigenes Profil: Abschnitt sichtbar und Daten werden geladen; fremdes Profil: ausgeblendet, keine Anfrage', async () => {
+  const eigen = baue({ anfrage: async () => ({ an: false, anzahl: 2 }) });
+  eigen.el.abTd.hidden = true; await eigen.kopfZeigen(); await fluss();
+  assert.equal(eigen.el.abTd.hidden, false);
+  assert.equal(eigen.aufrufe.length, 1);
+  const fremd = baue({ anfrage: async () => ({ an: true, anzahl: 9 }), profil: { konto: 'lena' } });
+  fremd.setKonto('lena'); fremd.el.abTd.hidden = false; await fremd.kopfZeigen(); await fluss();
+  assert.equal(fremd.el.abTd.hidden, true);
+  assert.equal(fremd.aufrufe.length, 0);
+});

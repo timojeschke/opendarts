@@ -1,0 +1,10 @@
+graphify-out/
+node_modules/
+.claude/
+__pycache__/
+*.db
+*.db-wal
+*.db-shm
+dist/
+api/testdaten/
+.env

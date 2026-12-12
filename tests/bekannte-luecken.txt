@@ -1,0 +1,2 @@
+# Dateien, auf die eine Seite verweist, die aber (noch) nicht im Repo liegen. Eine Datei pro Zeile.
+# Neue Lücken lassen tests/links.test.mjs rot werden; ist die Datei da, den Eintrag löschen.

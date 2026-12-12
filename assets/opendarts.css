@@ -1,0 +1,106 @@
+/* OpenDarts: Gestaltung der App (Variante B „ganz dunkel“). Liegt in jeder Seite nach dem Seiten-CSS und überschreibt dessen Variablen und Flächen. Schriften: Barlow Condensed und Archivo, selbst gehostet (assets/fonts, OFL). */
+/* Variante A: Webseite 1:1. Farben, Schriften, Logo und Kopfleiste wie opendarts-web (tokens.css, style.css). */
+:root{--neig:none;--flaeche:#17191d;--linie:#2c2f35;--linie2:#3b3e45;--grau-hell:#b4b3ad}
+.neigung{transform:none!important}
+.kopfleiste{height:68px!important;padding:0 clamp(16px,4vw,24px)!important;gap:12px!important;border-bottom:1px solid var(--linie);background:var(--schwarz)}
+.kopfleiste::after{display:none!important}
+.logo{width:38px!important;height:38px!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.verein{font-size:28px!important;letter-spacing:.04em;font-weight:800}
+.verein b{font-weight:800;color:var(--weiss)}
+.verein .gr,.verein span span{color:var(--rot)!important}
+.band-g,.band-r{display:none!important}
+h1{letter-spacing:.01em}
+h1 .rot,h1 .gruen{color:var(--rot)}
+.liste{border-top:1px solid var(--linie)!important}
+.kat .ktitel em,.spiel .nr span{color:inherit}
+.kat .ktitel em{color:var(--rot)}
+.kat .knr,.kat .kspiele,.kat .pfeil,.spiel .stand{letter-spacing:.06em}
+button{letter-spacing:.03em}
+#btnNext{letter-spacing:.01em}
+button.schalter i{background:var(--rot)}
+.karte .logo{width:64px!important;height:64px!important;margin:0 0 24px!important}
+button,.los{font-weight:800}
+button[type=submit],#bAnmelden,.los{border-radius:0}
+.deko .ring,.deko .raster{display:none}
+footer,.fuss{letter-spacing:.08em;color:var(--grau2)}
+.ergebnis .b-logo{background:var(--schwarz)!important;border:1px solid var(--linie)}
+.schalter[aria-checked="true"] i{background:var(--rot)!important}
+@media (max-width:480px){#btnNext{font-size:17px!important;letter-spacing:0!important;padding-left:16px!important;padding-right:16px!important}}
+#titel em{color:var(--weiss)!important}
+main>h1{margin-bottom:clamp(20px,3vw,32px)}
+.rl-zeile span.s,.rl-zeile span.l{font-size:34px!important}
+.rl-kopf,.rl-zeile{gap:20px!important}
+/* Variante B: dunkle Flächen statt heller Anzeigetafel, Rot nur als Akzent (Spieler am Zug, Hauptknopf). */
+:root{--flaeche:#14161a;--linie:#262a30}
+body{background:radial-gradient(120% 70% at 50% -10%,#1a1d22 0,#0c0d0f 60%) fixed,#0c0d0f}
+.kopfleiste{background:rgba(12,13,15,.9)!important}
+.logo{width:28px!important;height:28px!important;border-radius:0!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important}
+/* Logo ohne Kasten; nur der Tastatur-Fokus bekommt einen dezenten Ring. */
+a.logo:focus{outline:none}a.logo:focus-visible{outline:2px solid var(--rot);outline-offset:4px;border-radius:4px!important}
+.tafel{background:var(--flaeche)!important;color:var(--weiss)!important;border:1px solid var(--linie);border-left:0}
+.tafel-deko g{stroke:#f3f2ee!important}
+.tafel .oben b,.tafel .rest,.tafel .rest *{color:var(--weiss)}
+.tafel-stand{border-top:1px solid var(--linie2)!important;border-bottom:1px solid var(--linie)!important}
+.tafel-stand .ts i,.tafel-stand .ts.dran{color:var(--weiss)!important}
+.tafel-stand .ts{color:var(--grau)!important}
+.tafel-stand .ts+.ts{border-left-color:var(--linie)!important}
+.unter .stand-info{color:var(--grau)!important}
+.rl-zeile.dran{background:#14161a!important}
+.kat{border-bottom-color:var(--linie)}
+.kat:hover,.kat:focus-visible{background:#101215}
+@media (min-width:641px){.kat{padding-left:12px!important;padding-right:12px!important}}
+.wuerfe{background:#1d2025!important;border-top:1px solid var(--linie)}
+.wurf+.wurf{border-left:1px solid var(--linie2)!important}
+.wurf.dran::after{background:var(--rot)!important}
+.pfeile i.leer{background:#33363c}
+.pfeile .zaehler small,.tafel .oben small{color:var(--grau)!important}
+.deko .ring{display:block;opacity:.05}
+.deko .ring g{stroke:#f3f2ee}
+input{background:#101215!important;border-color:#2c3037!important}
+@media (max-width:640px){.kat{padding-top:18px!important;padding-bottom:18px!important}}
+button[type=submit],.pri,.los:hover,.wuerfe{color:#fff!important}
+.wurf small{opacity:1!important}
+@media (min-width:641px) and (max-width:1100px){.modus-info{white-space:normal!important;line-height:1.25;font-size:12px!important;letter-spacing:1px!important}}
+.rl-zeile span.s,.rl-zeile span.l,.rl-zeile span.r{font-size:34px!important;line-height:1!important;transform:none!important}
+/* Kamerastatus im 4:3-Kopf: Barlow Condensed ist breiter als Bebas Neue, „AUTODARTS NICHT GEFUNDEN“ brauchte 232 px und wurde bei 230 px Höchstbreite abgeschnitten. */
+@media (max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px){.status{max-width:290px}}
+/* Knopfinhalt hält seitlich mindestens 16 px zum Rand (Barlow Condensed ist breiter als die alten Schriften). */
+.knopf.klein,button.aw-knopf{padding-left:16px!important;padding-right:16px!important}
+.spiel .los{padding-left:16px;padding-right:16px}
+/* Segmentwahl (Startwert, Check-out, Reihenfolge …): passt eine Zeile nicht, bricht die Wahl in eine zweite Zeile um; Linien bleiben zwischen allen Feldern. */
+.segmente{display:flex!important;flex-wrap:wrap;gap:1px;padding:1px;background:var(--linie2);border:0!important}
+.segmente button{flex:1 1 auto;padding-left:16px;padding-right:16px;background:var(--flaeche);border-left:0!important}
+@media (max-width:375px){#btnNext{font-size:16px!important}}
+/* Kontrast ≥ 4,5:1 auf dem dunklen Hintergrund: graue Kleinschrift heller, Weiß-Anteile auf Grün und Rot kräftiger */
+.unter,.kennzahl small,.ziel small,.pfeile .zaehler small{color:var(--grau2)}
+.weg small,.weg>small{opacity:1}
+.weg .co span,.weg .co.fort span.fd,.weg .co span.hz,.weg .co b{color:rgba(255,255,255,.88)}
+.weg .co span:first-of-type{color:var(--weiss)}
+.weg .co span.hz.fertig{color:var(--weiss)}
+.atc-leiste i{color:#666}
+.atc-leiste i.ok{color:var(--weiss)}
+.segmente button.an,.avatar,.bb-zeile.kopf .jetzt,.atc-leiste i.jetzt{background:#c81f26}
+#restL,#stLbl,.rest-l,.stLbl{color:var(--grau2)}
+.ergebnis .bust small{color:#5c5c5c}
+.sh-marken i{color:#666}
+.sh-marken i.ok,.sh-marken i.jetzt{color:var(--weiss)}
+.weg em{opacity:1}
+.sh-marken i.ok{background:#c81f26}
+#pSub.unter{white-space:normal;overflow:visible;text-overflow:clip}
+/* Kalibrier-Banner (Variante B): dunkle Fläche, Rot nur als Rahmen und Ring */
+.kal-box{background:var(--flaeche);border:2px solid var(--rot);box-shadow:0 0 0 100vmax rgba(12,13,15,.7)}
+.kal-ring::before{background:conic-gradient(var(--rot) 0 20%,transparent 0 25%,var(--weiss) 0 45%,transparent 0 50%,var(--rot) 0 70%,transparent 0 75%,var(--weiss) 0 95%,transparent 0)}
+.kal-ring svg{color:var(--rot)}
+/* Ausbullen-Dialog: Knopfinhalt hält auf dem Handy 16 px zum Rand */
+@media (max-width:430px){#ausDlg .aus-knoepfe button{font-size:18px!important;letter-spacing:.5px!important;padding:0 16px!important}}
+/* Druck-Feedback: Jedes klickbare Element rückt beim Drücken sichtbar ein. Vorbild ist das alte Muster scale(.985) mit etwas hellerem Hintergrund; es gilt zentral für Knöpfe, Segmente, Stepper, Chips, Zeilen, Würfe, Regler-Symbole und Dialogknöpfe. Animiert werden nur transform, opacity und background-color. Das Kürzel #_ hebt die Spezifität über die Hover-Regeln der Seiten, damit die Druckfarbe auch dann gilt, wenn die Maus schon auf dem Knopf liegt. Bewusst ohne Feedback: deaktivierte Knöpfe, native Eingaben (Text, Auswahlliste; Regler färben ihren Griff) und das ganzflächige Ergebnis-Overlay. */
+:where(button,a[href],[role=button],[role=tab],[role=switch],summary,.kat,.spiel,.wurf,.regler svg,label:has(>input[type=checkbox],>input[type=radio])){-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,background-color .12s,opacity .12s}
+:is(button,a[href],[role=button],[role=tab],[role=switch],summary,.kat,.spiel,.wurf,.regler svg,label:has(>input[type=checkbox],>input[type=radio])):not(:disabled,[aria-disabled=true],.aus,#_):active{transform:scale(.985);background-color:#23262c}
+:is(.rot,.pri,.warnung,.segmente button.an,.los.raus,.linkfeld button,[type=submit]):not(:disabled,[aria-disabled=true],#_):active{background-color:#f2444a}
+:is(.knopf:not(.rot,.klein),.wurf.korr):not(:disabled,[aria-disabled=true],#_):active{background-color:#dcdbd6}
+/* Eigene Auswahlliste (assets/auswahl.js) setzt Fläche und transform mit !important; die Druckfarbe muss darüber liegen. */
+button.aw-knopf:not(:disabled,#_):active{background-color:#23262c!important;transform:scale(.985)!important}
+.aw-liste li:active:not(#_){background-color:#23262c}
+.regler input:active::-webkit-slider-thumb{background:var(--rot)}
+.regler input:active::-moz-range-thumb{background:var(--rot)}
+@media (prefers-reduced-motion:reduce){:is(button,a[href],[role=button],[role=tab],[role=switch],summary,.kat,.spiel,.wurf,.regler svg,label:has(>input[type=checkbox],>input[type=radio])):not(:disabled,[aria-disabled=true],.aus):active{transform:none!important}button.aw-knopf:not(:disabled,#_):active{transform:none!important}}

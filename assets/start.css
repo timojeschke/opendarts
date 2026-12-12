@@ -1,0 +1,30 @@
+/* Startseite „Spiel wählen“: Variante B, Kacheln 2×2.
+   Geladen nur von index.html, nach opendarts.css. Regeln für main, .liste und h1 sind auf die Startseite (.liste mit .kat) begrenzt,
+   damit checkout.html, scoring.html und party.html mit ihren .liste/.spiel-Zeilen unverändert bleiben. */
+.app>main:has(>.liste>.kat){max-width:1700px;padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px);padding-bottom:clamp(10px,2dvh,24px)}
+.app>main:has(>.liste>.kat)>h1{margin-bottom:clamp(10px,2dvh,24px)}
+main>.liste:has(>.kat){display:flex;flex-direction:column;gap:clamp(10px,1.6dvh,20px);padding-right:0;border-top:0!important}
+.kat{animation-fill-mode:backwards;flex:1 1 auto;display:grid;grid-template-columns:clamp(40px,5dvh,64px) minmax(0,1fr) auto!important;grid-template-areas:"nr info pfeil";align-items:center;gap:8px 12px!important;padding:clamp(8px,1.4dvh,24px) clamp(16px,2vw,32px)!important;background:#14161a;border:1px solid var(--linie)!important}
+.kat:hover,.kat:focus-visible{background:#181b20;border-color:var(--rot)!important}
+.kat .knr{grid-area:nr;font-size:clamp(24px,3.6dvh,40px)}
+.kat>div:nth-child(2){grid-area:info;min-width:0}
+.kat .pfeil{grid-area:pfeil;grid-column:auto;font-size:clamp(18px,2.6dvh,26px)!important;gap:10px!important;color:var(--weiss)}
+.kat .ktitel{font-size:clamp(32px,min(7vw,7.4dvh),76px)}
+.kat .kspiele{gap:8px 10px;margin-top:clamp(8px,1.4dvh,16px);font-size:clamp(15px,min(2.6vw,2.2dvh),22px)}
+.kat .kspiele{clip-path:none}
+.kat .kspiele span+span::before{display:none}
+.kat .kspiele span,.kat .kspiele span+span{box-shadow:none;border:1px solid var(--linie2);margin:0;padding:.3em .75em;background:#0c0d0f;color:var(--grau)}
+@media (min-width:900px) and (orientation:landscape){
+  main>.liste:has(>.kat){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(min-content,1fr))}  /* min-content: Kachel wächst mit ihren Chips statt überzulaufen (Abmelde-Band kostet Höhe) */
+  .kat{min-height:0;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto 1fr;grid-template-areas:"nr pfeil" "info info";align-items:start;padding:clamp(14px,2.2dvh,30px) clamp(16px,2vw,32px)!important}
+  .kat>div:nth-child(2){align-self:start}
+  .kat .ktitel{font-size:clamp(34px,min(5vw,10dvh),110px)}
+  .kat .kspiele{font-size:clamp(14px,min(1.7vw,2.3dvh),28px)}
+}
+@media (max-width:640px){
+  .app>main:has(>.liste>.kat){padding-left:12px;padding-right:12px}
+  .app>main:has(>.liste>.kat)>h1{padding:0 4px}
+  .kat{padding:10px 16px!important;grid-template-columns:34px minmax(0,1fr) auto!important}
+  .kat .knr{font-size:22px}
+  .kat .pfeil{font-size:0!important;gap:0!important}
+}

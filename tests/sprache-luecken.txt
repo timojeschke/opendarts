@@ -1,0 +1,3 @@
+# Markup-Texte, Attribute und Sprache.t-Texte, die noch keinen Eintrag in assets/sprache-en.js haben. Ein Text pro Zeile, sortiert.
+# Wer Texte übersetzt, streicht die Zeilen (oder erzeugt die Liste neu: node tests/sprache-quelle.mjs --luecken).
+# tests/sprache.test.mjs wird rot, wenn ein Eintrag inzwischen übersetzt ist oder nicht mehr im Quelltext steht.

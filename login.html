@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Anmelden · OpenDarts</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
+<script src="/assets/sprache.js"></script>
+<script src="/assets/sprache-en.js"></script>
+<style>
+@font-face{font-family:"Barlow Condensed";src:url("/assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Archivo";src:url("/assets/fonts/archivo-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--schwarz:#0c0d0f;--weiss:#f3f2ee;--rot:#e3242b;--gruen:#0f7a3e;--rot-hell:#ff6b70;--gruen-hell:#3ad16a;--linie:#262626;--linie2:#3a3a3a;--grau:#b4b3ad;--grau2:#85847e;
+  --hl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--zahl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--text:"Archivo",system-ui,sans-serif;--neig:skewX(-9.4deg)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--schwarz);color:var(--weiss);font-family:var(--text);overflow-x:hidden}
+.deko{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deko .ring{position:absolute;right:-18vmin;top:4vmin;width:100vmin;height:100vmin;opacity:.06}
+.deko .raster{position:absolute;width:168px;height:126px;background-size:14px 14px}
+.deko .raster.r{top:24px;right:16px;background-image:radial-gradient(var(--rot) 2px,transparent 2.4px)}
+.deko .raster.g{bottom:16px;left:16px;background-image:radial-gradient(var(--gruen) 2px,transparent 2.4px)}
+main{position:relative;z-index:1;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.karte{width:100%;max-width:440px}
+.logo{display:flex;align-items:center;justify-content:center;width:112px;height:112px;padding:6px;margin:0 0 28px;border-radius:50%;background:var(--weiss);box-shadow:0 8px 26px rgba(227,36,43,.25)}
+.logo img{width:100%;height:100%;object-fit:contain}
+h1{margin:0;font-family:var(--hl);font-weight:400;font-size:clamp(48px,11vw,72px);line-height:.95;text-transform:uppercase}
+h1 span{display:inline-block;transform:var(--neig)} h1 em{font-style:normal;color:var(--rot)}
+.band-g{width:fit-content;margin:18px 0 34px -6px;padding:9px 44px 9px 30px;background:var(--gruen);clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);font-family:var(--zahl);font-size:20px;letter-spacing:4px}
+form{border-top:2px solid var(--weiss)}
+label{display:block;padding:18px 0 0;font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau)}
+input{display:block;width:100%;min-height:52px;margin:8px 0 0;padding:0 14px;background:#0c0c0c;border:1px solid var(--linie2);border-radius:0;color:var(--weiss);font:500 17px var(--text);outline:none;transition:border-color .15s}
+input:focus{border-color:var(--weiss)}
+.meldung{min-height:22px;margin:16px 0 0;font-size:14px;line-height:1.5;color:var(--rot-hell)}
+.meldung.ok{color:var(--gruen-hell)}
+button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:18px 0 0;border:0;background:var(--rot);color:var(--weiss);font-family:var(--zahl);font-size:24px;letter-spacing:2px;cursor:pointer;transition:transform .12s ease-out,background-color .18s}
+button:hover{background:#f0393f} button:active{transform:scale(.985)} button:disabled{opacity:.55;cursor:default}
+button:focus{outline:none} button:focus-visible,input:focus-visible{outline:2px solid var(--weiss);outline-offset:3px}
+.fuss{margin-top:26px;font-family:var(--zahl);font-size:16px;letter-spacing:2px;color:var(--grau2)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Schalter im Seitenstil (wie in den Spielen), kein Browser-Haken */
+button.schalter{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:auto;min-height:44px;margin:16px 0 0;padding:0;background:transparent;border:0;
+  font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau);text-align:left;cursor:pointer;transform:none}
+button.schalter:hover{background:transparent;color:var(--weiss)}
+/* Umschalter zwischen Passwort und Koppel-Code */
+button.umschalter{display:block;width:auto;min-height:44px;margin:22px 0 0;padding:0;background:transparent;border:0;border-bottom:1px solid var(--linie2);
+  font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau);text-align:left;cursor:pointer;transform:none}
+button.umschalter:hover{background:transparent;color:var(--weiss);border-bottom-color:var(--weiss)}
+input.codefeld{min-height:76px;text-align:center;font:400 36px var(--hl);letter-spacing:.2em;text-indent:.2em}
+.schalter i{position:relative;flex:none;width:44px;height:24px;background:var(--linie2);transition:background .2s}
+.schalter i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:var(--weiss);transition:transform .2s}
+.schalter[aria-checked="true"] i{background:var(--gruen)}
+.schalter[aria-checked="true"] i::after{transform:translateX(20px)}
+/* Weitere Ansichten: Registrieren, Passwort vergessen */
+.nebenlinks{display:flex;flex-wrap:wrap;gap:0 28px;margin:14px 0 0}
+.nebenlinks a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau);text-decoration:none}
+.nebenlinks a:hover{color:var(--weiss)} a:focus{outline:none} a:focus-visible{outline:2px solid var(--weiss);outline-offset:3px}
+.hinweis{margin:16px 0 0;font-size:14px;line-height:1.6;color:var(--grau)}
+input.code{font-family:var(--zahl);font-size:34px;letter-spacing:12px;text-align:center}
+</style>
+<link rel="stylesheet" href="/assets/vollbild.css">
+<link rel="stylesheet" href="/assets/opendarts.css">
+</head>
+<body>
+<div class="deko" aria-hidden="true">
+  <svg class="ring" viewBox="-100 -100 200 200"><g fill="none" stroke="#fff" stroke-width=".6"><circle r="96"/><circle r="80"/><circle r="50"/><circle r="45"/><circle r="8"/><circle r="3"/>
+    <path d="M15.0 -94.8L-15.0 94.8M43.6 -85.5L-43.6 85.5M67.9 -67.9L-67.9 67.9M85.5 -43.6L-85.5 43.6M94.8 -15.0L-94.8 15.0M94.8 15.0L-94.8 -15.0M85.5 43.6L-85.5 -43.6M67.9 67.9L-67.9 -67.9M43.6 85.5L-43.6 -85.5M15.0 94.8L-15.0 -94.8"/></g></svg>
+  <div class="raster r"></div><div class="raster g"></div>
+</div>
+<main>
+  <div class="karte">
+    <div class="logo"><img src="/assets/OpenDarts-Logo.svg" alt="OpenDarts"></div>
+    <h1 id="titel"><span>Anmelden<em>.</em></span></h1>
+
+    <form id="fLogin" autocomplete="on" novalidate>
+      <label for="benutzer">BENUTZERNAME</label>
+      <input id="benutzer" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64">
+      <label for="passwort">PASSWORT</label>
+      <input id="passwort" name="password" type="password" autocomplete="current-password" required maxlength="200">
+      <button type="button" class="schalter" id="bleiben" role="switch" aria-checked="true"><i></i><span>AUF DIESEM GERÄT ANGEMELDET BLEIBEN</span></button>
+      <div class="meldung" id="mLogin" role="alert"></div>
+      <button type="submit" id="bLogin">ANMELDEN</button>
+      <div class="nebenlinks"><a href="#registrieren">REGISTRIEREN</a><a href="#vergessen">PASSWORT VERGESSEN</a></div>
+      <button type="button" class="umschalter" id="zuKoppeln">MIT CODE KOPPELN</button>
+    </form>
+
+    <form id="fKoppeln" autocomplete="off" novalidate hidden>
+      <label for="kcode">CODE VOM ANDEREN GERÄT</label>
+      <input id="kcode" class="codefeld" name="koppelcode" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="11" placeholder="000 000 000">
+      <div class="meldung" id="mKoppeln" role="alert"></div>
+      <button type="submit" id="bKoppeln">KOPPELN</button>
+      <button type="button" class="umschalter" id="zuLogin">MIT PASSWORT ANMELDEN</button>
+    </form>
+
+    <form id="fReg" autocomplete="on" novalidate hidden>
+      <label for="rName">VOLLER NAME</label>
+      <input id="rName" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" required maxlength="40">
+      <label for="rMail">MAIL-ADRESSE</label>
+      <input id="rMail" name="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254">
+      <label for="rPw1">PASSWORT</label>
+      <input id="rPw1" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <label for="rPw2">PASSWORT WIEDERHOLEN</label>
+      <input id="rPw2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <p class="hinweis">Du meldest dich später mit deinem vollen Namen an. Wir schicken dir einen Code per Mail.</p>
+      <div class="meldung" id="mReg" role="alert"></div>
+      <button type="submit" id="bReg">CODE ANFORDERN</button>
+      <div class="nebenlinks"><a href="#code">ICH HABE SCHON EINEN CODE</a><a href="#anmelden">ZUR ANMELDUNG</a></div>
+    </form>
+
+    <form id="fCode" autocomplete="off" novalidate hidden>
+      <label for="cMail">MAIL-ADRESSE</label>
+      <input id="cMail" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254">
+      <label for="cCode">CODE AUS DER MAIL</label>
+      <input id="cCode" class="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]*">
+      <p class="hinweis">Der Code ist 15 Minuten gültig. Schau auch im Spam-Ordner nach.</p>
+      <div class="meldung" id="mCode" role="alert"></div>
+      <button type="submit" id="bCode">KONTO ANLEGEN</button>
+      <div class="nebenlinks"><a href="#registrieren">NEU ANFORDERN</a><a href="#anmelden">ZUR ANMELDUNG</a></div>
+    </form>
+
+    <form id="fVergessen" autocomplete="on" novalidate hidden>
+      <label for="vKennung">BENUTZERNAME ODER MAIL-ADRESSE</label>
+      <input id="vKennung" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254">
+      <p class="hinweis">Gibt es ein Konto mit Mail-Adresse dazu, schicken wir dir einen Code.</p>
+      <div class="meldung" id="mVergessen" role="alert"></div>
+      <button type="submit" id="bVergessen">CODE ANFORDERN</button>
+      <div class="nebenlinks"><a href="#neu">ICH HABE SCHON EINEN CODE</a><a href="#anmelden">ZUR ANMELDUNG</a></div>
+    </form>
+
+    <form id="fPwNeu" autocomplete="on" novalidate hidden>
+      <input id="nBenutzer" type="text" name="username" autocomplete="username" style="display:none" tabindex="-1" aria-hidden="true">
+      <label for="nMail">MAIL-ADRESSE</label>
+      <input id="nMail" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254">
+      <label for="nCode">CODE AUS DER MAIL</label>
+      <input id="nCode" class="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]*">
+      <label for="nPw1">NEUES PASSWORT</label>
+      <input id="nPw1" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <label for="nPw2">PASSWORT WIEDERHOLEN</label>
+      <input id="nPw2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <p class="hinweis">Danach bist du überall abgemeldet und meldest dich mit dem neuen Passwort an.</p>
+      <div class="meldung" id="mPwNeu" role="alert"></div>
+      <button type="submit" id="bPwNeu">PASSWORT SETZEN</button>
+      <div class="nebenlinks"><a href="#vergessen">NEU ANFORDERN</a><a href="#anmelden">ZUR ANMELDUNG</a></div>
+    </form>
+
+    <form id="fEinladung" autocomplete="off" novalidate hidden>
+      <label for="neu1">NEUES PASSWORT</label>
+      <input id="neu1" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <label for="neu2">PASSWORT WIEDERHOLEN</label>
+      <input id="neu2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <div class="meldung" id="mEinladung" role="alert"></div>
+      <button type="submit" id="bEinladung">PASSWORT SETZEN</button>
+    </form>
+
+    <div class="fuss">OPENDARTS</div>
+  </div>
+</main>
+<script src="/assets/konto.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const ziel=Konto.sicheresZiel(q.get('rd')||'/');
+// Einladungstoken steht im Fragment (#einladung=…), damit er nicht im Server-Log landet; danach aus der Adresse entfernen
+const token=new URLSearchParams(location.hash.slice(1)).get('einladung')||q.get('einladung');
+if(token) history.replaceState(null,'',location.pathname+(q.get('rd')?'?rd='+encodeURIComponent(q.get('rd')):''));
+function melde(id,text,ok){ const m=$(id); m.textContent=text||''; m.classList.toggle('ok',!!ok) }
+// Kam der Gast mit einem Mitspieler-Code (/gast#c=123456789) zur Anmeldung, geht der Code im Fragment mit zurück (nie in die Query, nie an den Server).
+// Beim Laden lesen: Der Wechsel der Ansicht (z. B. zu #registrieren) überschreibt das Fragment.
+const gastCode=(/(?:^|&)c=(\d{9})(?:&|$)/.exec(location.hash.slice(1))||[])[1];
+// Ebenso die Freundes-Einladung (/profil#freund=<32 Zeichen>): Das Token bleibt im Fragment und geht nur zurück zum Profil.
+const freundToken=(/(?:^|&)freund=([A-Za-z0-9_-]{32})(?:&|$)/.exec(location.hash.slice(1))||[])[1];
+function weiter(){ location.replace(gastCode&&/^\/gast(?:\?[^#]*)?$/.test(ziel)?ziel+'#c='+gastCode
+  :freundToken&&/^\/profil(?:\.html)?(?:\?[^#]*)?$/.test(ziel)?ziel+'#freund='+freundToken:ziel) }
+// Titel schwarz|rot: Wortstellung je Sprache, Trenner | im Wörterbuchschlüssel
+function titel(text){ const [a,b]=text.split('|'); const t=$('titel'); t.textContent=''; const s=document.createElement('span'); s.append(a); const e=document.createElement('em'); e.textContent=b; s.append(e); t.append(s) }
+
+// Ansichten ohne Sitzung: Anmelden, Koppeln, Registrieren, Code, Passwort vergessen, neues Passwort. Die Adresse (#registrieren …) wählt die Ansicht.
+const ANSICHTEN={ anmelden:['fLogin',Sprache.t('Anmel|den.'),'benutzer'], registrieren:['fReg',Sprache.t('Regis|trieren.'),'rName'], code:['fCode',Sprache.t('Mail |prüfen.'),'cMail'],
+  koppeln:['fKoppeln',Sprache.t('Anmel|den.'),'kcode'], vergessen:['fVergessen',Sprache.t('Passwort |vergessen.'),'vKennung'], neu:['fPwNeu',Sprache.t('Neues |Passwort.'),'nMail'] };
+const MELDUNGEN=['mLogin','mKoppeln','mReg','mCode','mVergessen','mPwNeu'];
+function ansicht(name){ const a=ANSICHTEN[name]||ANSICHTEN.anmelden;
+  Object.values(ANSICHTEN).forEach(v=>{ $(v[0]).hidden=v[0]!==a[0] }); MELDUNGEN.forEach(m=>melde(m,'')); titel(a[1]);
+  const f=$(a[2]); if(f&&f.value&&name==='neu'&&$('nCode')) $('nCode').focus(); else if(f) f.focus() }
+function ansichtAusAdresse(){ const h=location.hash.slice(1); ansicht(Object.prototype.hasOwnProperty.call(ANSICHTEN,h)?h:'anmelden') }
+function gehe(name){ if(location.hash.slice(1)===name) ansicht(name); else location.hash=name }
+const fehlerText=x=>x.code===0?Sprache.t('Server nicht erreichbar. Bitte später nochmal.'):
+  (x.code>=400&&x.code<=503&&x.code!==500&&x.message&&!/^HTTP \d+$/.test(x.message)?x.message:Sprache.t('Das hat nicht geklappt. Bitte später nochmal.'));
+// Knopf sperren, Text ändern, Aufruf ausführen; Fehler erscheinen in der Meldung. Ergebnis: {wert} bei Erfolg, sonst undefined.
+async function sende(m,knopf,laeuft,fn){ const alt=knopf.textContent; knopf.disabled=true; knopf.textContent=laeuft; melde(m,'');
+  try{ return {wert:await fn()} } catch(x){ melde(m,fehlerText(x)) } finally{ knopf.disabled=false; knopf.textContent=alt } }
+const mailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function codeOk(v){ return /^[0-9]{6}$/.test(v) }
+function nurZiffern(id){ $(id).addEventListener('input',()=>{ const i=$(id); const n=i.value.replace(/\D/g,'').slice(0,6); if(n!==i.value) i.value=n }) }
+
+if(token){
+  // Einladung: Passwort zweimal setzen
+  $('fLogin').hidden=true; $('fEinladung').hidden=false; $('titel').innerHTML='<span>'+Sprache.t('Willkommen')+'<em>.</em></span>';
+  $('neu1').focus();
+  Konto.einladungPruefen(token).then(r=>{ if(r&&r.anzeigename){ $('titel').innerHTML='<span>'+Sprache.t('Hallo')+' <em></em></span>'; const em=$('titel').querySelector('em'); em.setAttribute('data-t-aus',''); em.textContent=String(r.anzeigename).toUpperCase()+'.' } })
+    .catch(x=>{ if(x.code===404) melde('mEinladung',Sprache.t('Der Link ist ungültig oder abgelaufen. Bitte einen neuen Link anfordern.')) });
+  $('fEinladung').onsubmit=async e=>{ e.preventDefault(); const a=$('neu1').value, b=$('neu2').value;
+    if(a.length<8) return melde('mEinladung',Sprache.t('Das Passwort braucht mindestens 8 Zeichen.'));
+    if(a!==b) return melde('mEinladung',Sprache.t('Die beiden Passwörter stimmen nicht überein.'));
+    $('bEinladung').disabled=true; melde('mEinladung','');
+    try{ const r=await Konto.einladungAnnehmen(token,a); melde('mEinladung',Sprache.t('Passwort gesetzt. Du wirst angemeldet.'),true);
+      // Hat der Server die Sitzung schon gesetzt, direkt weiter, sonst zur normalen Anmeldung
+      const ich=await Konto.ich(true); if(ich) setTimeout(weiter,700);
+      else setTimeout(()=>{ history.replaceState(null,'',location.pathname+(q.get('rd')?'?rd='+encodeURIComponent(ziel):'')); $('fEinladung').hidden=true; $('fLogin').hidden=false; $('titel').innerHTML='<span>'+Sprache.t('Anmelden')+'<em>.</em></span>'; if(r&&r.konto) $('benutzer').value=r.konto; $('passwort').focus() },900) }
+    catch(x){ $('bEinladung').disabled=false;
+      melde('mEinladung', x.code===429?Sprache.t('Zu viele Versuche. Bitte kurz warten.'):x.code===0?Sprache.t('Server nicht erreichbar. Bitte später nochmal.'):Sprache.t('Der Link ist ungültig oder abgelaufen. Bitte einen neuen Link anfordern.')) } };
+} else {
+  // Schon angemeldet? Dann gleich weiter.
+  Konto.ich(true).then(ich=>{ if(ich) weiter() });
+  ansichtenStarten();
+}
+
+function ansichtenStarten(){
+  $('bleiben').onclick=()=>{ const s=$('bleiben'); s.setAttribute('aria-checked',s.getAttribute('aria-checked')==='true'?'false':'true') };
+  // Koppeln und Umschalter: eigene Ansicht #koppeln (Code am angemeldeten Gerät erzeugen, hier eingeben). Kein Passwort am Kiosk.
+  $('zuKoppeln').onclick=()=>gehe('koppeln'); $('zuLogin').onclick=()=>gehe('anmelden');
+  $('kcode').oninput=()=>{ $('kcode').value=$('kcode').value.replace(/\D/g,'').slice(0,9).replace(/(\d{3})(?=\d)/g,'$1 ') };
+  $('fKoppeln').onsubmit=async e=>{ e.preventDefault(); const c=$('kcode').value.replace(/\D/g,'');
+    if(c.length!==9) return melde('mKoppeln',Sprache.t('Bitte den 9-stelligen Code eingeben.'));
+    $('bKoppeln').disabled=true; melde('mKoppeln','');
+    try{ const r=await Konto.koppeln(c); melde('mKoppeln',Sprache.t('Gekoppelt als {name}',{name:String((r&&(r.anzeigename||r.konto))||'')}),true); setTimeout(weiter,1200) }
+    catch(x){ $('bKoppeln').disabled=false; $('kcode').value=''; $('kcode').focus();
+      melde('mKoppeln', x.code===429?Sprache.t('Zu viele Versuche. Bitte kurz warten.'):x.code===0?Sprache.t('Server nicht erreichbar. Bitte später nochmal.'):Sprache.t('Code falsch oder abgelaufen. Am anderen Gerät einen neuen Code erzeugen.')) } };
+  nurZiffern('cCode'); nurZiffern('nCode');
+  window.addEventListener('hashchange',ansichtAusAdresse); ansichtAusAdresse();
+
+  $('fLogin').onsubmit=async e=>{ e.preventDefault(); const b=$('benutzer').value.trim(), p=$('passwort').value;
+    if(!b||!p) return melde('mLogin',Sprache.t('Bitte Benutzername und Passwort eingeben.'));
+    $('bLogin').disabled=true; melde('mLogin','');
+    try{ await Konto.anmelden(b,p,$('bleiben').getAttribute('aria-checked')==='true'); weiter() }
+    catch(x){ $('bLogin').disabled=false; $('passwort').value=''; $('passwort').focus();
+      melde('mLogin', x.code===429?Sprache.t('Zu viele Versuche. Bitte kurz warten.'):x.code===0?Sprache.t('Server nicht erreichbar. Bitte später nochmal.'):Sprache.t('Anmeldung nicht möglich. Bitte Eingaben prüfen.')) } };
+
+  // Registrieren: Name, Mail, Passwort + Captcha → Code per Mail → Konto
+  let regPasswort='';
+  $('fReg').onsubmit=async e=>{ e.preventDefault(); const name=$('rName').value.trim(), mail=$('rMail').value.trim(), a=$('rPw1').value, b=$('rPw2').value;
+    if(name.split(/\s+/).length<2) return melde('mReg',Sprache.t('Bitte Vor- und Nachnamen angeben.'));
+    if(!mailOk(mail)) return melde('mReg',Sprache.t('Bitte eine gültige Mail-Adresse angeben.'));
+    if(a.length<8) return melde('mReg',Sprache.t('Das Passwort braucht mindestens 8 Zeichen.'));
+    if(a!==b) return melde('mReg',Sprache.t('Die beiden Passwörter stimmen nicht überein.'));
+    const r=await sende('mReg',$('bReg'),Sprache.t('PRÜFE …'),()=>Konto.registrieren({name,mail,passwort:a}));
+    if(!r) return;
+    regPasswort=a;   // nur im Speicher dieser Seite (nie localStorage oder sessionStorage); die Bestätigung schickt es mit
+    $('rPw1').value=''; $('rPw2').value=''; $('cMail').value=mail; gehe('code'); melde('mCode',Sprache.t('Wenn die Angaben stimmen, haben wir dir einen Code geschickt.'),true); $('cCode').focus() };
+  $('fCode').onsubmit=async e=>{ e.preventDefault(); const mail=$('cMail').value.trim(), code=$('cCode').value.trim();
+    if(!mailOk(mail)) return melde('mCode',Sprache.t('Bitte eine gültige Mail-Adresse angeben.'));
+    if(!codeOk(code)) return melde('mCode',Sprache.t('Der Code hat 6 Ziffern.'));
+    const name=$('rName').value.trim();   // der Server vergleicht den Namen mit dem der Registrierung
+    if(!name) { gehe('registrieren'); return melde('mReg',Sprache.t('Bitte die Registrierung noch einmal ausfüllen, der Name fehlt.')) }
+    if(!regPasswort) { gehe('registrieren'); return melde('mReg',Sprache.t('Bitte die Registrierung noch einmal ausfüllen, das Passwort fehlt.')) }
+    const r=await sende('mCode',$('bCode'),Sprache.t('PRÜFE …'),()=>Konto.registrierungBestaetigen(mail,code,name,regPasswort));
+    if(r) { regPasswort=''; weiter() } };
+
+  // Passwort vergessen: Kennung + Captcha → Code per Mail → neues Passwort
+  $('fVergessen').onsubmit=async e=>{ e.preventDefault(); const k=$('vKennung').value.trim();
+    if(!k) return melde('mVergessen',Sprache.t('Bitte Benutzername oder Mail-Adresse angeben.'));
+    if(k.includes('@')&&!mailOk(k)) return melde('mVergessen',Sprache.t('Bitte eine gültige Mail-Adresse angeben.'));
+    const r=await sende('mVergessen',$('bVergessen'),Sprache.t('PRÜFE …'),()=>Konto.passwortVergessen(k));
+    if(!r) return;
+    $('nMail').value=k.includes('@')?k:''; $('nBenutzer').value=k.includes('@')?'':k; gehe('neu'); melde('mPwNeu',Sprache.t('Wenn es ein Konto mit Mail-Adresse gibt, haben wir dir einen Code geschickt.'),true); $(k.includes('@')?'nCode':'nMail').focus() };
+  $('fPwNeu').onsubmit=async e=>{ e.preventDefault(); const mail=$('nMail').value.trim(), code=$('nCode').value.trim(), a=$('nPw1').value, b=$('nPw2').value;
+    if(!mailOk(mail)) return melde('mPwNeu',Sprache.t('Bitte die Mail-Adresse des Kontos angeben.'));
+    if(!codeOk(code)) return melde('mPwNeu',Sprache.t('Der Code hat 6 Ziffern.'));
+    if(a.length<8) return melde('mPwNeu',Sprache.t('Das Passwort braucht mindestens 8 Zeichen.'));
+    if(a!==b) return melde('mPwNeu',Sprache.t('Die beiden Passwörter stimmen nicht überein.'));
+    const r=await sende('mPwNeu',$('bPwNeu'),Sprache.t('PRÜFE …'),()=>Konto.passwortNeu(mail,code,a));
+    if(!r) return;
+    const j=r.wert, konto=j&&j.konto?String(j.konto):'';
+    if(konto) $('nBenutzer').value=konto;   // der Passwortmanager ordnet das neue Passwort diesem Konto zu
+    $('nPw1').value=''; $('nPw2').value=''; $('nCode').value='';
+    // Direkt mit dem neuen Passwort anmelden: Chrome füllt sonst das alte gespeicherte Passwort ins Login-Feld ein.
+    if(konto){ $('bPwNeu').disabled=true;
+      try{ await Konto.anmelden(konto,a,$('bleiben').getAttribute('aria-checked')==='true');
+        // Chrome nimmt beim Reset sonst die Mail-Adresse als Benutzernamen (das versteckte Feld ist beim Absenden noch leer) und lässt das alte Passwort stehen.
+        try{ if(window.PasswordCredential) await navigator.credentials.store(new PasswordCredential({id:konto,password:a})) }catch(_){}
+        return weiter() }
+      catch(x){ $('bPwNeu').disabled=false; gehe('anmelden'); $('benutzer').value=konto;
+        return melde('mLogin', x.code===429?Sprache.t('Zu viele Versuche. Bitte kurz warten.'):x.code===0?Sprache.t('Server nicht erreichbar. Bitte später nochmal.'):Sprache.t('Passwort geändert. Bitte melde dich neu an.'), x.code!==429&&x.code!==0) } }
+    gehe('anmelden');
+    melde('mLogin',Sprache.t('Passwort geändert. Bitte melde dich neu an.'),true); $('passwort').focus() };
+}
+</script>
+</body>
+</html>

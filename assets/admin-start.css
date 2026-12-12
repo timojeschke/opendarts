@@ -1,0 +1,94 @@
+/* Verwaltungs-Startseite /admin/. Nur dunkel, kein Hellmodus.
+   Liegt nach assets/opendarts.css und setzt dessen Kopf-, Logo- und Druckregeln für diese Seite zurück.
+   Das Logo hat keinen Kasten (kein border, background, box-shadow), nur den Fokusring; Bild 28 px, Link 44 px. */
+@font-face{font-family:"Barlow Condensed";src:url("fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Archivo";src:url("fonts/archivo-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:block}
+:root{
+  --rot:#c81f26;--rot-druck:#a8191f;--rot-fest:#7e1217;
+  --gruen-hell:#3ad16a;
+  --hl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--text:"Archivo",system-ui,sans-serif;
+  --kurve:cubic-bezier(.22,1,.36,1);--t-hover:.2s;--t-druck:.12s;
+  --r4:4px;--r8:8px;--r16:16px;--r24:24px;--r32:32px;--r48:48px;
+  color-scheme:dark;
+  --bg:#0c0d0f;--bg-verlauf:radial-gradient(120% 70% at 50% -10%,#1a1d22 0,#0c0d0f 60%);
+  --schrift:#f3f2ee;--grau:#b4b3ad;--flaeche:#1a1d22;--flaeche-hover:#20242a;--flaeche-druck:#2a2e35;
+  --linie:#2c2f35;--rand:#6d6c67;--logo-bg:#0c0d0f;--logo-rand:#262a30;
+  --fokus:#ff6b70;--auf-rot:#fff;
+  --schatten:0 4px 0 #000,0 12px 22px rgba(0,0,0,.5);
+  --schatten-hover:0 2px 0 #000,0 6px 12px rgba(0,0,0,.45);
+  --schatten-rot:0 4px 0 var(--rot-fest),0 12px 22px rgba(0,0,0,.5);
+  --schatten-rot-hover:0 2px 0 var(--rot-fest),0 6px 12px rgba(0,0,0,.45);
+  --kopf-bg:rgba(12,13,15,.9);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg-verlauf),var(--bg);background-attachment:fixed;color:var(--schrift);font-family:var(--text);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.app{min-height:100dvh;display:flex;flex-direction:column}
+.kopfleiste{display:flex;align-items:center;gap:8px;min-height:68px;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--linie);background:var(--kopf-bg)}
+.kopf-logo{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;flex:none}
+.kopf-logo img{display:block;width:28px;height:28px;object-fit:contain}
+.verein{padding:0 8px;display:flex;align-items:center;min-height:44px;margin-left:0;font-family:var(--hl);font-size:28px;line-height:1;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.verein b{font-weight:400}.verein em{font-style:normal;color:var(--rot)}
+.verein em{color:#e3242b}
+.kopf-rechts{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--hl);font-size:19px;letter-spacing:2px;text-transform:uppercase}
+.kopf-rechts>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;color:var(--grau);border:1px solid var(--rand);background:var(--flaeche);font:inherit;letter-spacing:inherit;cursor:pointer;transition:color var(--t-hover) var(--kurve),background-color var(--t-hover) var(--kurve),transform var(--t-druck) ease-out}
+.kopf-rechts>button{padding:0;width:44px}
+@media (hover:hover) and (pointer:fine){.kopf-rechts>*:hover{color:var(--schrift);background:var(--flaeche)}}
+.kopf-rechts>*:active{transform:scale(.97);background:var(--flaeche-druck);color:var(--schrift);transition:none}
+.kopf-logo:active,.verein:active{opacity:.7;transform:scale(.97);transition:none}.kopf-logo,.verein{transition:opacity var(--t-druck) ease-out,transform var(--t-druck) ease-out}
+.kopf-rechts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:32px 16px 48px}
+h1{margin:0;font-family:var(--hl);font-weight:400;font-size:clamp(46px,7vw,84px);line-height:.95;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--rot)}
+h1 em{color:#e3242b}
+@media (min-width:640px){.kopfleiste{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}main{padding-left:24px;padding-right:24px}}
+.frage{margin:12px 0 0;font-size:clamp(18px,2.4vw,22px);line-height:1.4;color:var(--grau)}
+html{scrollbar-width:thin;scrollbar-color:var(--rand) transparent}::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--rand)}
+footer{padding:24px 16px;text-align:center;font-family:var(--hl);font-size:17px;letter-spacing:.2em;color:var(--grau);border-top:1px solid var(--linie)}
+/* Kachel: Schatten darunter, Hover = Einschub (sinkt 2 px, Schatten schrumpft), Druck = sinkt 4 px, Fläche dunkler. Nur transform, box-shadow, background-color animiert. */
+.kachel{position:relative;display:flex;flex-direction:column;min-width:0;padding:24px;background:var(--flaeche);color:var(--schrift);border:1px solid var(--rand);border-radius:0;box-shadow:var(--schatten);-webkit-tap-highlight-color:transparent;transition:transform var(--t-hover) var(--kurve),box-shadow var(--t-hover) var(--kurve),background-color var(--t-hover) var(--kurve)}
+.kachel.haupt{background:var(--rot);border-color:var(--rot);color:var(--auf-rot);box-shadow:var(--schatten-rot)}
+.kachel h2{margin:0;font-family:var(--hl);font-weight:400;font-size:32px;line-height:1;text-transform:uppercase;letter-spacing:.02em}
+.kachel p{margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--grau);max-width:46ch}
+.kachel.haupt p{color:var(--auf-rot)}
+@media (min-width:640px){.kachel{padding:32px}.kachel h2{font-size:40px}}
+.kachel .kopfzeile{display:flex;align-items:center;gap:16px}
+.kachel .sym{width:32px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kachel p{margin-bottom:24px}
+.kachel .pfeil{margin-top:auto;display:flex;align-items:center;gap:10px;font-family:var(--hl);font-size:20px;letter-spacing:2px}
+.kachel .pfeil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square;transition:transform var(--t-hover) var(--kurve)}
+@media (hover:hover) and (pointer:fine){
+  .kachel:hover{transform:translateY(2px);box-shadow:var(--schatten-hover);background:var(--flaeche-hover)}
+  .kachel.haupt:hover{background:#d3242b;box-shadow:var(--schatten-rot-hover)}
+  .kachel:hover .pfeil svg{transform:translateX(4px)}
+}
+.kachel:active{transform:translateY(4px) scale(.985);box-shadow:0 0 0 transparent;background:var(--flaeche-druck);transition:none}
+.kachel.haupt:active{background:var(--rot-druck)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--fokus);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.kachel,.kachel .pfeil svg,.kopf-rechts>*,.kopf-logo,.verein{transition:none}.kachel:hover,.kachel:active{transform:none}.kachel:hover .pfeil svg{transform:none}}
+
+/* Reste aus opendarts.css (zum Teil !important) für diese Seite zurücknehmen */
+.admin-start .kopfleiste{height:auto!important;min-height:68px;gap:8px!important;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))!important;background:var(--kopf-bg)!important}
+@media (min-width:640px){.admin-start .kopfleiste{padding-left:max(24px,env(safe-area-inset-left))!important;padding-right:max(24px,env(safe-area-inset-right))!important}}
+.admin-start .verein{font-size:28px!important;font-weight:400;letter-spacing:.04em}
+.admin-start .verein b{font-weight:400;color:inherit}
+.admin-start .verein em{color:#e3242b!important}
+.admin-start h1{letter-spacing:0}
+.admin-start main>h1{margin-bottom:0}
+.admin-start footer{letter-spacing:.2em;color:var(--grau)}
+.admin-start .kachel:active:not(#_){transform:translateY(4px) scale(.985);box-shadow:0 0 0 transparent;background-color:var(--flaeche-druck);transition:none}
+.admin-start .kachel.haupt:active:not(#_){background-color:var(--rot-druck);transition:none}
+.admin-start .kopf-rechts>a:active:not(#_){transform:scale(.97);background-color:var(--flaeche-druck);transition:none}
+.admin-start .kopf-logo:active:not(#_),.admin-start .verein:active:not(#_){opacity:.7;transform:scale(.97);background-color:transparent;transition:none}
+@media (prefers-reduced-motion:reduce){.admin-start .kachel:active:not(#_),.admin-start .kopf-rechts>a:active:not(#_),.admin-start .kopf-logo:active:not(#_),.admin-start .verein:active:not(#_){transform:none}}
+
+/* Raster dieser Seite */
+.raster{display:grid;gap:24px;margin-top:32px}
+.raster .haupt{padding:32px;min-height:240px}
+.raster .haupt h2{font-size:48px}
+.raster .haupt p{font-size:18px}
+.zwei{display:grid;grid-template-columns:1fr;gap:24px}
+.zwei .kachel{min-height:176px}
+@media (min-width:640px){.zwei{grid-template-columns:1fr 1fr}.raster{margin-top:40px}.raster .haupt{padding:40px;min-height:256px}.raster .haupt h2{font-size:72px}}
+@media (min-width:640px) and (max-width:1099px){.zwei .kachel h2{font-size:32px}}
