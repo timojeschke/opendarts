@@ -5,6 +5,6 @@
   "license": "AGPL-3.0-or-later",
   "description": "Nur Build-Werkzeug (Minify) für die Auslieferung, siehe scripts/build.mjs. Installation immer mit npm ci --ignore-scripts.",
   "devDependencies": {
-    "esbuild": "0.27.7"
+    "esbuild": "0.28.1"
   }
 }
