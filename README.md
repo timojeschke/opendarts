@@ -11,7 +11,7 @@ OpenDarts is a free web app for playing and practising steel-tip darts. It runs 
 
 ## What is in this repository
 
-This repository contains the web app and its server. The camera detection software is **not** part of it: it is free to use but not open source, and is published separately on the [releases page](https://github.com/timojeschke/opendarts/releases) once available. The app talks to a detection service over a local interface; without one, you enter your throws by hand. A board emulator for development lives in `tools/bm-emulator/`.
+This repository contains the web app and its server. The camera detection software is free to use and is published separately on the [releases page](https://github.com/timojeschke/opendarts/releases) once available. The app talks to a detection service over a local interface; without one, you enter your throws by hand. A board emulator for development lives in `tools/bm-emulator/`.
 
 ## Features
 
