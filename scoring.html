@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scoring-Training · OpenDarts</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
+<script src="assets/sprache.js"></script>
+<script src="assets/sprache-en.js"></script>
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Archivo";src:url("assets/fonts/archivo-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--schwarz:#0c0d0f;--weiss:#f3f2ee;--rot:#e3242b;--gruen:#0f7a3e;--rot-hell:#ff6b70;--gruen-hell:#3ad16a;--linie:#262626;--linie2:#3a3a3a;--grau:#b4b3ad;--grau2:#85847e;
+  --hl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--zahl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--text:"Archivo",system-ui,sans-serif;--neig:skewX(-9.4deg)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--schwarz);color:var(--weiss);font-family:var(--text);overflow-x:hidden;font-variant-numeric:tabular-nums}
+.neigung{display:inline-block;transform:var(--neig)}
+.deko{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deko .ring{position:absolute;right:-14vmin;top:6vmin;width:100vmin;height:100vmin;opacity:.06}
+.deko .raster{position:absolute;width:168px;height:126px;background-size:14px 14px}
+.deko .raster.r{top:88px;right:16px;background-image:radial-gradient(var(--rot) 2px,transparent 2.4px)}
+.deko .raster.g{bottom:16px;left:16px;background-image:radial-gradient(var(--gruen) 2px,transparent 2.4px)}
+.app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+.kopfleiste{position:relative;display:flex;align-items:center;gap:24px;height:100px;padding:0 24px 4px;background:var(--schwarz)}
+.kopfleiste::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gruen) 0 40%,var(--rot) 40%)}
+.logo{display:flex;align-items:center;justify-content:center;height:80px;width:80px;padding:4px;border-radius:50%;background:var(--weiss);flex:none;box-shadow:0 6px 20px rgba(227,36,43,.25)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.verein{font-family:var(--hl);font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.verein span span{color:var(--rot)}
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:56px 24px 48px}
+h1{margin:0;font-family:var(--hl);font-weight:400;font-size:clamp(52px,8vw,96px);line-height:.95;text-transform:uppercase;text-wrap:balance}
+h1{animation:hl .5s ease-out both}
+.spiel{animation:hl .4s .35s ease-out both}
+
+
+@keyframes hl{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1 .rot{color:var(--rot)} h1 .gruen{color:var(--gruen-hell)}
+/* Bänder wie auf Flyer und Beachflag: Grün randlos über der Headline, Rot als Parallelogramm darunter */
+@keyframes bandG{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bandR{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+.band-g{width:fit-content;max-width:100%;margin:28px 0 0 -6px;padding:11px 58px 11px 44px;background:var(--gruen);clip-path:polygon(22px 0,100% 0,calc(100% - 22px) 100%,0 100%);font-family:var(--zahl);font-size:clamp(18px,2vw,24px);line-height:1.15;letter-spacing:4px;text-align:left;animation:bandG .45s .15s cubic-bezier(.2,.9,.25,1) both}
+.band-r{width:fit-content;max-width:100%;margin:10px 0 48px 16px;padding:11px 58px 11px 44px;background:var(--rot);clip-path:polygon(22px 0,100% 0,calc(100% - 22px) 100%,0 100%);font-family:var(--zahl);font-size:clamp(18px,2vw,24px);line-height:1.15;letter-spacing:4px;animation:bandR .45s .25s cubic-bezier(.2,.9,.25,1) both}
+.liste{border-top:2px solid var(--weiss)}
+.spiel{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;padding:24px 0;border-bottom:1px solid var(--linie);color:inherit;text-decoration:none}
+.spiel:hover .los,.spiel:focus-visible .los{background:var(--rot);color:var(--weiss)}
+.spiel:focus-visible{outline:2px solid var(--rot);outline-offset:4px}
+.spiel .nr{font-family:var(--hl);font-size:clamp(64px,9vw,104px);line-height:1}
+.spiel .nr.klein{font-size:clamp(34px,4.6vw,56px);min-width:clamp(110px,14vw,170px);text-transform:uppercase}
+.spiel .nr span{display:inline-block;transform:var(--neig)}
+.spiel .info b{display:block;font-family:var(--hl);font-weight:400;font-size:30px;text-transform:uppercase;line-height:1.05}
+.spiel .info b span{display:inline-block;transform:var(--neig)}
+.spiel .info p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--grau);max-width:52ch}
+.spiel .stand{display:flex;flex-wrap:wrap;margin-top:12px;font-family:var(--zahl);font-size:19px;letter-spacing:1.5px;color:var(--grau)}
+.spiel .stand span+span{border-left:1px solid var(--linie2);margin-left:14px;padding-left:14px}
+.spiel .stand b{font-weight:400;color:var(--weiss);margin-left:6px}
+.spiel .stand .cp b{color:var(--gruen-hell)}
+.los{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 26px;border:2px solid var(--weiss);font-family:var(--zahl);font-size:24px;letter-spacing:2px;transition:background .2s,color .2s}
+.bald{padding:22px 0;font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau2)}
+footer{padding:18px 24px;border-top:1px solid var(--linie);font-family:var(--zahl);font-size:16px;letter-spacing:2px;color:var(--grau2);text-align:center}
+@media (max-width:640px){
+  main{padding:32px 16px}
+  .kopfleiste{height:76px;padding:0 16px 4px;gap:12px}
+  .logo{width:58px;height:58px;padding:3px}
+  .verein{font-size:20px}
+  .band-g,.band-r{letter-spacing:3px;padding:9px 40px 9px 30px}
+  .band-g span,.band-r span{display:block}
+  .spiel{grid-template-columns:auto 1fr;gap:16px}
+  .spiel .los{grid-column:1 / -1;justify-content:center}
+  .deko .raster.g{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Scrollbalken im Seitendesign */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#101215}
+::-webkit-scrollbar-thumb{background:#3a3a3a;border:2px solid #101215}
+::-webkit-scrollbar-thumb:hover{background:var(--rot)}
+::-webkit-scrollbar-corner{background:#101215}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#3a3a3a #101215}}
+
+/* Kategorien auf der Startseite */
+.kat{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:28px;padding:30px 0;border-bottom:1px solid var(--linie);color:inherit;text-decoration:none;animation:hl .4s ease-out both}
+.kat:nth-child(2){animation-delay:.08s} .kat:nth-child(3){animation-delay:.16s} .kat:nth-child(4){animation-delay:.24s}
+.kat .knr{font-family:var(--zahl);font-size:30px;letter-spacing:2px;color:var(--grau2);transition:color .2s}
+.kat .ktitel{display:block;font-family:var(--hl);font-weight:400;font-size:clamp(40px,5.4vw,68px);line-height:1;text-transform:uppercase}
+.kat .ktitel span{display:inline-block;transform:var(--neig)}
+.kat .ktitel em{font-style:normal;color:var(--rot)}
+.kat .kspiele{display:flex;flex-wrap:wrap;margin-top:10px;font-family:var(--zahl);font-size:20px;letter-spacing:1.5px;color:var(--grau)}
+.kat .kspiele span+span{border-left:1px solid var(--linie2);margin-left:14px;padding-left:14px}
+.kat .kspiele .spaeter{color:var(--grau2)}
+.kat .pfeil{display:flex;align-items:center;gap:10px;font-family:var(--zahl);font-size:24px;letter-spacing:2px;color:var(--grau);transition:color .2s,transform .2s}
+.kat:hover .knr,.kat:focus-visible .knr{color:var(--rot)}
+.kat:hover .pfeil,.kat:focus-visible .pfeil{color:var(--weiss);transform:translateX(6px)}
+.kat:focus-visible{outline:2px solid var(--rot);outline-offset:4px}
+/* Unterseiten */
+.zurueck{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:-20px 0 18px;font-family:var(--zahl);font-size:20px;letter-spacing:2px;color:var(--grau);text-decoration:none}
+.zurueck:hover,.zurueck:focus-visible{color:var(--weiss)}
+.spiel.aus{cursor:default;opacity:.42;animation:none}
+.spiel.aus .nr{color:var(--grau2)}
+.spiel.aus .marke{font-family:var(--zahl);font-size:20px;letter-spacing:3px;color:var(--grau2);padding:0 6px}
+/* Zeilen und Knöpfe: leicht eindrücken beim Klicken */
+.spiel:not(.aus),.kat,.los,.pfeil,.zurueck{transition:transform .14s cubic-bezier(.2,.9,.3,1),background .2s,color .2s}
+.spiel:not(.aus):active,.kat:active{transform:scale(.97)}
+.spiel:not(.aus):active .los,.kat:active .pfeil{transform:scale(.97)}
+.zurueck:active{transform:scale(.96)}
+button:focus{outline:none} button:focus-visible,a:focus-visible{outline:2px solid var(--weiss);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){:is(button,a,.spiel,.kat){transition:none!important;transform:none!important}}
+@media (max-width:640px){
+  .kat{grid-template-columns:44px minmax(0,1fr);gap:14px}
+  .kat .pfeil{grid-column:2}
+  .kat .knr{font-size:24px}
+}
+.verein .gr{font-style:normal;color:var(--gruen-hell)}
+/* Spielzeilen: Kennzeichen links immer gleich groß und gleich breit, Texte beginnen auf einer Linie */
+.spiel,.spiel.bald,div.spiel{grid-template-columns:150px minmax(0,1fr) auto!important}
+.spiel .nr{font-size:64px!important;line-height:1;white-space:nowrap;overflow:visible}
+@media (max-width:640px){.spiel,.spiel.bald,div.spiel{grid-template-columns:96px minmax(0,1fr)!important}.spiel .nr{font-size:44px!important}}
+/* Spielzeilen beim Drüberfahren: nur Kennzeichen rot und Knopf rot */
+a.spiel .nr span{transition:color .15s}
+a.spiel:hover .nr span,a.spiel:focus-visible .nr span{color:var(--rot)}
+/* 4:3 Anfang */
+/* Punkteraster unten links nur, wenn neben dem Inhalt Platz ist */
+@media (max-width:1480px){ .deko .raster.g{display:none} }
+/* 4:3 Ende */
+</style>
+<link rel="stylesheet" href="assets/vollbild.css">
+<style id="hoehe-A">
+/* Höhe füllen ab Tablet (834 px), Variante A „Strecken“. Zeilen werden Karten, das Raster teilt die Höhe auf. Handy unverändert. Nur CSS. */
+@media (min-width:834px){
+  .app>main:has(>.liste){max-width:1440px;padding-left:clamp(16px,3vw,48px);padding-right:clamp(16px,3vw,48px);padding-bottom:clamp(10px,2dvh,24px)}
+  main:has(>.liste) h1{margin-bottom:clamp(10px,2dvh,24px)}
+  main>.liste{display:grid;grid-auto-rows:minmax(min-content,1fr);gap:24px;padding-right:0;border-top:0}
+  .app>main>.liste>.spiel{animation-fill-mode:backwards;padding:clamp(8px,1.4dvh,28px) clamp(16px,2vw,32px);border:1px solid var(--linie)}
+  .app>main>.liste>.spiel:not(.aus):hover,.app>main>.liste>.spiel:focus-visible{border-color:var(--rot)}
+  .liste:has(>.spiel:nth-child(4))>.spiel{padding-top:clamp(6px,.8dvh,16px);padding-bottom:clamp(6px,.8dvh,16px)}
+  .spiel,.spiel.bald,div.spiel{grid-template-columns:clamp(110px,13vw,220px) minmax(0,1fr) auto!important}
+  .spiel .nr,.spiel .nr.klein{font-size:clamp(30px,min(5vw,6dvh),72px)!important;min-width:0}
+  .spiel .info b{font-size:clamp(24px,min(2.4vw,3.2dvh),38px)}
+  .spiel .info p{font-size:clamp(14px,min(1.3vw,1.7dvh),19px);max-width:95ch;margin-top:clamp(4px,.8dvh,10px)}
+  .spiel .los{min-height:clamp(48px,5.4dvh,72px);padding-left:clamp(20px,2vw,32px);padding-right:clamp(20px,2vw,32px);font-size:clamp(20px,min(1.8vw,2.6dvh),30px)}
+  /* wenige Zeilen: mehr Platz je Zeile, größere Schrift, Beschreibung auch bei niedriger Höhe */
+  .liste:not(:has(>.spiel:nth-child(4))) .spiel .nr,.liste:not(:has(>.spiel:nth-child(4))) .spiel .nr.klein{font-size:clamp(34px,min(6vw,8dvh),96px)!important}
+  .liste:not(:has(>.spiel:nth-child(4))) .spiel .info b{font-size:clamp(30px,min(3.4vw,5.2dvh),60px)}
+  .liste:not(:has(>.spiel:nth-child(4))) .spiel .info p{display:block;font-size:clamp(15px,min(1.5vw,2.3dvh),24px);max-width:62ch}
+  .liste:not(:has(>.spiel:nth-child(4))) .spiel .los{min-height:clamp(48px,6.4dvh,84px);font-size:clamp(22px,min(2vw,3.2dvh),36px)}
+}
+</style>
+<link rel="stylesheet" href="assets/opendarts.css">
+</head>
+<body>
+<div class="deko" aria-hidden="true">
+  <svg class="ring" viewBox="-100 -100 200 200"><g fill="none" stroke="#fff" stroke-width=".6"><circle r="96"/><circle r="80"/><circle r="50"/><circle r="45"/><circle r="8"/><circle r="3"/>
+    <path d="M15.0 -94.8L-15.0 94.8M43.6 -85.5L-43.6 85.5M67.9 -67.9L-67.9 67.9M85.5 -43.6L-85.5 43.6M94.8 -15.0L-94.8 15.0M94.8 15.0L-94.8 -15.0M85.5 43.6L-85.5 -43.6M67.9 67.9L-67.9 -67.9M43.6 85.5L-43.6 -85.5M15.0 94.8L-15.0 -94.8"/></g></svg>
+  <div class="raster r"></div><div class="raster g"></div>
+</div>
+<div class="app">
+<header class="kopfleiste">
+  <div class="logo"><img src="assets/OpenDarts-Logo.svg" alt="OpenDarts"></div>
+  <div class="verein"><span class="neigung"><b>Open</b><em class="gr">Darts</em></span></div>
+</header>
+<main>
+  <a class="zurueck" href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>ZURÜCK</a>
+  <h1><span class="neigung">Scoring-<span class="rot">Training.</span></span></h1>
+
+  <nav class="liste" aria-label="Scoring-Spiele">
+    <a class="spiel" href="/scoring/100darts">
+      <div class="nr klein"><span>100</span></div>
+      <div class="info">
+        <b><span>100 Darts</span></b>
+        <p>Wirf standardmäßig 100 Darts auf T20, T19, Bull oder frei und sammle Punkte. Allein, zusammen oder gegeneinander, auch gegen Bots.</p>
+      </div>
+      <div class="los">SPIELEN
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div>
+    </a>
+    <a class="spiel" href="/scoring/t20">
+      <div class="nr klein"><span>T20</span></div>
+      <div class="info">
+        <b><span>T20-Training</span></b>
+        <p>Wirf standardmäßig 10 Aufnahmen auf T20, T19, T18, Bull oder den D-Ring und sammle Punkte. Allein, zusammen oder gegeneinander, auch gegen Bots.</p>
+      </div>
+      <div class="los">SPIELEN
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div>
+    </a>
+    <a class="spiel" href="/scoring/halveit">
+      <div class="nr klein"><span>H</span></div>
+      <div class="info">
+        <b><span>Halve-It</span></b>
+        <p>Triff 8 Ziele nacheinander mit 3 Darts je Runde: Wer nichts trifft, halbiert seine Punkte. Allein oder gegeneinander, auch gegen Bots.</p>
+      </div>
+      <div class="los">SPIELEN
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div>
+    </a>
+  </nav>
+</main>
+<footer>OPENDARTS</footer>
+</div>
+<script src="assets/konto.js"></script>
+<script src="assets/td-frage.js"></script>
+<script>
+// Lokal (Startmenü, file://) gibt es keinen Webserver: dort die Endung .html ergänzen
+if(location.protocol==='file:') document.querySelectorAll('a[href]').forEach(a=>{ const h=a.getAttribute('href'); if(h==='./'||h===''||h==='/') a.setAttribute('href','index.html'); else { const m=h.match(/^\/?(?:(?:checkout|scoring|party)\/)?([\w-]+)(\?.*)?$/); if(m) a.setAttribute('href',m[1]+'.html'+(m[2]||'')) } });
+document.querySelectorAll('a.spiel,a.kat').forEach(a=>{ const h=a.getAttribute('href'), q=location.search; if(q) a.setAttribute('href',h+(h.includes('?')?'&'+q.slice(1):q)) });
+</script>
+</body>
+</html>

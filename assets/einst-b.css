@@ -1,0 +1,168 @@
+/* Einstellungen-Dialog „Variante B Seitenleiste“, Vorlage: Design-Vorlagen/Einstellungen/b.html.
+   Gilt für #einst auf allen Spielseiten; assets/einst-b.js setzt die Klasse einst-b und ordnet die Abschnitte den Tabs zu.
+   Alle Regeln stehen unter #einst.einst-b, damit sie die Seitenstile (Inline-Stil, vollbild.css, caller-wahl.js, erkennung.js) sicher überstimmen. */
+#einst.einst-b{
+  --schwarz:#0c0d0f;--weiss:#f3f2ee;--rot:#e3242b;--rot-hell:#ff6b70;--flaeche:#14161a;--linie:#262a30;--linie2:#3b3e45;--grau:#b4b3ad;--grau2:#85847e;
+  --neig:none;--eb-rand:clamp(16px,3.2vw,40px);--aussen:clamp(0px,2.4vh,24px) clamp(0px,2vw,32px);
+  --kurve-ein:cubic-bezier(.22,1,.36,1);
+  padding:var(--aussen);background:radial-gradient(120% 70% at 50% -10%,#1a1d22 0,#0c0d0f 60%) fixed,#0c0d0f;-webkit-backdrop-filter:none;backdrop-filter:none;
+  align-items:stretch;justify-content:center;font-variant-numeric:tabular-nums}
+#einst.einst-b *{box-sizing:border-box}
+#einst.einst-b .dialog{display:flex;flex-direction:column;width:100%;max-width:1320px;height:100%;max-height:none;margin:0 auto;padding:0;overflow:hidden;min-height:0;
+  background:var(--flaeche);border:1px solid var(--linie2);animation:none}
+#einst.einst-b .inhalt{display:none}
+#einst.einst-b button:focus-visible,#einst.einst-b input:focus-visible,#einst.einst-b a:focus-visible,#einst.einst-b [tabindex]:focus-visible{outline:2px solid var(--rot-hell);outline-offset:2px}
+#einst.einst-b .eb-tabs [role=tab]:focus-visible{outline-offset:-3px}
+
+/* Kopf */
+#einst.einst-b .dialog>.titel{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:var(--s2);padding:clamp(12px,2vh,20px) var(--eb-rand);
+  background:var(--schwarz);border-bottom:1px solid var(--linie);overflow:visible}
+#einst.einst-b .eb-logo{flex:none;width:40px;height:40px}
+#einst.einst-b .dialog>.titel h2{margin:0;letter-spacing:.01em;font:400 clamp(34px,4.4vw,46px)/1 var(--hl);text-transform:uppercase;transform:none;text-wrap:wrap}
+#einst.einst-b .dialog>.titel h2 span{color:var(--rot)}
+#einst.einst-b .dialog>.titel .zu{margin-left:auto;flex:none;width:56px;height:56px;display:grid;place-items:center;padding:0;background:none;
+  font:400 32px/1 var(--text);color:var(--grau);border:1px solid var(--linie2);cursor:pointer;transition:color .15s var(--kurve-ein),background-color .15s var(--kurve-ein),transform .12s var(--kurve-ein)}
+#einst.einst-b .dialog>.titel .zu:active{transform:scale(.96)}
+
+/* Rumpf: Seitenleiste und Bühne */
+#einst.einst-b .eb-rumpf{flex:1;min-height:0;display:grid;grid-template-columns:clamp(280px,26vw,320px) minmax(0,1fr)}
+#einst.einst-b .eb-nav{position:relative;display:flex;flex-direction:column;background:var(--schwarz);border-right:1px solid var(--linie);padding:var(--s2) 0}
+#einst.einst-b .eb-tabs{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+#einst.einst-b .eb-tabs [role=tab]{position:relative;z-index:1;display:flex;align-items:center;gap:16px;flex:0 1 clamp(76px,16vh,150px);padding:0 var(--s3);margin:0;
+  background:none;border:0;border-radius:0;cursor:pointer;font:400 30px/1 var(--hl);letter-spacing:1px;text-transform:uppercase;color:var(--grau);transition:none!important;text-align:left;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent}
+#einst.einst-b .eb-tabs [role=tab][hidden]{display:none}
+#einst.einst-b .eb-tabs [role=tab] svg{flex:none;color:var(--grau2)}
+#einst.einst-b .eb-tabs [role=tab]:hover,#einst.einst-b .eb-tabs [role=tab][aria-selected=true]{color:var(--weiss)}
+#einst.einst-b .eb-tabs [role=tab][aria-selected=true] svg{color:var(--rot)}
+#einst.einst-b .eb-ind{position:absolute;left:0;top:0;width:100%;height:100px;z-index:0;pointer-events:none;transform-origin:0 0;will-change:transform;
+  background:linear-gradient(90deg,var(--rot) 0 5px,#1c1f24 5px);transition:transform .34s cubic-bezier(.4,0,.2,1)}
+#einst.einst-b .eb-buehne{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;background:var(--flaeche)}
+#einst.einst-b .eb-pane{grid-area:1/1;display:flex;flex-direction:column;padding:clamp(20px,3.4vh,40px) var(--eb-rand)}
+#einst.einst-b .eb-pane[hidden]{display:none}
+
+/* Abschnitte: Überschrift mit rotem Balken, Inhalt mittig verteilt */
+#einst.einst-b .eb-pane>.abschnitt{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.2vh,22px);--eb-gap:clamp(14px,2.2vh,22px);
+  padding:clamp(16px,2.4vh,28px) 0;border-bottom:1px solid var(--linie)}
+#einst.einst-b .eb-pane>.abschnitt:last-child{border-bottom:0}
+#einst.einst-b .eb-pane>.abschnitt>.lbl:first-child{margin:0;font:400 clamp(28px,3.2vw,34px)/1 var(--hl);letter-spacing:1px;text-transform:uppercase;color:var(--weiss)}
+#einst.einst-b .eb-pane>.abschnitt>.lbl:first-child::before{content:"";display:inline-block;width:8px;height:.8em;margin-right:14px;background:var(--rot);vertical-align:-.04em}
+#einst.einst-b .eb-pane>.abschnitt>.lbl:not(:first-child){margin:0;font:400 17px/1 var(--hl);letter-spacing:1.5px;color:var(--grau)}
+#einst.einst-b .eb-pane>.abschnitt>.fuss{margin:0}
+
+/* Regler */
+#einst.einst-b .regler{display:flex;align-items:center;gap:var(--s2);color:var(--weiss)}
+#einst.einst-b .regler>svg{flex:none;box-sizing:content-box;width:28px;height:28px;padding:8px;margin:-8px;color:var(--grau)}   /* Symbol 28 px wie in der Vorlage; die Seite macht es zum Stumm-Knopf, 44 px Trefferfläche bleiben */
+#einst.einst-b .regler b{min-width:64px;text-align:right;font:400 32px/1 var(--zahl);letter-spacing:1px}
+#einst.einst-b .regler input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:48px;background:transparent;cursor:pointer}
+#einst.einst-b .regler input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--rot) var(--wert),#33363c var(--wert))}
+#einst.einst-b .regler input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:34px;margin-top:-13px;background:var(--weiss);border:0;transform:none}
+#einst.einst-b .regler input::-moz-range-track{height:8px;background:#33363c}
+#einst.einst-b .regler input::-moz-range-progress{height:8px;background:var(--rot)}
+#einst.einst-b .regler input::-moz-range-thumb{width:20px;height:34px;background:var(--weiss);border:0;border-radius:0;transform:none}
+#einst.einst-b .regler .ende{flex:none;font:400 17px/1 var(--zahl);letter-spacing:1px;color:var(--grau)}
+#einst.einst-b .regler.tempo{gap:12px}
+#einst.einst-b .regler.tempo b{min-width:68px;font-size:32px}
+
+/* Caller-Stimme (Liste aus caller-wahl.js) */
+#einst.einst-b #callerWahl{--eb-gap:clamp(14px,2.2vh,22px)}
+#einst.einst-b #callerWahl>:empty{display:none}
+#einst.einst-b #callerWahl>div:nth-child(n+2){max-width:760px;width:100%}
+#einst.einst-b #callerWahl>div:nth-child(2){display:grid;gap:12px}
+#einst.einst-b #callerWahl>div:nth-child(n+3){margin-top:calc(12px - var(--eb-gap))!important}
+#einst.einst-b .caller-wahl .cw-gruppe{margin:0;font:400 17px/1 var(--zahl);letter-spacing:1.5px;color:var(--grau)}
+#einst.einst-b .caller-wahl .cw-liste{display:grid;gap:12px;border:0}
+#einst.einst-b .caller-wahl .cw-liste.lang{max-height:min(62dvh,420px);align-content:start}
+#einst.einst-b .caller-wahl .cw-zeile{display:flex;align-items:center;gap:16px;min-height:clamp(72px,8vh,96px);padding:12px 16px;border:1px solid var(--linie2);border-left:4px solid var(--linie2);background:var(--schwarz);box-shadow:none}
+#einst.einst-b .caller-wahl .cw-zeile+.cw-zeile{border-top:1px solid var(--linie2)}
+#einst.einst-b .caller-wahl .cw-zeile.an{background:var(--schwarz);border-left-color:var(--rot);box-shadow:none}
+#einst.einst-b .caller-wahl .cw-wahl{gap:16px}
+#einst.einst-b .caller-wahl .cw-punkt{width:24px;height:24px}
+#einst.einst-b .caller-wahl .cw-zeile.an .cw-punkt::after{width:12px;height:12px}
+#einst.einst-b .caller-wahl .cw-text{display:grid;gap:4px;text-align:left}
+#einst.einst-b .caller-wahl .cw-name{font:400 24px/1.05 var(--hl);letter-spacing:1px;text-transform:uppercase;color:var(--weiss)}
+#einst.einst-b .caller-wahl .cw-sub{margin:0;font:400 15px/1.3 var(--text);color:var(--grau)}
+#einst.einst-b .caller-wahl .cw-ikon{width:56px;height:56px;border:1px solid var(--linie2);color:var(--grau)}
+#einst.einst-b .caller-wahl .cw-ikon.loesch{color:var(--rot-hell)}
+#einst.einst-b .caller-wahl .cw-hoch{justify-content:flex-start;gap:16px;min-height:clamp(72px,8vh,96px);padding:12px 16px;border:1px solid var(--linie2);text-align:left}
+#einst.einst-b .caller-wahl .cw-hoch .ico{width:24px;height:24px;color:var(--rot)}
+#einst.einst-b .caller-wahl .cw-hoch span{display:grid;gap:4px;font:400 24px/1.05 var(--hl);letter-spacing:1px;text-transform:uppercase;color:var(--weiss)}
+#einst.einst-b .caller-wahl .cw-hoch small{margin:0;font:400 15px/1.3 var(--hl);letter-spacing:1px;color:var(--grau)}
+#einst.einst-b .caller-wahl .cw-frage{display:block;border-left:4px solid var(--rot);background:#1a0f10}
+#einst.einst-b .caller-wahl .cw-erg{background:var(--schwarz)}
+
+/* Auswahlgruppen: Erkennung und Sprache */
+#einst.einst-b .segmente{display:flex;flex-wrap:wrap;gap:1px;padding:1px;background:var(--linie2);border:0;overflow:visible}
+#einst.einst-b .segmente button{flex:1 1 auto;min-height:clamp(56px,6.6vh,84px);margin:0;padding:0 20px;background:var(--flaeche);border:0;border-radius:0;cursor:pointer;
+  font:400 24px/1 var(--hl);letter-spacing:1.2px;text-align:center;color:var(--grau);overflow-wrap:anywhere;
+  transition:color .15s var(--kurve-ein),background-color .15s var(--kurve-ein),transform .12s var(--kurve-ein)}
+#einst.einst-b .segmente button+button{border-left:0}
+#einst.einst-b .segmente button.an,#einst.einst-b .segmente button[aria-pressed=true]{background:#c81f26;color:var(--weiss)}
+#einst.einst-b .segmente button:active{transform:scale(.985)}
+#einst.einst-b #erkAbschnitt .segmente{display:flex}
+#einst.einst-b #erkAbschnitt .segmente button{min-height:clamp(56px,6.6vh,84px);padding:0 20px;font:400 24px/1 var(--hl);letter-spacing:1.2px;background:var(--flaeche);color:var(--grau);border:0}
+#einst.einst-b #erkAbschnitt .segmente button.an{background:#c81f26;color:var(--weiss)}
+#einst.einst-b .eb-pane .hinweis,#einst.einst-b #erkAbschnitt .erk-hinweis{margin:0;font:400 15px/1.55 var(--text);color:var(--grau)}
+#einst.einst-b .eb-felder{display:grid;gap:16px}
+#einst.einst-b .erk-feld{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);align-items:center;gap:8px 16px;margin:0}
+#einst.einst-b #erkAbschnitt label,#einst.einst-b .erk-feld label{font:400 20px/1.1 var(--hl);letter-spacing:1.2px;color:var(--weiss)}
+#einst.einst-b .erk-feld input,#einst.einst-b #erkAbschnitt input{height:clamp(52px,6vh,72px);min-height:0;min-width:0;width:100%;padding:0 16px;background:var(--schwarz);
+  border:1px solid var(--linie2);border-radius:0;color:var(--weiss);font:500 18px var(--text);letter-spacing:normal}
+#einst.einst-b .erk-feld input::placeholder{color:#8f8e88;opacity:1}
+#einst.einst-b .erk-feld input:focus-visible{outline:2px solid var(--rot-hell);outline-offset:2px}
+
+/* Aktionen: Kacheln (Erkennung) und Einzelzeile (Profil) */
+#einst.einst-b .aktionen.kachel{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:12px;border:0}
+#einst.einst-b .aktionen.einzel{flex:1;display:flex;flex-direction:column;max-height:180px;border:0}
+#einst.einst-b .aktionen .aktion{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:100%;min-height:clamp(72px,8vh,104px);margin:0;padding:12px 16px;
+  border:1px solid var(--linie2);border-radius:0;background:var(--schwarz);color:var(--weiss);text-align:left;text-decoration:none;cursor:pointer;
+  transition:background-color .15s var(--kurve-ein),transform .12s var(--kurve-ein)}
+#einst.einst-b .aktionen .aktion+.aktion{border-top:1px solid var(--linie2)}
+#einst.einst-b .aktionen.einzel>.aktion{flex:1}
+#einst.einst-b .aktion[hidden]{display:none}
+#einst.einst-b .aktion>.ico{flex:none;width:24px;height:24px;color:var(--rot)}
+#einst.einst-b .aktion .a-t{flex:1;min-width:0;display:grid;gap:4px;font-style:normal}
+#einst.einst-b .aktion .a-t>span{flex:none;font:400 22px/1.1 var(--hl);letter-spacing:1.2px;color:var(--weiss);overflow-wrap:anywhere}
+#einst.einst-b .aktion .a-t>small{font:400 15px/1.3 var(--hl);letter-spacing:1px;color:var(--grau)}
+#einst.einst-b .aktion .chev{flex:none;color:var(--grau2)}
+#einst.einst-b .aktionen.kachel .aktion{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:12px 16px;padding:clamp(16px,2.4vh,24px);align-content:stretch}
+#einst.einst-b .aktionen.kachel .aktion>.ico{grid-area:1/1;width:36px;height:36px}
+#einst.einst-b .aktionen.kachel .aktion .chev{grid-area:1/2}
+#einst.einst-b .aktionen.kachel .aktion .a-t{grid-area:2/1/3/3;align-self:end}
+#einst.einst-b .aktionen.kachel .aktion .a-t>span{font-size:clamp(24px,2.6vw,30px)}
+body.ohneboard #einst.einst-b .aktionen .braucht .a-t>span,body.ohneboard #einst.einst-b .aktionen .braucht .a-t>small{color:var(--grau2)}   /* wie bisher: ohne Board grau und nicht klickbar */
+
+/* Spiel verlassen */
+#einst.einst-b #eSpiel>.los{flex:1;max-height:180px;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;margin:0;padding:0 16px;
+  border:0;border-radius:0;background:#c81f26;color:#fff;cursor:pointer;font:400 30px/1 var(--hl);letter-spacing:1px;text-transform:uppercase;
+  transition:background-color .15s var(--kurve-ein),transform .12s var(--kurve-ein)}
+#einst.einst-b #eSpiel>.los span{display:inline;transform:none}
+#einst.einst-b #eSpiel>.los svg{flex:none}
+
+@media (hover:hover) and (pointer:fine){
+  #einst.einst-b .dialog>.titel .zu:hover{color:var(--weiss)}
+  #einst.einst-b .segmente button:not(.an):not([aria-pressed=true]):hover{color:var(--weiss)}
+  #einst.einst-b .aktionen .aktion:hover,#einst.einst-b .caller-wahl .cw-hoch:hover{background:#1d2025}
+  #einst.einst-b #eSpiel>.los:hover{background:#e3242b}
+}
+#einst.einst-b .aktionen .aktion:active,#einst.einst-b #eSpiel>.los:active{transform:scale(.985)}
+
+@media (max-width:640px){
+  #einst.einst-b .dialog{border-left:0;border-right:0}
+}
+@media (max-width:719px){
+  #einst.einst-b{padding:0}
+  #einst.einst-b .eb-rumpf{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #einst.einst-b .eb-nav{padding:0;border-right:0;border-bottom:1px solid var(--linie2);overflow-x:auto;scrollbar-width:none}
+  #einst.einst-b .eb-nav::-webkit-scrollbar{display:none}
+  #einst.einst-b .eb-tabs{flex-direction:row;flex:none;width:max-content;min-width:100%;padding:0;gap:0}
+  #einst.einst-b .eb-tabs [role=tab]{flex:none;min-height:64px;padding:0 16px;gap:10px;font-size:25px}
+  #einst.einst-b .eb-tabs [role=tab] svg{width:24px;height:24px}
+  #einst.einst-b .eb-ind{left:0;top:auto;bottom:0;width:100px;height:4px;background:var(--rot)}
+  #einst.einst-b .eb-pane{padding:20px var(--s2)}
+  #einst.einst-b .aktionen.kachel{grid-template-columns:minmax(0,1fr)}
+  #einst.einst-b .erk-feld{grid-template-columns:minmax(0,1fr)}
+  #einst.einst-b .segmente button{flex:1 1 100%}
+  #einst.einst-b .sprachwahl button{flex:1 1 0;min-width:0;padding:0 16px;font-size:20px}   /* Sprache bleibt nebeneinander wie im Profil */
+}
+@media (prefers-reduced-motion:reduce){#einst.einst-b *{transition:none!important;animation:none!important}}

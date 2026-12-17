@@ -1,0 +1,200 @@
+/* Gemeinsamer Stil für Profil und Verwaltung (OpenDarts) */
+@font-face{font-family:"Barlow Condensed";src:url("fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Archivo";src:url("fonts/archivo-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:block}
+:root{--schwarz:#0c0d0f;--weiss:#f3f2ee;--rot:#e3242b;--gruen:#0f7a3e;--rot-hell:#ff6b70;--gruen-hell:#3ad16a;--linie:#262626;--linie2:#3a3a3a;--rand:#7a7973;--grau:#b4b3ad;--grau2:#85847e;
+  --hl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--zahl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--text:"Archivo",system-ui,sans-serif;--neig:skewX(-9.4deg);--kurve:cubic-bezier(.22,1,.36,1);--spalte:1180px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--schwarz);color:var(--weiss);font-family:var(--text);overflow-x:hidden;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.neigung{display:inline-block;transform:var(--neig)}
+.deko{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deko .ring{position:absolute;right:-14vmin;top:6vmin;width:100vmin;height:100vmin;opacity:.05}
+.deko .raster{position:absolute;width:168px;height:126px;background-size:14px 14px}
+.deko .raster.r{top:112px;right:16px;background-image:radial-gradient(var(--rot) 2px,transparent 2.4px)}
+.app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+.kopfleiste{position:relative;display:flex;align-items:center;gap:24px;height:100px;padding:0 24px 4px;background:var(--schwarz)}
+.kopfleiste::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gruen) 0 40%,var(--rot) 40%)}
+.logo{display:flex;align-items:center;justify-content:center;height:80px;width:80px;padding:4px;border-radius:50%;background:var(--weiss);flex:none;box-shadow:0 6px 20px rgba(227,36,43,.25)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.verein{font-family:var(--hl);font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.verein span span{color:var(--rot)} .verein .gr{font-style:normal;color:var(--gruen-hell)}
+.kopf-rechts{margin-left:auto;flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;display:flex;align-items:center;gap:0;font-family:var(--zahl);font-size:19px;letter-spacing:2px}
+.kopf-rechts>*{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;color:var(--grau);text-decoration:none;background:none;border:0;font:inherit;letter-spacing:inherit;cursor:pointer}
+/* Trenner als rechter Rahmen: Der Rahmen des letzten Eintrags jeder Zeile liegt 1 px außerhalb des Kastens und wird beschnitten.
+   So steht beim Umbruch kein Balken allein am Zeilenende oder -anfang. */
+.kopf-rechts{clip-path:inset(-8px 0)}
+.kopf-rechts>*{border-right:1px solid var(--linie2);margin-right:-1px}
+.kopf-rechts>*+*{margin-left:1px}@media (hover:hover) and (pointer:fine){.kopf-rechts>a:hover,.kopf-rechts>button:hover{color:var(--weiss)}}
+.kopf-rechts .wer{color:var(--weiss);cursor:default}
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:44px 24px 56px}
+h1{margin:0;font-family:var(--hl);font-weight:400;font-size:clamp(46px,7vw,84px);line-height:.95;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--rot)}
+.band-g{width:fit-content;max-width:100%;margin:16px 0 36px -6px;padding:8px 48px 8px 32px;background:var(--gruen);clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%);font-family:var(--zahl);font-size:clamp(17px,2vw,22px);letter-spacing:4px}
+.zurueck{display:inline-flex;align-items:center;gap:12px;min-height:44px;margin:-16px 0 16px;font-family:var(--zahl);font-size:20px;letter-spacing:2px;color:var(--grau);text-decoration:none}@media (hover:hover) and (pointer:fine){.zurueck:hover{color:var(--weiss)}}
+h2{margin:0;padding:0 0 12px;font-family:var(--zahl);font-weight:400;font-size:22px;letter-spacing:3px;color:var(--grau);border-bottom:2px solid var(--weiss)}
+.abschnitt{margin:0 0 44px}
+.lbl{font-family:var(--zahl);font-size:17px;letter-spacing:2px;color:var(--grau)}
+/* Auswahlleisten wie in den Spielen */
+.segmente{display:flex;flex-wrap:wrap;border:1px solid var(--linie2)}
+.segmente button{flex:1 1 auto;min-height:48px;padding:0 16px;background:none;border:0;color:var(--grau);font-family:var(--zahl);font-size:20px;letter-spacing:2px;cursor:pointer;transition:transform .12s ease-out,background-color .12s,color .12s}
+/* Der linke Rahmen eines Knopfes liegt über dem rechten Rand des Vorgängers. Beginnt ein Knopf eine Zeile, liegt er 1 px außerhalb und wird beschnitten. */
+.segmente{overflow:hidden}
+.segmente button{margin-left:-1px}
+.segmente button+button{border-left:1px solid var(--linie2)}@media (hover:hover) and (pointer:fine){.segmente button:not(.an,:disabled):hover{color:var(--weiss);background:#111}}
+.segmente button.an{background:var(--rot);color:var(--weiss)}
+.feld{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;margin:0 0 16px}
+.feld>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+select,input[type=date],input[type=text],input[type=password]{min-height:48px;padding:0 12px;background:#0c0c0c;border:1px solid var(--linie2);border-radius:0;color:var(--weiss);font:500 16px var(--text);outline:none;color-scheme:dark}
+select:focus,input:focus{border-color:var(--weiss)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:0 24px;border:2px solid var(--weiss);background:none;color:var(--weiss);font-family:var(--zahl);font-size:20px;letter-spacing:2px;cursor:pointer;text-decoration:none;transition:transform .12s ease-out,background-color .18s,color .18s}@media (hover:hover) and (pointer:fine){.knopf:hover{background:var(--weiss);color:var(--schwarz)}}
+.knopf.rot{background:var(--rot);border-color:var(--rot)}@media (hover:hover) and (pointer:fine){.knopf.rot:hover{background:#f0393f;color:var(--weiss)}}
+.knopf.klein{min-height:40px;padding:0 16px;font-size:17px;border-width:1px;border-color:var(--linie2);color:var(--grau)}@media (hover:hover) and (pointer:fine){.knopf.klein:hover{background:#17191d;color:var(--weiss);border-color:var(--weiss)}}
+.knopf:active,.segmente button:active:not(:disabled){transform:scale(.985)}
+.knopf:disabled,.segmente button:disabled{opacity:.5;cursor:default}
+button:focus{outline:none} button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--weiss);outline-offset:3px}
+/* Kennzahlen mit Trennern */
+.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--linie)}
+.zahlen>div{padding:16px 16px 16px 0;border-bottom:1px solid var(--linie)}
+.zahlen>div+div{padding-left:16px;border-left:1px solid var(--linie)}
+.zahlen small{display:block;font-family:var(--zahl);font-size:16px;letter-spacing:2px;color:var(--grau)}
+.zahlen b{display:block;margin-top:8px;font-family:var(--hl);font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1}
+.zahlen b.gruen{color:var(--gruen-hell)} .zahlen b.rot{color:var(--rot-hell)}
+.zahlen em{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--grau2)}
+.hinweis{padding:16px 0;font-size:14px;line-height:1.6;color:var(--grau)}
+.meldung{min-height:20px;margin:12px 0 0;font-size:14px;color:var(--rot-hell)} .meldung.ok{color:var(--gruen-hell)}
+footer{padding:16px 24px;border-top:1px solid var(--linie);font-family:var(--zahl);font-size:16px;letter-spacing:2px;color:var(--grau2);text-align:center}
+html,.dialog,.aw-liste,main{scrollbar-width:thin;scrollbar-color:var(--rand) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--rand);border:0}@media (hover:hover) and (pointer:fine){::-webkit-scrollbar-thumb:hover{background:var(--rot)}}
+@media (max-width:640px){
+  main{padding:28px 16px 40px}
+  .kopfleiste{height:76px;padding:0 16px 4px;gap:12px}
+  .logo{width:58px;height:58px;padding:3px}
+  .verein{font-size:20px}
+  .kopf-rechts{font-size:16px} .kopf-rechts>*{padding:0 12px;min-height:40px} .kopf-rechts .wer{display:none}
+  .kopfleiste:has(.kopf-rechts>:nth-child(3)) .verein{display:none}
+  .kopf-rechts{margin-left:auto}
+  .zahlen{grid-template-columns:1fr 1fr}
+  .zahlen>div{padding:16px 12px 16px 0} .zahlen>div+div{padding-left:12px}
+  .zahlen>div:nth-child(odd){border-left:0;padding-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Modale Fenster */
+.schleier{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .14s var(--kurve),visibility 0s .14s}
+.schleier.an{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s var(--kurve),visibility 0s}
+.schleier .dialog{transform:translateY(12px) scale(.98);transition:transform .28s var(--kurve)}
+.schleier.an .dialog{transform:none}
+.dialog{width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow:auto;background:#101215;border:1px solid var(--linie2);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.dialog .titel{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;background:#0c0d0f;border-bottom:1px solid var(--linie)}
+.dialog h3{margin:0;font-family:var(--hl);font-weight:400;font-size:34px;line-height:1;text-transform:uppercase}
+.dialog h3 span{display:inline-block;transform:var(--neig)} .dialog h3 em{font-style:normal;color:var(--rot)}
+.dialog .inhalt{padding:20px 24px 24px}
+.dialog .zu{min-width:44px;min-height:44px;background:none;border:0;color:var(--grau);font-size:28px;cursor:pointer}@media (hover:hover) and (pointer:fine){.dialog .zu:hover{color:var(--weiss)}}
+.dialog label{display:block;margin:16px 0 8px;font-family:var(--zahl);font-size:17px;letter-spacing:2px;color:var(--grau)}
+.dialog input,.dialog select{width:100%}
+.dialog .knoepfe{display:grid;grid-template-columns:1fr 1fr;margin-top:20px;border:1px solid var(--linie2)}
+.dialog .knoepfe button{min-height:56px;background:none;border:0;color:var(--weiss);font-family:var(--zahl);font-size:21px;letter-spacing:2px;cursor:pointer;transition:transform .12s ease-out,background-color .18s}
+.dialog .knoepfe button+button{border-left:1px solid var(--linie2)}@media (hover:hover) and (pointer:fine){.dialog .knoepfe button:hover{background:#17191d}} .dialog .knoepfe .rot{background:var(--rot)}@media (hover:hover) and (pointer:fine){.dialog .knoepfe .rot:hover{background:#f0393f}}
+.dialog .knoepfe button:active{transform:scale(.985)}
+.kcode{margin:16px 0 8px;padding:24px 0 16px;text-align:center;background:#0c0d0f;border:1px solid var(--linie2);font-family:var(--hl);font-size:clamp(56px,16vw,92px);line-height:1;letter-spacing:.12em;text-indent:.12em;color:var(--weiss);user-select:all}
+.kcode.aus{color:var(--grau2)}
+.kzeit{min-height:24px;font-family:var(--zahl);font-size:20px;letter-spacing:2px;text-align:center;color:var(--grau)}
+.kzeit.knapp{color:var(--rot-hell)}
+.linkfeld{display:flex;margin-top:8px;border:1px solid var(--linie2)}
+.linkfeld input{flex:1;border:0;min-width:0;font-size:13px}
+.linkfeld button{flex:none;min-height:48px;padding:0 16px;background:var(--rot);border:0;color:var(--weiss);font-family:var(--zahl);font-size:19px;letter-spacing:2px;cursor:pointer}
+/* Avatare: Profilbild rund, sonst Initialen auf Rot */
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--rot);color:var(--weiss);font-family:var(--hl);font-size:18px;line-height:1;border:2px solid var(--weiss)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;background:var(--weiss)}
+.avatar.gross{width:128px;height:128px;font-size:52px;border-width:3px}
+
+/* Oberflächen-Standard (Abnahme): Kopf fluchtet mit der Inhaltsspalte (OB-121), Knöpfe mit Füllung, 1-px-Rand, Druckzustand, Tippflächen (OB-31/32/51/52) */
+.app .kopfleiste{padding-left:max(24px,round(calc((100% - var(--spalte))/2 + 24px),4px))!important;padding-right:max(24px,round(calc((100% - var(--spalte))/2 + 24px),4px))!important}
+.knopf{border-width:1px;background:#14161a;transition:transform .2s var(--kurve),background-color .2s var(--kurve),color .2s var(--kurve),border-color .2s var(--kurve)}
+.knopf.rot{background:var(--rot)}@media (hover:hover) and (pointer:fine){.knopf.rot:hover{background:#f0393f}}
+.knopf.klein{background:#14161a}@media (hover:hover) and (pointer:fine){.knopf:hover{background:var(--weiss)}}@media (hover:hover) and (pointer:fine){.knopf.klein:hover{background:#1d2026}}
+.knopf:active,.segmente button:active:not(:disabled),.dialog .knoepfe button:active{transform:scale(.97)}
+.segmente button,.dialog .knoepfe button,.zurueck{transition:transform .2s var(--kurve),background-color .2s var(--kurve),color .2s var(--kurve)}
+@media (min-width:0px){.knopf.klein{min-height:44px}}
+@media (max-width:640px){.app .kopfleiste{padding-left:16px!important;padding-right:16px!important}}
+@media (prefers-reduced-motion:reduce){.schleier,.schleier .dialog{transition:none!important}.schleier .dialog{transform:none}}
+.dialog .knoepfe button{padding:0 16px}
+@media (max-width:640px){.dialog .knoepfe.reihe button{flex-basis:100%;border-left:0}.dialog .knoepfe.reihe button+button{border-top:1px solid var(--linie2)}}
+/* Druck, Übergang, Fokus, Tippfläche des Logos (OB-52, OB-115, OB-53, OB-51); opendarts.css lädt danach, darum doppelte Spezifität */
+:is(button,a[href],[role=button],summary):not(:disabled,[aria-disabled=true],.aus,#_):not(#__):active{transform:scale(.97)}
+button,a[href]{transition:transform .2s var(--kurve),background-color .2s var(--kurve),color .2s var(--kurve),opacity .2s var(--kurve),border-color .2s var(--kurve)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--rot-hell)!important;outline-offset:3px}
+.app .kopfleiste a.logo{width:44px!important;height:44px!important;padding:8px!important;margin-left:-8px}
+@media (prefers-reduced-motion:reduce){button,a[href]{transition:none!important}:is(button,a[href],[role=button],summary):not(:disabled,#_):not(#__):active{transform:none}}
+/* Kopf-Knöpfe: Füllung, Abstand ≥ 8 px und Tippfläche ≥ 44 px auf Handy und Tablet (OB-32, OB-51) */
+.app .kopf-rechts>button{background:#14161a}
+@media (max-width:1100px){
+  .app .kopf-rechts{gap:8px;clip-path:none}
+  .app .kopf-rechts>*{min-height:44px;margin:0}
+  .app .kopf-rechts>button{border:1px solid var(--rand)}
+}
+.segmente button,.schalter,.textknopf,.cw-wahl,.cw-ikon,.cw-hoch{border:1px solid transparent}
+.pk-knoepfe .knopf{justify-content:center}
+/* Rand von Bedienelementen ≥ 3:1 (OB-42), Kopf mit Safe-Area (OB-62), Fokus in Listen (OB-53) */
+select,input[type=date],input[type=text],input[type=password],.knopf.klein,.segmente,.dialog .knoepfe,.linkfeld,.kcode{border-color:var(--rand)}@media (hover:hover) and (pointer:fine){.knopf.klein:hover{border-color:var(--weiss)}}
+.dialog .knoepfe button+button,.segmente button+button{border-left-color:var(--rand)}
+.app .kopfleiste{height:calc(68px + env(safe-area-inset-top))!important;padding-top:env(safe-area-inset-top)!important}
+.cw-wahl:focus-visible,.aw-liste li:focus-visible{outline-offset:-3px}
+.small-gap{margin-top:8px}
+
+/* Seitenwechsel und Laden blenden ein (OB-110, OB-115): View-Transition, Rückfall per Keyframes */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:ein-aus .2s cubic-bezier(.22,1,.36,1) both}
+::view-transition-new(root){animation:ein-an .28s cubic-bezier(.22,1,.36,1) both}
+@keyframes ein-an{from{opacity:0}to{opacity:1}}
+@keyframes ein-aus{from{opacity:1}to{opacity:0}}
+@keyframes seite-ein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main{animation:seite-ein .28s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}main{animation:none}}
+
+/* Kopfmenü (Handy, ≤ 640 px): Knöpfe als Menü unter der Kopfleiste, alle gleich gerahmt, Tippfläche ≥ 44 px */
+.menue-knopf{display:none}
+@media (max-width:900px){
+  .app .kopfleiste .menue-knopf{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;margin-left:auto;padding:0;color:var(--weiss);background:#14161a;border:1px solid var(--rand)}
+  .app .kopfleiste .kopf-rechts:is(.menue,:has(>:nth-child(3))){display:flex;position:absolute;top:calc(100% + 8px);right:16px;left:auto;z-index:30;flex:none;flex-direction:column;align-items:stretch;gap:8px;width:min(280px,calc(100vw - 32px));margin:0;padding:8px;background:var(--schwarz);border:1px solid var(--rand);clip-path:none;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s var(--kurve),transform .2s var(--kurve),visibility .2s}
+  .app .kopfleiste .kopf-rechts:is(.menue,:has(>:nth-child(3))).offen{opacity:1;visibility:visible;transform:none}
+  .app .kopfleiste .kopf-rechts:is(.menue,:has(>:nth-child(3)))>*{justify-content:flex-start;min-height:44px;padding:0 16px;margin:0;color:var(--weiss);background:#14161a;border:1px solid var(--rand);font-size:16px}
+  .app .kopfleiste:has(.kopf-rechts:is(.menue,:has(>:nth-child(3)))) .verein{display:block}
+}
+@media (prefers-reduced-motion:reduce){.app .kopfleiste .kopf-rechts:is(.menue,:has(>:nth-child(3))){transition:none}}
+
+/* Dialoge: Knöpfe einzeln gerahmt und gefüllt (keine verbundene Gruppe), Schließen-Knopf mit Rand (OB-22, OB-31, OB-32, OB-35, OB-42, OB-51) */
+.dialog .knoepfe,.dialog .knoepfe.reihe{gap:8px;border:0}
+.dialog .knoepfe button:not(#_):not(#__){background:#14161a;border:1px solid var(--rand);padding:0 16px}
+.dialog .knoepfe .rot:not(#_):not(#__){background:var(--rot);border-color:var(--rot)}
+@media (hover:hover) and (pointer:fine){.dialog .knoepfe button:hover:not(#_):not(#__){background:#17191d}.dialog .knoepfe .rot:hover:not(#_):not(#__){background:#f0393f}}
+.dialog .zu{min-width:56px;padding:0 16px;background:#14161a;border:1px solid var(--rand)}
+#frZahl:empty{display:none}
+@media (max-width:900px){
+  .app .kopf-rechts>*{padding:0 16px}
+  .app .kopfleiste .kopf-rechts:is(.menue,:has(>:nth-child(3)))>*{justify-content:center}
+}
+
+.dialog .zu{font-size:22px}
+
+/* Gruppenrahmen der Segmentleisten und Eingabefelder mit Rand-Kontrast ≥ 3:1 (OB-42) */
+.segmente:not(#_):not(#__){gap:1px;padding:0;background:var(--rand);border:1px solid var(--rand)!important}.segmente:not(#_):not(#__) button:focus-visible{outline-color:var(--weiss)!important}.dialog input:not(#_):not(#__){border-color:var(--rand)!important}
+select:not(#_):not(#__),input[type=text]:not(#_):not(#__),input[type=password]:not(#_):not(#__),input[type=date]:not(#_):not(#__){border-color:var(--rand)}
+
+/* Installierte Web-App auf dem iPad: Inhalt beginnt unter der Statusleiste (OB-62) */
+@media (display-mode:standalone) and (min-width:768px){body:not(#_):not(#__){padding-top:max(env(safe-area-inset-top),64px)!important}}
+@media (min-width:768px){html.web-app body:not(#_):not(#__){padding-top:max(env(safe-area-inset-top),64px)!important}}
+/* Tablet: Kopf-Einträge mit 8 px Abstand zwischen den Tippflächen (OB-51) */
+@media (min-width:901px) and (max-width:1400px){.app .kopfleiste .kopf-rechts{gap:8px}.app .kopfleiste .kopf-rechts>*{margin-right:0}}
+.app .kopfleiste .kopf-rechts>*{line-height:1}
+/* Kopf auf Tablet und Desktop: Verwaltungs-Link sieht aus wie die Knöpfe daneben, einheitliche Tippflächen */
+@media (min-width:901px){.app .kopfleiste .kopf-rechts{gap:8px}.app .kopfleiste .kopf-rechts:is(.menue,:has(>:nth-child(3)))>:is(a,button):not(#_):not(#__){display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 16px;background:#14161a;border:1px solid var(--rand)}}
+@media (min-width:901px){.app .kopfleiste .kopf-rechts>.wer:not(#_):not(#__){border-right:0;margin:0;padding:0 8px}}
+/* Platz für die Kennzahlen, bevor die Daten da sind: kein Springen der Seite (OB-55) */
+.zahlen:empty{min-height:95px}
+@media (max-width:700px){.zahlen:empty{min-height:189px}}
+@media (min-width:1000px){.zahlen:empty{min-height:109px}}
+/* Handy, kurze Kopfnavigation: kein Trenner hinter dem letzten Eintrag am Rand */
+@media (max-width:900px){.app .kopfleiste .kopf-rechts:not(.menue):not(:has(>:nth-child(3)))>:last-child:not(#_):not(#__){border-right:0;margin-right:0}}

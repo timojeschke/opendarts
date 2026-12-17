@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Verwaltung · OpenDarts</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
+<script src="assets/sprache.js"></script>
+<script src="assets/sprache-en.js"></script>
+<link rel="stylesheet" href="assets/konto.css">
+<style>
+.konten{border-top:1px solid var(--weiss)}
+.konto{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 120px auto;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid var(--linie)}
+.konto .wer b{display:block;font-family:var(--hl);font-weight:400;font-size:28px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.konto .wer b span{display:inline-block;transform:var(--neig)}
+.konto .wer small{display:block;margin-top:8px;font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau)}
+.konto .info{font-size:13px;line-height:1.5;color:var(--grau)}
+.konto .rolle{font-family:var(--zahl);font-size:19px;letter-spacing:2px}
+.konto .rolle.admin{color:var(--rot-hell)}
+.konto .aktionen{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.konto.gesperrt .wer b{color:var(--grau2);text-decoration:line-through}
+.marke{display:inline-block;margin-left:12px;padding:2px 8px;border:1px solid var(--rot-hell);color:var(--rot-hell);font-family:var(--zahl);font-size:14px;letter-spacing:1.5px;vertical-align:middle}
+.leer{padding:24px 0;color:var(--grau)}
+@media (max-width:1100px){.konto{grid-template-columns:minmax(0,1fr) auto}.konto .info{grid-column:1 / -1;order:3}.konto .aktionen{grid-column:1 / -1;justify-content:flex-start;order:4}}
+.konto .wer{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:center}
+</style>
+<link rel="stylesheet" href="assets/vollbild.css">
+<style id="hoehe-A">
+/* Höhe füllen ab Tablet (834 px), Variante A „Strecken“: Kontenzeilen teilen die Resthöhe (Raster 1fr wie start.css), Schrift und Knöpfe wachsen per clamp. Handy unverändert. Nur CSS. */
+@media (min-width:834px){
+  .app>main:not(.feld){display:flex;flex-direction:column;max-width:1180px;padding-left:24px;padding-right:24px;padding-bottom:round(clamp(12px,2.4dvh,32px),4px)}
+  #bereich:not([hidden]){flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:0}
+  .konten{flex:1 1 auto;display:grid;grid-auto-rows:minmax(min-content,1fr);margin-top:round(clamp(12px,1.6dvh,20px),4px)}
+  .konto{max-height:clamp(190px,26dvh,300px);padding:round(clamp(12px,1.6dvh,28px),4px) 0;align-self:stretch}
+}
+@media (min-width:1101px){
+  .konto{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(80px,.5fr);column-gap:16px;row-gap:12px;max-height:none}
+  .konto .aktionen{grid-column:1 / -1;justify-content:flex-start}
+  .konto .wer b{white-space:nowrap}
+  .konto .wer{grid-template-columns:clamp(44px,5dvh,72px) minmax(0,1fr)}
+  .konto .wer b{font-size:clamp(26px,min(2.6vw,4dvh),48px)}
+  .konto .wer small{font-size:clamp(16px,min(1.5vw,2.2dvh),24px)}
+  .konto .info{font-size:clamp(13px,min(1.2vw,1.8dvh),20px)}
+  .konto .rolle{font-size:clamp(19px,min(1.7vw,2.6dvh),30px)}
+  .konto .aktionen .knopf.klein{min-height:clamp(44px,5.4dvh,60px);font-size:clamp(17px,min(1.15vw,2.2dvh),24px)}
+}
+</style>
+<link rel="stylesheet" href="assets/opendarts.css">
+</head>
+<body>
+<div class="deko" aria-hidden="true"></div>
+<div class="app">
+<header class="kopfleiste">
+  <a class="logo" href="/" title="Zur Spielauswahl"><img src="assets/OpenDarts-Logo.svg" alt="OpenDarts"></a>
+  <div class="verein"><span class="neigung"><b>Open</b><em class="gr">Darts</em></span></div>
+  <nav class="kopf-rechts"><span class="wer" id="wer" data-t-aus></span><a href="/profil">PROFIL</a></nav>
+</header>
+<main>
+  <a class="zurueck" href="/profil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>ZUM PROFIL</a>
+  <h1><span class="neigung">Ver<em>waltung.</em></span></h1>
+
+  <div class="abschnitt" id="kein" hidden><div class="hinweis">Diese Seite ist nur für Admins.</div></div>
+
+  <div class="abschnitt" id="bereich" hidden>
+    <div class="feld" style="justify-content:space-between"><h2 style="border:0;padding:0">KONTEN</h2><button class="knopf rot" id="neu">+ NEUES KONTO</button></div>
+    <div class="konten" id="liste"><div class="leer">Wird geladen ...</div></div>
+    <div class="meldung" id="mListe" role="alert"></div>
+  </div>
+</main>
+<footer>OPENDARTS</footer>
+</div>
+
+<!-- Konto anlegen oder bearbeiten -->
+<div class="schleier" id="dlgKonto"><div class="dialog" role="dialog" aria-labelledby="dkTitel">
+  <div class="titel"><h3 id="dkTitel"><span>Neues <em>Konto</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt">
+    <form id="fKonto" novalidate>
+      <label for="kBenutzer">BENUTZERNAME</label><input id="kBenutzer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" pattern="[a-z0-9._-]{2,32}">
+      <label for="kName">ANZEIGENAME</label><input id="kName" type="text" autocomplete="off" maxlength="40">
+      <label id="lRolle">ROLLE</label><div class="segmente" id="kRolle" role="radiogroup" aria-labelledby="lRolle"><button type="button" role="radio" data-rolle="spieler" class="an" aria-checked="true">SPIELER</button><button type="button" role="radio" data-rolle="admin" aria-checked="false">ADMIN</button></div>
+      <div class="meldung" id="mKonto" role="alert"></div>
+      <div class="knoepfe"><button type="button" data-zu>ABBRECHEN</button><button type="submit" class="rot" id="kOk">ANLEGEN</button></div>
+    </form>
+  </div>
+</div></div>
+
+<!-- Einladungslink -->
+<div class="schleier" id="dlgLink"><div class="dialog" role="dialog" aria-labelledby="dlTitel">
+  <div class="titel"><h3 id="dlTitel"><span>Einladungs<em>link</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt">
+    <p class="hinweis" id="dlText" style="padding-top:0"></p>
+    <div class="linkfeld"><input id="dlLink" type="text" readonly><button type="button" id="dlKopie">KOPIEREN</button></div>
+    <p class="hinweis">Der Link wird nicht gespeichert und nur jetzt angezeigt. Er funktioniert nur einmal.</p>
+    <div class="knoepfe" style="grid-template-columns:1fr"><button type="button" data-zu>FERTIG</button></div>
+  </div>
+</div></div>
+
+<script src="assets/konto.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ICH=null, KONTEN=[], bearbeite=null;
+const datum=t=>{ if(!t) return Sprache.t('NOCH NIE'); const d=new Date(typeof t==='number'&&t<1e12?t*1000:t); return isNaN(d)?'':Sprache.datum(d,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) };
+// Zweiteilige Titel (schwarz|rot): Wortstellung je Sprache, Trenner | im Wörterbuchschlüssel
+const titelHtml=text=>{ const [a,b]=text.split('|'); return '<span>'+esc(a)+'<em>'+esc(b)+'</em></span>' };
+const benutzerVon=k=>k.name||k.konto;
+const anzeigeVon=k=>k.anzeigename||benutzerVon(k);
+
+function offen(id){ $(id).classList.add('an'); const f=$(id).querySelector('input:not([readonly]),button.rot'); if(f) f.focus() }
+let ausloeser=null; document.addEventListener('click',e=>{ const b=e.target.closest('button,a'); if(b&&!b.closest('.schleier')) ausloeser=b },true);
+function zu(id){ $(id).classList.remove('an'); if(ausloeser&&!document.querySelector('.schleier.an')) ausloeser.focus() }
+document.querySelectorAll('.schleier').forEach(s=>{ s.addEventListener('click',e=>{ if(e.target===s||e.target.closest('[data-zu]')) zu(s.id) }) });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.schleier.an').forEach(s=>zu(s.id)) });
+
+const rolleKnoepfe=()=>$('kRolle').querySelectorAll('button');
+function rolleSetzen(rolle,gesperrt){ rolleKnoepfe().forEach(b=>{ const an=b.dataset.rolle===rolle; b.classList.toggle('an',an); b.setAttribute('aria-checked',an); b.disabled=gesperrt }) }
+const rolleGewaehlt=()=>$('kRolle').querySelector('button.an').dataset.rolle;
+const rolleGesperrt=()=>rolleKnoepfe()[0].disabled;
+$('kRolle').onclick=e=>{ const b=e.target.closest('button'); if(b) rolleSetzen(b.dataset.rolle,false) };
+
+function linkAus(r){ const e=r&&r.einladung; if(!e) return ''; if(/^https?:\/\//.test(e)) return e; if(e.startsWith('/')) return location.origin+e; return location.origin+'/login#einladung='+encodeURIComponent(e) }
+function linkZeigen(text,r){ const l=linkAus(r); $('dlText').textContent=text; $('dlLink').value=l||Sprache.t('Kein Link erhalten.'); $('dlKopie').textContent=Sprache.t('KOPIEREN'); offen('dlgLink'); $('dlLink').select() }
+$('dlKopie').onclick=async()=>{ const v=$('dlLink').value; try{ await navigator.clipboard.writeText(v) }catch(e){ $('dlLink').select(); try{ document.execCommand('copy') }catch(x){} } $('dlKopie').textContent=Sprache.t('KOPIERT') };
+
+function zeichnen(){ const l=$('liste');
+  if(!KONTEN.length){ l.innerHTML='<div class="leer">'+esc(Sprache.t('Noch keine Konten.'))+'</div>'; return }
+  l.innerHTML=KONTEN.map(k=>{ const b=benutzerVon(k), ich=ICH&&ICH.konto===b, gesperrt=k.aktiv===false, admin=(k.rolle||k.role)==='admin';
+    return `<div class="konto${gesperrt?' gesperrt':''}" data-b="${esc(b)}">
+      <div class="wer"><span class="av"></span><div><b><span data-t-aus>${esc(anzeigeVon(k))}</span></b><small><span data-t-aus>${esc(b)}</span>${ich?' · '+esc(Sprache.t('DU')):''}${gesperrt?'<span class="marke">'+esc(Sprache.t('GESPERRT'))+'</span>':''}${k.passwort_gesetzt===false?'<span class="marke" style="border-color:var(--grau);color:var(--grau)">'+esc(Sprache.t('EINLADUNG OFFEN'))+'</span>':''}</small></div></div>
+      <div class="info">${esc(Sprache.t('ZULETZT AKTIV'))}<br>${esc(datum(k.letzte_sitzung))}</div>
+      <div class="rolle${admin?' admin':''}">${esc(admin?Sprache.t('ADMIN'):Sprache.t('SPIELER'))}</div>
+      <div class="aktionen">
+        <button class="knopf klein" data-a="statistik">${esc(Sprache.t('STATISTIK'))}</button>
+        <button class="knopf klein" data-a="bearbeiten">${esc(Sprache.t('BEARBEITEN'))}</button>
+        <button class="knopf klein" data-a="passwort">${esc(Sprache.t('PASSWORT ZURÜCKSETZEN'))}</button>
+        ${ich?'':`<button class="knopf klein" data-a="abmelden">${esc(Sprache.t('ÜBERALL ABMELDEN'))}</button>`}
+        ${ich?'':`<button class="knopf klein" data-a="sperren">${esc(gesperrt?Sprache.t('ENTSPERREN'):Sprache.t('SPERREN'))}</button>`}
+      </div></div>` }).join('');
+  l.querySelectorAll('.konto').forEach(z=>{ const k=KONTEN.find(x=>benutzerVon(x)===z.dataset.b)||{}; Konto.avatar(z.querySelector('.av'),Object.assign({name:z.dataset.b},k)) }) }
+
+async function laden(){ try{ const r=await Konto.verwaltung.liste(); KONTEN=Array.isArray(r)?r:(r&&(r.konten||r.liste))||[]; $('mListe').textContent=''; zeichnen() }
+  catch(e){ $('liste').innerHTML=''; $('mListe').textContent=e.code===403?Sprache.t('Keine Berechtigung.'):Sprache.t('Konten konnten nicht geladen werden.') } }
+
+$('liste').onclick=async e=>{ const b=e.target.closest('button[data-a]'); if(!b) return; const zeile=b.closest('.konto'), name=zeile.dataset.b, k=KONTEN.find(x=>benutzerVon(x)===name); if(!k) return;
+  const a=b.dataset.a;
+  if(a==='statistik'){ location.href='/profil?konto='+encodeURIComponent(name); return }
+  if(a==='bearbeiten'){ bearbeite=k; $('dkTitel').innerHTML=titelHtml(Sprache.t('Konto |bearbeiten')); $('kBenutzer').value=name; $('kBenutzer').disabled=true; $('kName').value=anzeigeVon(k); rolleSetzen((k.rolle||k.role)==='admin'?'admin':'spieler',!!(ICH&&ICH.konto===name)); $('kOk').textContent=Sprache.t('SPEICHERN'); $('mKonto').textContent=''; offen('dlgKonto'); return }
+  b.disabled=true;
+  try{
+    if(a==='passwort'){ const r=await Konto.verwaltung.zuruecksetzen(name); linkZeigen(Sprache.t('Neuer Link für {name}. Damit setzt {name} ein neues Passwort.',{name:anzeigeVon(k)}),r) }
+    if(a==='sperren'){ await Konto.verwaltung.aendern(name,{aktiv:k.aktiv===false}) }
+    if(a==='abmelden'){ await Konto.verwaltung.abmelden(name); $('mListe').textContent=Sprache.t('{name} ist jetzt auf allen Geräten abgemeldet.',{name:anzeigeVon(k)}) }
+    await laden() }
+  catch(x){ $('mListe').textContent=x.code===409?Sprache.t('Der letzte Admin kann nicht gesperrt werden.'):Sprache.t('Aktion fehlgeschlagen.') } finally{ b.disabled=false } };
+
+$('neu').onclick=()=>{ bearbeite=null; $('dkTitel').innerHTML=titelHtml(Sprache.t('Neues |Konto')); $('fKonto').reset(); $('kBenutzer').disabled=false; rolleSetzen('spieler',false); $('kOk').textContent=Sprache.t('ANLEGEN'); $('mKonto').textContent=''; offen('dlgKonto') };
+$('kBenutzer').oninput=e=>{ e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g,'') };
+$('fKonto').onsubmit=async e=>{ e.preventDefault(); const benutzer=$('kBenutzer').value.trim(), name=$('kName').value.trim()||benutzer, rolle=rolleGewaehlt();
+  if(!bearbeite&&!/^[a-z0-9][a-z0-9._-]{1,31}$/.test(benutzer)) return $('mKonto').textContent=Sprache.t('Benutzername: 2 bis 32 Zeichen, nur a–z, 0–9, Punkt, Strich, Anfang Buchstabe oder Zahl.');
+  $('kOk').disabled=true;
+  try{
+    if(bearbeite){ const o={anzeigename:name}; if(!rolleGesperrt()) o.rolle=rolle; await Konto.verwaltung.aendern(benutzer,o); zu('dlgKonto') }
+    else { const r=await Konto.verwaltung.anlegen({name:benutzer,anzeigename:name,rolle}); zu('dlgKonto'); linkZeigen(Sprache.t('Konto {name} angelegt. Mit diesem Link setzt {name} das Passwort.',{name}),r) }
+    await laden() }
+  catch(x){ $('mKonto').textContent=x.code===409?(bearbeite?Sprache.t('Der letzte Admin muss Admin bleiben.'):Sprache.t('Diesen Benutzernamen gibt es schon.')):x.code===400?Sprache.t('Eingaben ungültig.'):Sprache.t('Speichern fehlgeschlagen.') }
+  finally{ $('kOk').disabled=false } };
+
+(async()=>{ ICH=await Konto.ich(true);
+  if(!ICH){ location.replace(Konto.loginLink()); return }
+  $('wer').textContent=String(anzeigeVon(ICH)).toUpperCase();
+  if(!ICH.admin){ $('kein').hidden=false; return }
+  $('bereich').hidden=false; laden() })();
+</script>
+</body>
+</html>

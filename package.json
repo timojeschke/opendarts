@@ -1,0 +1,10 @@
+{
+  "name": "opendarts-app-build",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "Nur Build-Werkzeug (Minify) für die Auslieferung, siehe scripts/build.mjs. Installation immer mit npm ci --ignore-scripts.",
+  "devDependencies": {
+    "esbuild": "0.27.7"
+  }
+}

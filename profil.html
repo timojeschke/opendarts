@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Profil · OpenDarts</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
+<script src="assets/sprache.js"></script>
+<script src="assets/sprache-en.js"></script>
+<link rel="stylesheet" href="assets/konto.css">
+<style>
+.kopf-profil{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+.admin-band{display:none;width:fit-content;max-width:100%;margin:8px 0 28px -6px;padding:8px 48px 8px 32px;background:var(--rot);clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%);font-family:var(--zahl);font-size:clamp(17px,2vw,22px);letter-spacing:4px;overflow-wrap:anywhere}
+#zVerw{display:none}
+/* Admin-Ansicht (?konto=): nur lesende Statistik, nichts vom eigenen Konto */
+.admin-ansicht .admin-band{display:block}
+.admin-ansicht #zVerw{display:inline-flex}
+.admin-ansicht #zAusw,.admin-ansicht #bKoppeln,.admin-ansicht #bPw,.admin-ansicht #bAb,.admin-ansicht #lVerw,.admin-ansicht .pk-knoepfe,
+.admin-ansicht #abFreunde,.admin-ansicht #abGast,.admin-ansicht #abZuord,.admin-ansicht #abSprache,.admin-ansicht #abStimme,.admin-ansicht #abTd,.admin-ansicht #abGeraete{display:none!important}
+@media (max-width:480px){.admin-band{letter-spacing:2px;padding-left:32px;padding-right:40px}}
+.filter{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px 28px;margin:0 0 40px}
+.filter .bereich{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.filter select{width:100%}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px}
+.baender{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--linie)}
+.baender>div{padding:16px 12px 16px 0;border-bottom:1px solid var(--linie);text-align:left}
+.baender>div+div{padding-left:16px;border-left:1px solid var(--linie)}
+.baender small{display:block;font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau)}
+.baender b{display:block;margin-top:8px;font-family:var(--hl);font-weight:400;font-size:clamp(30px,3.6vw,44px);line-height:1}
+.baender .max b{color:var(--rot-hell)}
+.je{border-top:1px solid var(--weiss)}
+.je-zeile{display:grid;grid-template-columns:minmax(0,1.1fr) 90px minmax(0,2fr);align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid var(--linie)}
+.je-zeile b{font-family:var(--hl);font-weight:400;font-size:26px;text-transform:uppercase;line-height:1.05}
+.je-zeile b span{display:inline-block;transform:var(--neig)}
+.je-zeile .sp{font-family:var(--zahl);font-size:19px;letter-spacing:1.5px;color:var(--grau)}
+.je-zeile .werte{display:flex;flex-wrap:wrap;font-family:var(--zahl);font-size:19px;letter-spacing:1.5px;color:var(--grau)}
+.je-zeile .werte span+span{border-left:1px solid var(--linie2);margin-left:16px;padding-left:16px}
+.je-zeile .werte b{font-family:var(--zahl);font-size:19px;color:var(--weiss);margin-left:8px}
+.kurve{position:relative;height:220px;border-bottom:1px solid var(--linie2)}
+.kurve svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kurve .achse{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--zahl);font-size:15px;letter-spacing:1.5px;color:var(--grau2)}
+.heatbox{position:relative;width:100%;max-width:520px;aspect-ratio:1;margin:0 auto}
+.heatbox svg,.heatbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.heatbox canvas{mix-blend-mode:screen}
+.legende{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:12px;font-family:var(--zahl);font-size:15px;letter-spacing:1.5px;color:var(--grau)}
+.legende i{display:block;width:160px;height:8px;background:linear-gradient(90deg,#1446ff,#00d0ff 22%,#2bff6a 45%,#ffe600 65%,#ff7a00 82%,#ff1a1a)}
+.felder{border-top:1px solid var(--linie)}
+.felder div{display:grid;grid-template-columns:70px minmax(0,1fr) 60px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--linie);font-family:var(--zahl);font-size:20px;letter-spacing:1.5px}
+.felder i{display:block;height:8px;background:var(--rot)}
+.felder em{font-style:normal;text-align:right;color:var(--grau)}
+.spiele{border-top:1px solid var(--weiss)}
+.spiele button{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:20px;width:100%;padding:16px 0;background:none;border:0;border-bottom:1px solid var(--linie);color:inherit;text-align:left;cursor:pointer;font:inherit}@media (hover:hover) and (pointer:fine){.spiele button:hover .sname span{color:var(--rot)}}
+.spiele .zeit{font-family:var(--zahl);font-size:18px;letter-spacing:1.5px;color:var(--grau)}
+.spiele .sname{font-family:var(--hl);font-size:24px;text-transform:uppercase;line-height:1.05}
+.spiele .sname span{display:inline-block;transform:var(--neig);transition:color .15s}
+.spiele .wer{display:block;margin-top:8px;font-size:13px;color:var(--grau)}
+.spiele .sieg{font-family:var(--zahl);font-size:19px;letter-spacing:2px;color:var(--gruen-hell)}
+.mehr{margin-top:16px}
+.zuord{border-top:1px solid var(--linie)}
+.zuord div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linie)}
+.zuord b{font-family:var(--zahl);font-weight:400;font-size:21px;letter-spacing:1.5px}
+.zuord button{min-height:48px;padding:0 16px;text-align:center;background:#14161a;border:1px solid var(--rand);color:var(--grau);font-size:24px;line-height:1;cursor:pointer;transition:color .15s cubic-bezier(.22,1,.36,1),transform .12s cubic-bezier(.22,1,.36,1)}.zuord button:active{transform:scale(.97)}@media (hover:hover) and (pointer:fine){.zuord button:hover{color:var(--rot-hell)}}
+.leer{padding:24px 0;color:var(--grau);font-size:14px}
+#kCode{font-size:clamp(34px,9vw,58px)}
+.geraete{border-top:1px solid var(--linie)}
+.geraete div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linie)}
+.geraete b{display:block;font-family:var(--zahl);font-weight:400;font-size:21px;letter-spacing:1.5px;overflow-wrap:anywhere}
+.geraete small{display:block;margin-top:2px;font-family:var(--zahl);font-size:15px;letter-spacing:1.5px;color:var(--grau)}
+.geraete button{min-height:44px;padding:0 16px;background:none;border:1px solid var(--linie2);color:var(--grau);font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;cursor:pointer}@media (hover:hover) and (pointer:fine){.geraete button:hover{color:var(--rot-hell);border-color:var(--rot-hell)}}
+.freigaben{border-top:1px solid var(--weiss)}
+.freigabe{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:16px 0;border-bottom:1px solid var(--linie)}
+.freigabe .wer b{display:block;font-family:var(--hl);font-weight:400;font-size:26px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.freigabe .wer small{display:block;margin-top:8px;font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau)}
+.detail-sp{border-top:1px solid var(--linie)}
+.detail-sp>div{padding:12px 0;border-bottom:1px solid var(--linie)}
+.detail-sp b{font-family:var(--hl);font-weight:400;font-size:24px;text-transform:uppercase}
+.detail-sp .werte{margin-top:8px;font-family:var(--zahl);font-size:17px;letter-spacing:1.2px;color:var(--grau);line-height:1.5}
+.dialog.breit{max-width:720px}
+/* Sprachwahl: Segmentknöpfe wie die Zeitraumwahl, größere Schrift; aktiver Knopf rot (Weiß auf #c81f26 ≥ 5,7:1) */
+.sprachwahl button{font-size:22px;padding-left:16px;padding-right:16px;transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .18s cubic-bezier(.22,1,.36,1),color .18s cubic-bezier(.22,1,.36,1)}
+.sprachwahl button[aria-pressed="true"]{background:#c81f26;color:var(--weiss)}
+.sprachwahl button[aria-pressed="true"]:active{background-color:#f2444a}
+.sprache-hinweis{padding:12px 0 0}
+@media (prefers-reduced-motion:reduce){.sprachwahl button{transition:none}}
+@media (max-width:900px){.zwei{grid-template-columns:1fr}.filter{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .vorsatz{display:none}
+  .je-zeile{grid-template-columns:minmax(0,1fr) auto}.je-zeile .werte{grid-column:1 / -1}
+  .spiele button{grid-template-columns:minmax(0,1fr) auto}.spiele .zeit{grid-column:1 / -1}
+  .segmente button{font-size:17px;padding:0 12px}
+}
+/* Profilkopf, Bearbeiten, Freunde */
+.pk-knoepfe{margin-left:auto;display:flex;flex-direction:column;gap:12px}
+.profilkopf{display:flex;align-items:center;gap:28px;padding:8px 0 32px;margin-bottom:32px;border-bottom:1px solid var(--linie)}
+.pk-text{flex:1;min-width:0}
+.pk-spitz{font-family:var(--hl);font-size:clamp(40px,5vw,64px);line-height:1;text-transform:uppercase;overflow-wrap:anywhere}
+.pk-spitz span{display:inline-block;transform:var(--neig)}
+.pk-voll{margin-top:8px;font-size:16px;color:var(--weiss)}
+.pk-konto{margin-top:4px;font-family:var(--zahl);font-size:17px;letter-spacing:2px;color:var(--grau)}
+.fr-liste{border-top:1px solid var(--linie)}
+.fr-zeile{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--linie)}
+.fr-zeile b{display:block;font-family:var(--zahl);font-weight:400;font-size:22px;letter-spacing:1.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-zeile small{display:block;font-size:13px;color:var(--grau)}
+.fr-zeile .akt{display:flex;gap:8px}
+.fr-kopf{margin:24px 0 8px}
+.fr-einl{margin-top:16px}
+.fqr{display:block;width:clamp(170px,34vh,260px);aspect-ratio:1;margin:8px auto 0;padding:8px;background:#fff} .fqr svg{display:block;width:100%;height:100%}
+.flink{margin:16px 0 0;padding:12px 12px;background:#0c0d0f;border:1px solid var(--linie2);font-size:13px;line-height:1.5;color:var(--weiss);word-break:break-all;user-select:all}
+.fname{color:var(--rot)}
+.dialog .knoepfe.reihe{display:flex;flex-wrap:wrap} .dialog .knoepfe.reihe button{flex:1 1 140px}
+.dialog .knoepfe.reihe button:nth-child(n+2){border-left:1px solid var(--linie2)}
+.zuschnitt{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;margin:8px 0 16px}
+.zuschnitt canvas{width:200px;height:200px;border-radius:50%;background:#111;border:2px solid var(--weiss);touch-action:none;cursor:grab}
+.zuschnitt .z-steuer{display:flex;flex-direction:column;gap:12px}
+.zuschnitt label.knopf{display:flex;margin:0}
+.zuschnitt .z-zoom{display:flex;align-items:center;gap:12px}
+.zuschnitt .z-zoom .lbl{margin-right:4px}
+@media (max-width:640px){.profilkopf{flex-wrap:wrap;gap:16px}.pk-knoepfe{flex-basis:100%;flex-direction:row}.pk-knoepfe .knopf{flex:1}.pk-spitz{overflow-wrap:break-word}.avatar.gross{width:96px;height:96px;font-size:40px}.zuschnitt{grid-template-columns:1fr}.zuschnitt canvas{margin:0 auto}}
+/* Trainingsdaten */
+.td-kopf{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.td-kopf h2{margin:0}
+.schalter{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;background:#14161a;border:1px solid var(--rand);cursor:pointer;font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau)}
+.schalter i{position:relative;flex:none;width:52px;height:28px;background:var(--linie2)}
+.schalter i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;background:var(--weiss);transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.schalter[aria-checked="true"] i{background:var(--gruen)}
+.schalter[aria-checked="true"] i::after{transform:translateX(24px)}
+.schalter[aria-checked="true"]{color:var(--weiss)}
+.schalter:disabled{cursor:default;opacity:.6}
+.schalter:focus-visible,.textknopf:focus-visible{outline:2px solid var(--rot-hell);outline-offset:3px}
+.td-text{margin:0;padding:16px 0 8px;font-size:15px;line-height:1.6;color:var(--grau);max-width:68ch}
+.td-zaehler{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--linie);border-bottom:1px solid var(--linie);margin-top:12px}
+.td-zaehler b{font-family:var(--hl);font-weight:400;font-size:40px;line-height:1}
+.td-zaehler span{font-family:var(--zahl);font-size:19px;letter-spacing:1.5px;color:var(--grau)}
+.td-zaehler.aus b{color:var(--grau2)}
+.textknopf{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;background:#14161a;border:1px solid var(--rand);cursor:pointer;font-family:var(--zahl);font-size:18px;letter-spacing:1.5px;color:var(--rot-hell)}
+.textknopf:disabled{color:#8a8a8a;cursor:default}
+/* Abzeichen und Sammlungen */
+.abz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 40px;border-top:1px solid var(--weiss)}
+.abz-zeile{min-width:0;padding:16px 0;border-bottom:1px solid var(--linie)}
+.abz-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.abz-kopf b{min-width:0;font-family:var(--hl);font-weight:400;font-size:22px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.abz-kopf strong{flex:none;font-family:var(--hl);font-weight:400;font-size:34px;line-height:1;color:var(--grau2)}
+.abz-zeile.da .abz-kopf strong{color:var(--weiss)}
+.abz-zeile small{display:block;margin-top:8px;font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:var(--grau)}
+.abz-balken{display:block;height:6px;margin-top:12px;background:var(--linie)}
+.abz-balken i{display:block;height:100%;width:0;background:var(--rot)}
+.abz-zeile.da .abz-balken i{background:var(--gruen)}
+.samm-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:24px 0 12px}
+.samm-kopf b{font-family:var(--hl);font-weight:400;font-size:26px;line-height:1;text-transform:uppercase}
+.samm-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:8px}
+.samm{display:flex;align-items:center;justify-content:center;min-width:0;height:34px;border:1px solid var(--linie2);font-family:var(--zahl);font-size:17px;letter-spacing:1px;color:var(--grau)}
+.samm.da{background:var(--gruen);border-color:var(--gruen);color:var(--weiss)}
+.fr-zeile .akt{flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:640px){.fr-zeile{grid-template-columns:44px minmax(0,1fr)}.fr-zeile .akt{grid-column:1 / -1;justify-content:flex-start}.abz{gap:0}.samm-raster{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}}
+</style>
+<link rel="stylesheet" href="assets/vollbild.css">
+<link rel="stylesheet" href="assets/opendarts.css">
+</head>
+<body>
+<div class="deko" aria-hidden="true"></div>
+<div class="app">
+<header class="kopfleiste">
+  <a class="logo" href="/" title="Zur Spielauswahl"><img src="assets/OpenDarts-Logo.svg" alt="OpenDarts"></a>
+  <div class="verein"><span class="neigung"><b>Open</b><em class="gr">Darts</em></span></div>
+  <nav class="kopf-rechts"><span class="wer" id="wer" data-t-aus></span><a href="/verwaltung" id="lVerw" hidden>VERWALTUNG</a><button type="button" id="bKoppeln" data-t="KOPPELN (Kopfleiste)"><span class="vorsatz">GERÄT </span>KOPPELN</button><button type="button" id="bPw">PASSWORT</button><button type="button" id="bAb">ABMELDEN</button></nav>
+</header>
+<main>
+  <a class="zurueck" id="zVerw" href="/verwaltung"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>ZURÜCK ZUR VERWALTUNG</a>
+  <a class="zurueck" id="zAusw" href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>ZUR AUSWAHL</a>
+  <div class="admin-band" id="adminBand" role="status" data-t-aus></div>
+  <div class="kopf-profil">
+    <h1><span class="neigung" id="titel">Mein <em>Profil.</em></span></h1>
+  </div>
+
+  <section class="profilkopf" id="pKopf">
+    <div class="avatar gross" id="pBild" aria-hidden="true"></div>
+    <div class="pk-text"><div class="pk-spitz"><span id="pSpitz" data-t-aus></span></div><div class="pk-voll" id="pVoll" data-t-aus></div><div class="pk-konto" id="pKonto" data-t-aus></div></div>
+    <div class="pk-knoepfe"><button type="button" class="knopf klein" id="bBearb">BEARBEITEN</button><button type="button" class="knopf klein" id="bFreunde">FREUNDE<span id="frZahl"></span></button></div>
+  </section>
+
+  <div class="filter">
+    <div>
+      <div class="lbl" style="margin-bottom:8px">ZEITRAUM</div>
+      <div class="segmente" id="sZeit"><button data-z="heute">HEUTE</button><button data-z="7">7 TAGE</button><button data-z="30" class="an">30 TAGE</button><button data-z="365">JAHR</button><button data-z="alles">ALLES</button><button data-z="bereich">BEREICH</button></div>
+      <div class="bereich" id="bereich" hidden><input type="date" id="dVon" aria-label="Von"><input type="date" id="dBis" aria-label="Bis"></div>
+    </div>
+    <div><div class="lbl" style="margin-bottom:8px">SPIEL</div><select id="sSpiel" aria-label="Spiel"></select></div>
+  </div>
+
+  <div class="meldung" id="mLaden" role="alert"></div>
+
+  <section class="abschnitt"><h2>ÜBERBLICK</h2><div class="zahlen" id="zahlen"></div></section>
+
+  <section class="abschnitt" id="abAbz"><h2>ABZEICHEN</h2>
+    <div class="hinweis" id="abzLeer" hidden>Noch keine Abzeichen. Sie zählen aus X01-Spielen, auch online.</div>
+    <div class="abz" id="abzListe"></div>
+    <div class="meldung" id="mAbz" role="alert"></div>
+  </section>
+
+  <section class="abschnitt" id="abSamm" hidden><h2>SAMMLUNGEN</h2>
+    <div class="hinweis" id="sammLeer" hidden>Noch nichts gesammelt. Jeder Score und jedes Finish aus allen Spielen füllt ein Feld.</div>
+    <div class="samm-kopf"><b>Score 0–180</b><span class="lbl" id="sammScoreZ"></span></div><div class="samm-raster" id="sammScore"></div>
+    <div class="samm-kopf"><b>Finish 2–170</b><span class="lbl" id="sammFinishZ"></span></div><div class="samm-raster" id="sammFinish"></div>
+  </section>
+
+  <section class="abschnitt" id="abAufn"><h2>AUFNAHMEN</h2><div class="baender" id="baender"></div><div class="hinweis" id="aufnInfo" style="padding-bottom:0"></div></section>
+
+  <section class="abschnitt" id="abJe"><h2>JE SPIEL</h2><div class="je" id="je" style="border-top:0"></div></section>
+
+  <section class="abschnitt"><h2 id="kurveTitel">VERLAUF</h2><div class="kurve" id="kurve" style="margin-top:24px"></div><div class="kurve-achse achse" id="achse" style="display:flex;justify-content:space-between;margin-top:8px;font-family:var(--zahl);font-size:15px;letter-spacing:1.5px;color:var(--grau2)"></div></section>
+
+  <section class="abschnitt zwei">
+    <div><h2>HEATMAP</h2><div style="padding-top:24px"><div class="heatbox"><svg id="heat" viewBox="-240 -240 480 480" aria-label="Heatmap"></svg><canvas id="heatC" width="480" height="480"></canvas></div>
+      <div class="legende"><span>SELTEN</span><i></i><span>OFT</span></div><div class="hinweis" id="heatInfo" style="text-align:center"></div></div></div>
+    <div><h2>HÄUFIGSTE FELDER</h2><div class="felder" id="felder" style="border-top:0"></div></div>
+  </section>
+
+  <section class="abschnitt"><h2>LETZTE SPIELE</h2><div class="spiele" id="spiele" style="border-top:0"></div><button class="knopf klein mehr" id="mehr" hidden>MEHR LADEN</button></section>
+
+  <section class="abschnitt" id="abFreunde"><h2>FREUNDE</h2>
+    <div class="feld" style="margin-top:16px"><div style="flex:1;min-width:200px"><span class="lbl">BENUTZERNAME</span><input type="text" id="frName" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+      <div><button class="knopf klein" id="frPlus">ANFRAGE SENDEN</button></div></div>
+    <div class="fr-einl" id="frEinl"><button class="knopf klein" id="frEinladen">FREUND EINLADEN</button></div>
+    <div class="meldung" id="mFr" role="status"></div>
+    <div id="frEinTeil" hidden><div class="lbl fr-kopf">ANFRAGEN AN DICH</div><div class="fr-liste" id="frEin"></div></div>
+    <div class="lbl fr-kopf">DEINE FREUNDE</div><div class="fr-liste" id="frListe"></div>
+    <div id="frAusTeil" hidden><div class="lbl fr-kopf">GESENDETE ANFRAGEN</div><div class="fr-liste" id="frAus"></div></div>
+  </section>
+
+  <section class="abschnitt" id="abGast" hidden><h2>ANGEMELDET BEI</h2>
+    <p class="hinweis">Bei diesen Freunden spielst du mit deinem Konto mit. Die Spiele landen in deiner Statistik. Ein laufendes Spiel zählt bis zu 3 Stunden über das Ende hinaus. Beenden wirkt sofort.</p>
+    <div class="freigaben" id="gastListe"></div>
+    <div class="meldung" id="mGast" role="alert"></div>
+  </section>
+
+  <section class="abschnitt" id="abZuord"><h2>SPIELER AM PC</h2>
+    <p class="hinweis">Welcher Spielername gehört zu welchem Konto. Spiele mit diesem Namen landen dann auch in dessen Profil. Gilt für diesen Browser.</p>
+    <div class="zuord" id="zuord"></div>
+    <div class="feld" style="margin-top:16px"><div><span class="lbl">NAME IM SPIEL</span><input type="text" id="zName" maxlength="40" autocomplete="off"></div>
+      <div><span class="lbl">KONTO</span><select id="zKonto"></select></div><div><button class="knopf klein" id="zPlus">ZUORDNEN</button></div></div>
+  </section>
+
+  <section class="abschnitt" id="abSprache"><h2>SPRACHE</h2>
+    <div class="segmente sprachwahl" id="sprachWahl" role="group" aria-label="Sprache" style="margin-top:24px"><button type="button" lang="de" data-sprache="de" aria-pressed="false" data-t-aus>DEUTSCH</button><button type="button" lang="en" data-sprache="en" aria-pressed="false" data-t-aus>ENGLISH</button></div>
+    <p class="hinweis sprache-hinweis">Automatisch aus deinem Browser erkannt. Die Wahl gilt für dieses Gerät, die Seite lädt neu.</p>
+  </section>
+
+  <section class="abschnitt" id="abStimme"><h2>CALLER-STIMME</h2>
+    <p class="hinweis">Wer in den Spielen die Punkte ansagt. Gilt für diesen Browser, im Spiel unter Einstellungen ebenfalls änderbar.</p>
+    <div id="stimmeWahl" style="max-width:420px"></div>
+  </section>
+
+  <section class="abschnitt" id="abTd" hidden><div class="td-kopf"><h2>TRAININGSDATEN</h2>
+    <button type="button" class="schalter" id="tdSchalter" role="switch" aria-checked="false" aria-label="Trainingsdaten spenden"><span id="tdStand">AUS</span><i></i></button></div>
+    <p class="td-text">Bei deinen Würfen speichert die Seite die drei Kamerabilder des Boards und das Ergebnis. Damit trainieren wir eine eigene Dart-Erkennung. Auf den Bildern ist nur die Scheibe zu sehen, ggf. auch deine Hand. Du kannst jederzeit widerrufen und alles löschen.</p>
+    <div class="td-zaehler aus" id="tdZaehler"><b id="tdAnzahl">0</b><span>AUFNAHMEN GESPENDET</span></div>
+    <button type="button" class="textknopf" id="tdLoeschen" disabled>MEINE AUFNAHMEN LÖSCHEN</button>
+    <div class="meldung" id="mTd" role="alert"></div>
+  </section>
+
+  <section class="abschnitt" id="abGeraete"><h2>GEKOPPELTE GERÄTE</h2>
+    <p class="hinweis">Geräte, die mit einem Code gekoppelt wurden und angemeldet bleiben. Abmelden beendet nur dieses Gerät.</p>
+    <div class="geraete" id="geraete"></div>
+    <div class="meldung" id="mGeraete" role="alert"></div>
+  </section>
+</main>
+<footer>OPENDARTS</footer>
+</div>
+
+<div class="schleier" id="dlgPw"><div class="dialog" role="dialog" aria-labelledby="pwT">
+  <div class="titel"><h3 id="pwT"><span data-t="Passwort (Titel)">Passwort <em data-t="ändern (Titel)">ändern</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt"><form id="fPw" novalidate>
+    <label for="pwAlt">AKTUELLES PASSWORT</label><input id="pwAlt" type="password" autocomplete="current-password" maxlength="200">
+    <label for="pwNeu">NEUES PASSWORT</label><input id="pwNeu" type="password" autocomplete="new-password" maxlength="200">
+    <label for="pwNeu2">NEUES PASSWORT WIEDERHOLEN</label><input id="pwNeu2" type="password" autocomplete="new-password" maxlength="200">
+    <div class="meldung" id="mPw" role="alert"></div>
+    <div class="knoepfe"><button type="button" data-zu>ABBRECHEN</button><button type="submit" class="rot" id="pwOk">ÄNDERN</button></div>
+  </form></div>
+</div></div>
+
+<div class="schleier" id="dlgProfil"><div class="dialog breit" role="dialog" aria-labelledby="prT">
+  <div class="titel"><h3 id="prT"><span data-t="Profil (Titel)">Profil <em data-t="bearbeiten (Titel)">bearbeiten</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt"><form id="fProfil" novalidate>
+    <span class="lbl">PROFILBILD</span>
+    <div class="zuschnitt">
+      <canvas id="zCanvas" width="400" height="400" aria-label="Vorschau, zum Verschieben ziehen"></canvas>
+      <div class="z-steuer">
+        <label class="knopf klein" style="cursor:pointer">BILD WÄHLEN<input type="file" id="zDatei" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <div class="z-zoom"><span class="lbl">ZOOM</span><button type="button" class="knopf klein" id="zKleiner" aria-label="Verkleinern" disabled>−</button><button type="button" class="knopf klein" id="zGroesser" aria-label="Vergrößern" disabled>+</button></div>
+        <button type="button" class="knopf klein" id="zWeg">BILD ENTFERNEN</button>
+        <p class="hinweis" style="margin:0">PNG, JPEG oder WebP. Wird hier auf 512 x 512 zugeschnitten und neu gespeichert, Metadaten wie Ort und Kamera werden entfernt.</p>
+      </div>
+    </div>
+    <label for="prVoll">VOLLER NAME</label><input type="text" id="prVoll" maxlength="80" autocomplete="name">
+    <label for="prSpitz">SPITZNAME</label><input type="text" id="prSpitz" maxlength="32" autocomplete="nickname">
+    <label for="prAnz">ANZEIGENAME (LEER = SPITZNAME)</label><input type="text" id="prAnz" maxlength="40" autocomplete="off">
+    <div class="meldung" id="mProfil" role="alert"></div>
+    <div class="knoepfe"><button type="button" data-zu>ABBRECHEN</button><button type="submit" class="rot" id="prOk">SPEICHERN</button></div>
+  </form></div>
+</div></div>
+
+<div class="schleier" id="dlgKoppeln"><div class="dialog" role="dialog" aria-labelledby="kpT">
+  <div class="titel"><h3 id="kpT"><span data-t="Gerät (Titel)">Gerät <em data-t="koppeln (Titel)">koppeln</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt">
+    <p class="hinweis" style="padding-top:0">Am anderen Gerät (z. B. Kiosk-PC) auf der Anmeldeseite „Mit Code koppeln“ wählen und diesen Code eingeben. Dort wird kein Passwort gebraucht.</p>
+    <div class="kcode aus" id="kCode" aria-live="polite">––– ––– –––</div>
+    <div class="kzeit" id="kZeit"></div>
+    <div class="meldung" id="mKoppeln" role="alert"></div>
+    <div class="knoepfe"><button type="button" data-zu>SCHLIESSEN</button><button type="button" class="rot" id="kNeu">CODE NEU</button></div>
+  </div>
+</div></div>
+
+<div class="schleier" id="dlgSpiel"><div class="dialog breit" role="dialog" aria-labelledby="spT">
+  <div class="titel"><h3 id="spT"><span>Spiel</span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt" id="spInhalt"></div>
+</div></div>
+
+<div class="schleier" id="dlgEntfernen"><div class="dialog" role="dialog" aria-labelledby="enT">
+  <div class="titel"><h3 id="enT"><span data-t="Spiel (Titel)">Spiel <em data-t="entfernen (Titel)">entfernen</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt">
+    <p class="hinweis" style="padding-top:0">Das Spiel verschwindet aus deiner Statistik. Das lässt sich nicht rückgängig machen. Damit keine neuen Spiele dazukommen, beende deine Freigabe auf der Seite <a href="/gast" style="color:var(--weiss);text-decoration:underline">Mitspielen</a>.</p>
+    <div class="meldung" id="mEntf" role="alert"></div>
+    <div class="knoepfe"><button type="button" data-zu id="enAb">ABBRECHEN</button><button type="button" class="rot" id="enOk">ENTFERNEN</button></div>
+  </div>
+</div></div>
+
+<div class="schleier" id="dlgTd"><div class="dialog" role="dialog" aria-labelledby="tdT">
+  <div class="titel"><h3 id="tdT"><span data-t="Aufnahmen (Titel)">Aufnahmen <em data-t="löschen (Titel)">löschen</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt">
+    <p class="hinweis" style="padding-top:0">Alle von dir gespendeten Aufnahmen werden gelöscht. Das lässt sich nicht rückgängig machen. Der Schalter bleibt, wie er ist.</p>
+    <div class="meldung" id="mTdDlg" role="alert"></div>
+    <div class="knoepfe"><button type="button" data-zu id="tdAb">ABBRECHEN</button><button type="button" class="rot" id="tdOk">LÖSCHEN</button></div>
+  </div>
+</div></div>
+
+<div class="schleier" id="dlgFreund"><div class="dialog" role="dialog" aria-labelledby="feT">
+  <div class="titel"><h3 id="feT"><span data-t="Freund (Titel)">Freund <em data-t="einladen (Titel)">einladen</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt">
+    <p class="hinweis" style="padding-top:0">Dein Freund scannt den Code oder öffnet den Link, meldet sich an und nimmt die Freundschaft per Klick an. Der Link gilt 24 Stunden und nur für eine Person.</p>
+    <p class="hinweis" style="padding-top:0" id="feWarn">JEDER MIT DIESEM LINK WIRD DEIN FREUND · 24 STUNDEN GÜLTIG, EINMAL NUTZBAR</p>
+    <div class="fqr" id="feQr" hidden></div>
+    <div class="flink" id="feLink" hidden></div>
+    <div class="meldung" id="mFe" role="alert"></div>
+    <div class="knoepfe reihe"><button type="button" id="feKopie">LINK KOPIEREN</button><button type="button" id="feTeilen" hidden>TEILEN</button><button type="button" class="rot" data-zu>SCHLIESSEN</button></div>
+    <div class="knoepfe"><button type="button" id="feZurueck">OFFENE EINLADUNGEN ZURÜCKZIEHEN</button></div>
+  </div>
+</div></div>
+
+<div class="schleier" id="dlgAbzeichen"><div class="dialog breit" role="dialog" aria-labelledby="abT">
+  <div class="titel"><h3 id="abT"><span>Abzeichen <em id="abName" data-t-aus></em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt">
+    <div class="hinweis" id="abFLeer" style="padding-top:0" hidden>Noch keine Abzeichen.</div>
+    <div class="abz" id="abFListe"></div>
+    <div class="meldung" id="mAbF" role="alert"></div>
+  </div>
+</div></div>
+
+<div class="schleier" id="dlgFreundAnnehmen"><div class="dialog" role="dialog" aria-labelledby="faT">
+  <div class="titel"><h3 id="faT"><span>Freundschaft</span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt">
+    <p class="hinweis" style="padding-top:0" id="faText">Einladung wird geprüft ...</p>
+    <div class="meldung" id="mFa" role="alert"></div>
+    <div class="knoepfe"><button type="button" data-zu id="faNein">ABLEHNEN</button><button type="button" class="rot" id="faJa" disabled>ANNEHMEN</button></div>
+  </div>
+</div></div>
+
+<script src="assets/konto.js"></script>
+<script src="assets/auswahl.js"></script>
+<script src="assets/caller.js"></script>
+<script>window.CALLER && CALLER.einbauen(document.getElementById('stimmeWahl'))</script>
+<script src="assets/vendor/qrcode.js"></script><script src="assets/trenner.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const komma=(v,n=1)=>v==null||isNaN(v)?'–':Sprache.zahl(+v,{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false});
+const SPIELE={ x01:Sprache.t('Match X01'), random:Sprache.t('Random Checkout'), '121':Sprache.t('121 Checkout'), '61':Sprache.t('61 Checkout'), leiter170:Sprache.t('170-Leiter'), bobs27:Sprache.t('Bob’s 27'), doppelrunde:Sprache.t('Doppel-Runde'),
+  '100darts':Sprache.t('100 Darts'), t20:Sprache.t('T20-Training'), halveit:Sprache.t('Halve-It'), killer:Sprache.t('Killer'), cricket:Sprache.t('Cricket'), atc:Sprache.t('Around the Clock'), shanghai:Sprache.t('Shanghai'), baseball:Sprache.t('Baseball') };
+const spielName=s=>SPIELE[s]||String(s||'').toUpperCase();
+let ICH=null, KONTEN=[], zeitraum='30', konto='', spiel='', seite=0;
+// Admin-Ansicht: profil.html?konto=<name> zeigt Admins nur lesend die Statistik dieses Kontos; wer kein Admin ist, bekommt das eigene Profil
+// gleiche Regel wie NAME_RE der API
+const KONTO_NAME=/^[a-z0-9][a-z0-9._-]{1,31}$/;
+function adminZiel(suche,ich){ const k=new URLSearchParams(suche).get('konto')||''; return ich&&ich.admin&&k!==ich.konto&&KONTO_NAME.test(k)?k:'' }
+function adminAnsichtAn(){ document.body.classList.add('admin-ansicht'); const k=KONTEN.find(x=>x.name===konto), band=$('adminBand');
+  band.textContent=Sprache.t('ADMIN-ANSICHT')+' · '+String(k?k.anzeigename:konto).toUpperCase(); document.title=band.textContent+' · OpenDarts' }
+// Spieler am PC: Admins ordnen nur das eigene Konto und Gäste dieses Geräts zu (Freigaben aus Konto.gast, im Browser gemerkt), nie fremde Konten
+function zuordKonten(konten,ich,gaeste,jetzt){ const alle=Array.isArray(konten)?konten:[];
+  const liste=ich.admin?alle.filter(k=>k.name===ich.konto||(gaeste&&typeof gaeste[k.name]==='number'&&jetzt<gaeste[k.name])):alle;
+  return liste.some(k=>k.name===ich.konto)?liste:[{name:ich.konto,anzeigename:ich.anzeigename||ich.konto}].concat(liste) }
+function gaesteLesen(){ try{ const m=JSON.parse(localStorage.getItem('tjkonto.gaeste')||'{}'); return m&&typeof m==='object'?m:{} }catch(e){ return {} } }
+
+// ---------- Fenster ----------
+function offen(id){ $(id).classList.add('an'); const f=$(id).querySelector('input,button.rot'); if(f) f.focus() }
+let ausloeser=null; document.addEventListener('click',e=>{ const b=e.target.closest('button,a'); if(b&&!b.closest('.schleier')) ausloeser=b },true);
+function zu(id){ $(id).classList.remove('an'); if(ausloeser&&!document.querySelector('.schleier.an')) ausloeser.focus(); if(id==='dlgFreund') feLeeren(); if(id==='dlgFreundAnnehmen') faToken='' }
+document.querySelectorAll('.schleier').forEach(s=>s.addEventListener('click',e=>{ if(e.target===s||e.target.closest('[data-zu]')) zu(s.id) }));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.schleier.an').forEach(s=>zu(s.id)) });
+
+// ---------- Zeitraum ----------
+function grenzen(){ const jetzt=new Date(), tag=d=>d.toISOString().slice(0,10);
+  const lokal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if(zeitraum==='alles') return {};
+  if(zeitraum==='heute') return { von:lokal(jetzt), bis:lokal(jetzt) };
+  if(zeitraum==='bereich') return { von:$('dVon').value||undefined, bis:$('dBis').value||undefined };
+  const v=new Date(jetzt); v.setDate(v.getDate()-(+zeitraum-1)); return { von:lokal(v), bis:lokal(jetzt) } }
+function param(extra){ return Object.assign({ spiel:spiel||undefined, konto:konto||undefined }, grenzen(), extra||{}) }
+$('sZeit').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; zeitraum=b.dataset.z;
+  document.querySelectorAll('#sZeit button').forEach(x=>x.classList.toggle('an',x===b)); $('bereich').hidden=zeitraum!=='bereich';
+  if(zeitraum==='bereich'&&!$('dVon').value){ const g=new Date(); $('dBis').value=g.toISOString().slice(0,10); g.setDate(g.getDate()-29); $('dVon').value=g.toISOString().slice(0,10) }
+  merken(); laden() };
+$('dVon').onchange=$('dBis').onchange=()=>{ merken(); laden() };
+$('sSpiel').onchange=e=>{ spiel=e.target.value; merken(); laden() };
+function merken(){ try{ localStorage.setItem('tjkonto.profilfilter',JSON.stringify({zeitraum,spiel,von:$('dVon').value,bis:$('dBis').value})) }catch(e){} }
+function erinnern(){ try{ const f=JSON.parse(localStorage.getItem('tjkonto.profilfilter')||'null'); if(!f) return; zeitraum=f.zeitraum||'30'; spiel=f.spiel||''; $('dVon').value=f.von||''; $('dBis').value=f.bis||'';
+  document.querySelectorAll('#sZeit button').forEach(x=>x.classList.toggle('an',x.dataset.z===zeitraum)); $('bereich').hidden=zeitraum!=='bereich' }catch(e){} }
+function titel(){ const k=KONTEN.find(x=>x.name===(konto||ICH.konto)); $('titel').innerHTML=konto?Sprache.t('Profil')+' <em></em>':Sprache.t('Mein')+' <em>'+Sprache.t('Profil.')+'</em>'; if(konto){ const em=$('titel').querySelector('em'); em.setAttribute('data-t-aus',''); em.textContent=(k?k.anzeigename:konto)+'.' } }   /* Name: der Sprach-Walker lässt ihn aus */
+
+// ---------- Anzeige ----------
+function zahlenZeigen(s){ const g=s.gesamt||{}, je=s.je_spiel||{}, w=(spiel&&je[spiel]&&je[spiel].werte)||{};
+  const avg=w.average!=null?w.average:(je.x01&&je.x01.werte&&je.x01.werte.average);
+  const z=[[Sprache.t('SPIELE'),g.spiele||0,''],[Sprache.t('SIEGE'),g.siege||0,'gruen'],[Sprache.t('DARTS'),g.darts||0,'']];
+  if(avg!=null) z.push([Sprache.t('AVERAGE'),'Ø '+komma(avg),'']);
+  if(w.first9!=null) z.push([Sprache.t('FIRST 9'),'Ø '+komma(w.first9),'']);
+  if(w.checkquote!=null) z.push([Sprache.t('CHECK-QUOTE'),Math.round(w.checkquote)+' %','gruen']);
+  if(w.darts_pro_check!=null) z.push([Sprache.t('DARTS PRO CHECK'),komma(w.darts_pro_check),'']);
+  if(w.mpr!=null) z.push([Sprache.t('MPR'),komma(w.mpr,2),'']);
+  if(w.score_schnitt!=null) z.push([Sprache.t('SCORE IM SCHNITT'),komma(w.score_schnitt,0),'']);
+  const d=g.doppel||{}; z.push([Sprache.t('DOPPELQUOTE'),d.darts?Math.round(d.treffer/d.darts*100)+' %':'–','',d.darts?Sprache.t('{t} VON {d} DARTS AUFS DOPPEL GETROFFEN',{t:d.treffer,d:d.darts}):'']);
+  const ab=(spiel&&je[spiel]&&je[spiel].doppel_abstand)||g.doppel_abstand;
+  if(ab&&ab.inkl_cm!=null) z.push([Sprache.t('MM NEBEN DEM DOPPEL'),'Ø '+Math.round(ab.inkl_cm*10),'',ab.versuche?Sprache.t('{n} VERSUCHE',{n:ab.versuche}):'']);
+  $('zahlen').innerHTML=z.map(([l,v,c,em])=>`<div><small>${l}</small><b class="${c}">${esc(v)}</b>${em?`<em>${esc(em)}</em>`:''}</div>`).join('') }
+function baenderZeigen(a){ const b=(a&&a.baender)||{}, L=Konto.BAENDER.map(x=>x[0]);
+  $('baender').innerHTML=L.map(l=>`<div class="${l==='170+'&&b[l]?'max':''}"><small>${l}</small><b>${b[l]||0}</b></div>`).join('');
+  $('aufnInfo').textContent=a&&a.anzahl?Sprache.t('{n} AUFNAHMEN GEZÄHLT  ·  HÖCHSTE {max}  ·  BUSTS ZÄHLEN NICHT',{n:a.anzahl,max:a.hoechste||0}):Sprache.t('Noch keine Aufnahmen in diesem Zeitraum.') }
+function jeZeigen(je){ const e=Object.entries(je||{}).sort((a,b)=>(b[1].spiele||0)-(a[1].spiele||0));
+  $('abJe').hidden=!!spiel&&e.length<=1;
+  if(!e.length){ $('je').innerHTML='<div class="leer">'+esc(Sprache.t('Noch keine Spiele in diesem Zeitraum.'))+'</div>'; return }
+  $('je').innerHTML=e.map(([s,v])=>{ const w=v.werte||{}, m=v.maxima||{}, t=[];
+    if(w.average!=null) t.push([Sprache.t('AVG'),'Ø '+komma(w.average)]); if(w.first9!=null) t.push([Sprache.t('FIRST 9'),'Ø '+komma(w.first9)]);
+    if(w.checkquote!=null) t.push([Sprache.t('QUOTE'),Math.round(w.checkquote)+' %']); if(w.darts_pro_check!=null) t.push([Sprache.t('DARTS/CHECK'),komma(w.darts_pro_check)]);
+    if(w.mpr!=null) t.push([Sprache.t('MPR'),komma(w.mpr,2)]); if(w.score_schnitt!=null) t.push([Sprache.t('SCHNITT'),komma(w.score_schnitt,0)]);
+    if(m.hoechstes_finish) t.push([Sprache.t('BESTES FINISH'),m.hoechstes_finish]); if(m.high) t.push([Sprache.t('HIGHSCORE'),m.high]); if(m.cp) t.push([Sprache.t('CHECKPOINT'),m.cp]); if(m.score) t.push([Sprache.t('BESTER SCORE'),m.score]);
+    if(v.aufnahmen&&v.aufnahmen.baender&&v.aufnahmen.baender['170+']) t.push(['170+',v.aufnahmen.baender['170+']+'×']);
+    if(w.doppelquote!=null) t.push([Sprache.t('DOPPEL'),Math.round(w.doppelquote)+' %']);
+    if(v.doppel_abstand&&v.doppel_abstand.inkl_cm!=null) t.push([Sprache.t('NEBEN DOPPEL'),'Ø '+komma(v.doppel_abstand.inkl_cm)+' CM']);
+    return `<div class="je-zeile"><b><span>${esc(spielName(s))}</span></b><div class="sp">${esc(Sprache.t('{n} SPIELE',{n:v.spiele||0}))}${v.siege?`<br>${esc(Sprache.t('{n} SIEGE',{n:v.siege}))}`:''}</div><div class="werte">${t.map(([l,x])=>`<span>${l}<b>${esc(x)}</b></span>`).join('')||'<span>–</span>'}</div></div>` }).join('') }
+function kurveZeigen(tage){ const box=$('kurve'), achse=$('achse'); box.innerHTML=''; achse.innerHTML='';
+  const t=(tage||[]).slice().sort((a,b)=>a.tag<b.tag?-1:1); const mitAvg=t.some(x=>x.average!=null);
+  $('kurveTitel').textContent=mitAvg?Sprache.t('AVERAGE IM VERLAUF'):Sprache.t('SPIELE PRO TAG');
+  if(!t.length){ box.innerHTML='<div class="leer">'+esc(Sprache.t('Noch keine Daten in diesem Zeitraum.'))+'</div>'; return }
+  const pkt=t.map(x=>({tag:x.tag,v:mitAvg?x.average:x.spiele})).filter(x=>x.v!=null);
+  const NS='http://www.w3.org/2000/svg', s=document.createElementNS(NS,'svg'); s.setAttribute('viewBox','0 0 1000 220'); s.setAttribute('preserveAspectRatio','none'); box.appendChild(s);
+  const vs=pkt.map(p=>p.v), lo=mitAvg?Math.max(0,Math.min(...vs)-5):0, hi=Math.max(...vs)+(mitAvg?5:1), X=i=>pkt.length<2?500:10+i*(980/(pkt.length-1)), Y=v=>205-(v-lo)/((hi-lo)||1)*185;
+  const mk=(n,a)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); s.appendChild(e); return e };
+  [0,.5,1].forEach(f=>mk('line',{x1:0,x2:1000,y1:20+f*185,y2:20+f*185,stroke:'#262626','stroke-width':1,'vector-effect':'non-scaling-stroke'}));
+  mk('polyline',{points:pkt.map((p,i)=>`${X(i)},${Y(p.v)}`).join(' '),fill:'none',stroke:'#fff','stroke-width':2.5,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'});
+  // Punkte als HTML, damit sie rund bleiben
+  pkt.forEach((p,i)=>{ const d=document.createElement('i'); d.title=`${p.tag}: ${mitAvg?'Ø '+komma(p.v):p.v}`;
+    d.style.cssText=`position:absolute;left:${X(i)/10}%;top:${Y(p.v)/220*100}%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:${i===pkt.length-1?'var(--rot)':'#fff'}`; box.appendChild(d) });
+  const f=d=>{ const [y,m,t]=d.split('-'); return Sprache.datum(new Date(+y,m-1,+t),{day:'2-digit',month:'2-digit'}) };
+  achse.innerHTML=`<span>${f(pkt[0].tag)}</span><span>${mitAvg?'Ø '+komma(Math.min(...vs))+' – '+komma(Math.max(...vs)):''}</span><span>${f(pkt[pkt.length-1].tag)}</span>` }
+function felderZeigen(fe){ const e=Object.entries(fe||{}).sort((a,b)=>b[1]-a[1]).slice(0,10), max=e.length?e[0][1]:1, sum=Object.values(fe||{}).reduce((a,b)=>a+b,0)||1;
+  $('felder').innerHTML=e.length?e.map(([f,n])=>`<div><span>${esc(f)}</span><i style="width:${Math.max(2,n/max*100)}%;${f==='MISS'?'background:#555':''}"></i><em>${Math.round(n/sum*100)} %</em></div>`).join(''):'<div class="leer" style="display:block">'+esc(Sprache.t('Noch keine Würfe.'))+'</div>' }
+
+// ---------- Heatmap (gleiche Palette wie die Spielstatistik) ----------
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5], R={bi:6.35,bo:15.9,ti:99,to:107,di:162,do:170}, NS='http://www.w3.org/2000/svg';
+function el(t,a,p){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e }
+function pol(r,grad){ const a=(grad-90)*Math.PI/180; return [r*Math.cos(a),r*Math.sin(a)] }
+function sektor(p,r1,r2,a1,a2,fill){ const[x1,y1]=pol(r2,a1),[x2,y2]=pol(r2,a2),[x3,y3]=pol(r1,a2),[x4,y4]=pol(r1,a1);
+  return el('path',{d:`M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`,fill},p) }
+function brett(){ const heat=$('heat'); heat.innerHTML=''; el('circle',{r:236,fill:'#0d0d0d'},heat); el('circle',{r:R.do,fill:'#161616'},heat);
+  ORDER.forEach((n,i)=>{ const a1=i*18-9,a2=a1+18,d=i%2===0; [[R.bo,R.ti],[R.to,R.di]].forEach(([a,b])=>sektor(heat,a,b,a1,a2,d?'#17191d':'#222'));
+    [[R.ti,R.to],[R.di,R.do]].forEach(([a,b])=>sektor(heat,a,b,a1,a2,d?'#262626':'#303030'));
+    const[x,y]=pol(203,i*18); const t=el('text',{x,y:y+10,'text-anchor':'middle','font-size':28,'font-family':'Barlow Condensed, Arial Narrow, sans-serif',fill:'#9a9a9a'},heat); t.textContent=n });
+  el('circle',{r:R.bo,fill:'#2a2a2a'},heat); el('circle',{r:R.bi,fill:'#3a3a3a'},heat);
+  const dr=el('g',{stroke:'#555','stroke-width':.7,fill:'none'},heat); [R.bi,R.bo,R.ti,R.to,R.di,R.do].forEach(r=>el('circle',{r},dr));
+  ORDER.forEach((n,i)=>{ const[x1,y1]=pol(R.bo,i*18-9),[x2,y2]=pol(R.do,i*18-9); el('line',{x1,y1,x2,y2},dr) }) }
+// Würfe ohne Koordinaten: Mitte des Feldes
+function punkt(w){ let [x,y,n,m]=w; if(x!=null&&y!=null) return [x,y]; if(!n) return null;
+  if(n===25) return m===2?[0,0]:[0,-11]; const i=ORDER.indexOf(n); if(i<0) return null; const r=m===3?103:m===2?166:135; return pol(r,i*18) }
+function heatmap(w){ brett(); const c=$('heatC'), g=c.getContext('2d'); g.clearRect(0,0,480,480); if(!w.length) return;
+  const roh=document.createElement('canvas'); roh.width=roh.height=480; const r=roh.getContext('2d');
+  const st=Math.max(.04,Math.min(.32,9/Math.sqrt(w.length)));
+  w.forEach(p=>{ const q=punkt(p); if(!q) return; const [x,y]=q, gr=r.createRadialGradient(x+240,y+240,0,x+240,y+240,20); gr.addColorStop(0,`rgba(0,0,0,${st})`); gr.addColorStop(1,'rgba(0,0,0,0)'); r.fillStyle=gr; r.fillRect(x+220,y+220,40,40) });
+  const pal=document.createElement('canvas'); pal.width=256; pal.height=1; const pg=pal.getContext('2d'), lg=pg.createLinearGradient(0,0,256,0);
+  [[0,'#1446ff'],[.22,'#00d0ff'],[.45,'#2bff6a'],[.65,'#ffe600'],[.82,'#ff7a00'],[1,'#ff1a1a']].forEach(([o,f])=>lg.addColorStop(o,f)); pg.fillStyle=lg; pg.fillRect(0,0,256,1);
+  const P8=pg.getImageData(0,0,256,1).data, bild=r.getImageData(0,0,480,480), d=bild.data; let max=1;
+  for(let i=3;i<d.length;i+=4) if(d[i]>max) max=d[i];
+  for(let i=0;i<d.length;i+=4){ const a=d[i+3]; if(!a) continue; const k=Math.min(255,Math.round(a/max*255)), j=k*4; d[i]=P8[j]; d[i+1]=P8[j+1]; d[i+2]=P8[j+2]; d[i+3]=Math.min(235,40+k*1.1) }
+  g.putImageData(bild,0,0) }
+
+// ---------- Letzte Spiele ----------
+const datum=t=>Sprache.datum(new Date(t),{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+function spieleZeigen(liste,anhaengen){ const box=$('spiele'); const ich=konto||ICH.konto;
+  const html=liste.map(s=>{ const sp=s.spieler||[], meins=sp.find(p=>p.konto===ich), sieg=meins&&meins.sieg;
+    return `<button data-id="${esc(s.id)}"><span class="zeit">${esc(datum(s.ende||s.start))}</span><span><span class="sname"><span>${esc(spielName(s.spiel))}</span></span><span class="wer" data-t-aus>${esc(sp.map(p=>p.name+(p.bot?' ('+Sprache.t('BOT')+')':'')).join(' · '))}${s.modus?' · '+esc(String(s.modus).toUpperCase()):''}</span></span><span class="sieg">${sieg?esc(Sprache.t('SIEG')):''}</span></button>` }).join('');
+  if(anhaengen) box.insertAdjacentHTML('beforeend',html); else box.innerHTML=html||'<div class="leer">'+esc(Sprache.t('Noch keine Spiele in diesem Zeitraum.'))+'</div>';
+  $('mehr').hidden=liste.length<20 }
+$('mehr').onclick=async()=>{ seite++; try{ const r=await Konto.spiele(param({limit:20,offset:seite*20})); spieleZeigen(r.spiele||[],true) }catch(e){} };
+$('spiele').onclick=async e=>{ const b=e.target.closest('button[data-id]'); if(!b) return;
+  $('spT').innerHTML='<span>'+esc(Sprache.t('Lädt ...'))+'</span>'; $('spInhalt').innerHTML=''; offen('dlgSpiel');
+  try{ const s=await Konto.spielDetail(b.dataset.id); detailZeigen(s) }catch(x){ $('spInhalt').innerHTML='<div class="leer">'+esc(Sprache.t('Spiel konnte nicht geladen werden.'))+'</div>' } };
+const ERG_LABEL={ sieg:null, platz:Sprache.t('PLATZ'), darts:Sprache.t('DARTS'), punkte:Sprache.t('PUNKTE'), legs_gewonnen:Sprache.t('LEGS'), sets_gewonnen:Sprache.t('SETS'), hoechstes_finish:Sprache.t('BESTES FINISH'), versuche:Sprache.t('VERSUCHE'), checks:Sprache.t('CHECKS'),
+  cp:Sprache.t('CHECKPOINT'), high:Sprache.t('HIGHSCORE'), marks:Sprache.t('MARKS'), score:Sprache.t('SCORE') };
+function detailZeigen(s){ $('spT').innerHTML='<span></span>'; $('spT').firstChild.textContent=spielName(s.spiel); const sp=s.spieler||[];
+  const auf=s.aufnahmen||[];
+  const teile=sp.map((p,i)=>{ const e=p.ergebnis||{}, w=[];
+    if(e.darts&&e.punkte!=null) w.push('Ø '+komma(e.punkte/e.darts*3));
+    Object.entries(ERG_LABEL).forEach(([k,l])=>{ if(l&&e[k]!=null&&e[k]!=='') w.push(`${l} ${e[k]}`) });
+    if(e.doppel_darts) w.push(Sprache.t('{t} VON {d} DARTS AUFS DOPPEL',{t:e.doppel_treffer||0,d:e.doppel_darts}));
+    const ba=Konto.baender(auf.filter(a=>a.spieler===i)).filter(x=>x[1]).map(([l,n])=>`${n}× ${l}`);
+    return `<div><b><span data-t-aus>${esc(p.name)}</span>${p.bot?' <span style="color:var(--grau);font-size:.7em">'+esc(Sprache.t('BOT'))+'</span>':''}${e.sieg?' <span style="color:var(--gruen-hell);font-size:.7em">'+esc(Sprache.t('SIEG'))+'</span>':''}</b><div class="werte">${esc(w.join('  ·  ')||'–')}${ba.length?'<br>'+esc(ba.join('  ·  ')):''}</div></div>` }).join('');
+  // Nur im eigenen Profil und nur bei Spielen, die andere in die Statistik geschrieben haben (der Server prüft dasselbe)
+  const fremd=!ICH.geraet&&!konto&&s.gesendet_von!==ICH.konto&&s.gesendet_von!=='online';
+  $('spInhalt').innerHTML=`<div class="hinweis" style="padding-top:0">${esc(Sprache.t('{von} BIS {bis}',{von:datum(s.start),bis:datum(s.ende)}))}${s.modus?'  ·  '+esc(String(s.modus).toUpperCase()):''}  ·  ${(s.wuerfe||[]).length} DARTS</div><div class="detail-sp">${teile}</div>`
+    +(fremd?`<button type="button" class="knopf klein" id="bEntf" data-id="${esc(s.id)}" style="margin-top:20px">${esc(Sprache.t('AUS MEINER STATISTIK ENTFERNEN'))}</button>`:'') }
+let entfernId='';
+$('spInhalt').onclick=e=>{ const b=e.target.closest('#bEntf'); if(!b) return;
+  entfernId=b.dataset.id; $('mEntf').textContent=''; $('enOk').disabled=false; offen('dlgEntfernen'); $('enAb').focus() };
+$('enOk').onclick=async()=>{ const b=$('enOk'); b.disabled=true; $('mEntf').textContent='';
+  try{ await Konto.teilnahmeEntfernen(entfernId); zu('dlgEntfernen'); zu('dlgSpiel'); laden() }
+  catch(e){ $('mEntf').textContent=e&&e.message?e.message:Sprache.t('Das Spiel konnte nicht entfernt werden.'); b.disabled=false } };
+
+// ---------- Laden ----------
+let ladeNr=0;
+async function laden(){ const nr=++ladeNr; $('mLaden').textContent=''; seite=0;
+  try{ const [st,sp,wu]=await Promise.all([Konto.statistik(param()),Konto.spiele(param({limit:20})),Konto.wuerfe(param({limit:20000}))]);
+    if(nr!==ladeNr) return;
+    zahlenZeigen(st||{}); const aufn=spiel?(st.je_spiel&&st.je_spiel[spiel]&&st.je_spiel[spiel].aufnahmen):(st.gesamt&&st.gesamt.aufnahmen);
+    baenderZeigen(aufn); jeZeigen(st.je_spiel); kurveZeigen(st.tage); felderZeigen(st.gesamt&&st.gesamt.felder);
+    const w=(wu&&wu.wuerfe)||[]; heatmap(w); $('heatInfo').textContent=w.length?Sprache.t('{n} WÜRFE',{n:wu.anzahl||w.length})+(wu.gekuerzt?Sprache.t(', DIE NEUESTEN {n}',{n:w.length}):''):Sprache.t('Noch keine Würfe in diesem Zeitraum.');
+    spieleZeigen((sp&&sp.spiele)||[]) }
+  catch(e){ if(nr!==ladeNr) return; $('mLaden').textContent=e.code===401?Sprache.t('Nicht angemeldet.'):Sprache.t('Daten konnten nicht geladen werden.'); brett() } }
+
+// ---------- Spieler am PC ----------
+function zuordZeigen(){ const z=Konto.zuordnung(), e=Object.entries(z).filter(([,k])=>k);
+  const name=k=>{ const x=KONTEN.find(y=>y.name===k); return x?`${x.anzeigename} (${k})`:k };
+  $('zuord').innerHTML=e.length?e.map(([n,k])=>`<div><b data-t-aus>${esc(n.toUpperCase())}</b><span class="lbl" data-t-aus>${esc(name(k))}</span><button data-n="${esc(n)}" aria-label="${esc(Sprache.t('Zuordnung entfernen'))}">×</button></div>`).join(''):'<div class="leer" style="display:block">'+esc(Sprache.t('Keine Zuordnungen.'))+'</div>';
+  $('zKonto').innerHTML=zuordKonten(KONTEN,ICH,gaesteLesen(),Date.now()).map(k=>`<option value="${esc(k.name)}" data-t-aus>${esc(k.anzeigename)} (${esc(k.name)})</option>`).join('') }
+$('zuord').onclick=e=>{ const b=e.target.closest('button[data-n]'); if(!b) return; Konto.zuordnen(b.dataset.n,''); zuordZeigen() };
+$('zPlus').onclick=()=>{ const n=$('zName').value.trim(); if(!n||!$('zKonto').value) return; Konto.zuordnen(n,$('zKonto').value); $('zName').value=''; zuordZeigen() };
+
+
+// ---------- Profilkopf ----------
+let PROFIL=null;
+async function kopfZeigen(){ const k=konto||ICH.konto;
+  try{ PROFIL=k===ICH.konto?Object.assign({name:ICH.konto},await Konto.meinProfil()):await Konto.kontoProfil(k) }catch(e){ PROFIL={name:k,anzeigename:k} }
+  Konto.avatar($('pBild'),PROFIL);
+  $('pSpitz').textContent=PROFIL.spitzname||PROFIL.anzeigename||PROFIL.name;
+  $('pVoll').textContent=PROFIL.voller_name||'';
+  $('pKonto').textContent='@'+(PROFIL.konto||PROFIL.name);
+  $('bBearb').hidden=k!==ICH.konto; $('bFreunde').hidden=k!==ICH.konto; $('abFreunde').hidden=k!==ICH.konto; $('abTd').hidden=k!==ICH.konto||!!ICH.geraet; if(k===ICH.konto&&!ICH.geraet) tdLaden() }   /* Einwilligung nur in der eigenen Login-Sitzung (API: 403 am gekoppelten Gerät) */
+
+// ---------- Profil bearbeiten mit Zuschnitt ----------
+const Z={ img:null, zoom:1, dx:0, dy:0, weg:false, ziehen:null };
+function zZeichnen(){ const c=$('zCanvas'), x=c.getContext('2d'); x.fillStyle='#111'; x.fillRect(0,0,c.width,c.height);
+  if(!Z.img){ x.fillStyle='#777'; x.font='600 22px Archivo, sans-serif'; x.textAlign='center'; x.fillText(Z.weg?Sprache.t('KEIN BILD'):Sprache.t('BILD WÄHLEN'),200,206); return }
+  const w=Z.img.naturalWidth, h=Z.img.naturalHeight, s=Math.min(w,h)/Z.zoom;
+  const sx=Math.max(0,Math.min(w-s,(w-s)/2*(1+Z.dx))), sy=Math.max(0,Math.min(h-s,(h-s)/2*(1+Z.dy)));
+  x.imageSmoothingQuality='high'; x.drawImage(Z.img,sx,sy,s,s,0,0,c.width,c.height) }
+$('bBearb').onclick=()=>{ Z.img=null; Z.zoom=1; Z.dx=0; Z.dy=0; Z.weg=false; zoomKnoepfe(false); $('mProfil').textContent='';
+  $('prVoll').value=PROFIL.voller_name||''; $('prSpitz').value=PROFIL.spitzname||''; $('prAnz').value=PROFIL.spitzname&&PROFIL.anzeigename===PROFIL.spitzname?'':(PROFIL.anzeigename||'');
+  if(PROFIL.bild){ const i=new Image(); i.onload=()=>{ if(!Z.img){ Z.vorhanden=i; zVorhanden() } }; i.src=PROFIL.bild } else { Z.vorhanden=null; zZeichnen() }
+  offen('dlgProfil') };
+function zVorhanden(){ const c=$('zCanvas'), x=c.getContext('2d'); x.drawImage(Z.vorhanden,0,0,c.width,c.height) }
+$('zDatei').onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)){ $('mProfil').textContent=Sprache.t('Bitte ein PNG-, JPEG- oder WebP-Bild wählen.'); return }
+  if(f.size>15*1024*1024){ $('mProfil').textContent=Sprache.t('Das Bild ist zu groß.'); return }
+  const u=URL.createObjectURL(f), i=new Image();
+  i.onload=()=>{ URL.revokeObjectURL(u); Z.img=i; Z.weg=false; Z.zoom=1; Z.dx=0; Z.dy=0; zoomKnoepfe(true); $('mProfil').textContent=''; zZeichnen() };
+  i.onerror=()=>{ URL.revokeObjectURL(u); $('mProfil').textContent=Sprache.t('Das Bild konnte nicht gelesen werden.') }; i.src=u };
+const ZOOM_MAX=3, ZOOM_SCHRITT=0.25;
+function zoomKnoepfe(an){ $('zKleiner').disabled=!an||Z.zoom<=1; $('zGroesser').disabled=!an||Z.zoom>=ZOOM_MAX }
+function zoomAendern(d){ if(!Z.img) return; Z.zoom=Math.min(ZOOM_MAX,Math.max(1,Z.zoom+d)); zoomKnoepfe(true); zZeichnen() }
+$('zKleiner').onclick=()=>zoomAendern(-ZOOM_SCHRITT);
+$('zGroesser').onclick=()=>zoomAendern(ZOOM_SCHRITT);
+$('zWeg').onclick=()=>{ Z.img=null; Z.vorhanden=null; Z.weg=true; zoomKnoepfe(false); zZeichnen() };
+$('zCanvas').addEventListener('pointerdown',e=>{ if(!Z.img) return; Z.ziehen={x:e.clientX,y:e.clientY,dx:Z.dx,dy:Z.dy}; e.target.setPointerCapture(e.pointerId) });
+$('zCanvas').addEventListener('pointermove',e=>{ if(!Z.ziehen) return; const k=2/200;
+  Z.dx=Math.max(-1,Math.min(1,Z.ziehen.dx-(e.clientX-Z.ziehen.x)*k)); Z.dy=Math.max(-1,Math.min(1,Z.ziehen.dy-(e.clientY-Z.ziehen.y)*k)); zZeichnen() });
+['pointerup','pointercancel'].forEach(n=>$('zCanvas').addEventListener(n,()=>{ Z.ziehen=null }));
+$('fProfil').onsubmit=async e=>{ e.preventDefault(); const m=$('mProfil'); $('prOk').disabled=true; m.textContent='';
+  try{
+    if(Z.img){ const blob=await Konto.bildZuschneiden(Z.img,Z.zoom,Z.dx,Z.dy,512); if(!blob) throw new Error('kodieren'); await Konto.bildHochladen(blob) }
+    else if(Z.weg&&PROFIL.bild) await Konto.bildLoeschen();
+    await Konto.meinProfilSpeichern({ voller_name:$('prVoll').value, spitzname:$('prSpitz').value, anzeigename:$('prAnz').value });
+    ICH=await Konto.ich(true); $('wer').textContent=String(ICH.anzeigename||ICH.konto).toUpperCase(); await kopfZeigen(); zu('dlgProfil') }
+  catch(x){ m.textContent=x.code===400||x.code===415||x.code===413?(x.message||Sprache.t('Eingabe ungültig.')):x.code===429?Sprache.t('Zu viele Änderungen, bitte später noch einmal.'):x.code===503?Sprache.t('Bilder sind auf dem Server gerade nicht möglich.'):Sprache.t('Speichern fehlgeschlagen.') }
+  finally{ $('prOk').disabled=false } };
+
+// ---------- Abzeichen und Sammlungen (nur createElement/textContent, nie innerHTML mit Daten) ----------
+let abzNr=0;
+function ael(tag,klasse,text){ const e=document.createElement(tag); if(klasse) e.className=klasse; if(text!=null) e.textContent=String(text); return e }
+function abzErreicht(a){ return a.art==='quote'?a.stufe!=null:a.art==='ja'?a.wert>0:a.stufe!=null }
+function abzAngefangen(a){ return a.art==='quote'?a.versuche>0:a.wert>0 }
+function abzProzent(a){
+  if(a.art==='ja') return a.wert>0?100:0;
+  if(a.naechste==null) return 100;
+  if(a.art==='quote'&&a.versuche<a.min_versuche) return Math.min(99,Math.floor(a.versuche*100/a.min_versuche));
+  const von=a.art==='quote'?0:(a.stufe||0);
+  return Math.max(0,Math.min(99,Math.floor((a.wert-von)*100/(a.naechste-von)))) }
+function abzTexte(a){
+  if(a.art==='ja') return [a.wert>0?Sprache.t('JA'):'–', a.wert>0?Sprache.t('{n}× GESCHAFFT',{n:a.wert}):Sprache.t('NOCH NICHT GESCHAFFT')];
+  if(a.art==='quote'){ const gross=a.stufe!=null?a.stufe+' %':'–';
+    if(a.versuche<a.min_versuche) return [gross, Sprache.t('{t} / {v} · WERTUNG AB {min} VERSUCHEN',{t:a.treffer,v:a.versuche,min:a.min_versuche})];
+    return [gross, komma(a.wert)+' %'+' · '+(a.naechste!=null?Sprache.t('NÄCHSTE STUFE {n} %',{n:a.naechste}):Sprache.t('HÖCHSTE STUFE'))] }
+  return [a.stufe!=null?a.stufe:'–', a.wert+' · '+(a.naechste!=null?Sprache.t('NÄCHSTE STUFE {n}',{n:a.naechste}):Sprache.t('HÖCHSTE STUFE'))] }
+function abzZeile(a){ const z=ael('div','abz-zeile'+(abzErreicht(a)?' da':'')), t=abzTexte(a);
+  const kopf=ael('div','abz-kopf'); kopf.append(ael('b',null,a.name),ael('strong',null,t[0]));
+  const balken=ael('span','abz-balken'); const i=document.createElement('i'); i.style.width=abzProzent(a)+'%'; balken.appendChild(i);
+  z.append(kopf,ael('small',null,t[1]),balken); return z }
+function abzListeZeigen(box,leer,liste){ box.textContent=''; liste.forEach(a=>box.appendChild(abzZeile(a))); leer.hidden=liste.some(abzAngefangen) }
+function sammlungZeigen(box,zaehler,s){ box.textContent=''; const da=new Set(s.erreicht), nein=new Set(s.unmoeglich);
+  for(let n=s.von;n<=s.bis;n++){ if(nein.has(n)) continue; const c=ael('span','samm'+(da.has(n)?' da':''),n); c.setAttribute('aria-label',da.has(n)?Sprache.t('{n} erreicht',{n}):Sprache.t('{n} offen',{n})); box.appendChild(c) }
+  zaehler.textContent=s.erreicht.length+' / '+s.moeglich }
+function abzeichenZeigen(j){ abzListeZeigen($('abzListe'),$('abzLeer'),j.abzeichen||[]);
+  const s=j.sammlungen; $('abSamm').hidden=!s; if(!s) return;
+  sammlungZeigen($('sammScore'),$('sammScoreZ'),s.score); sammlungZeigen($('sammFinish'),$('sammFinishZ'),s.finish);
+  $('sammLeer').hidden=s.score.erreicht.length>0||s.finish.erreicht.length>0 }
+async function abzeichenLaden(){ const nr=++abzNr, k=konto||ICH.konto; $('mAbz').textContent='';
+  try{ const j=await Konto.abzeichen(k); if(nr===abzNr) abzeichenZeigen(j) }
+  catch(e){ if(nr!==abzNr) return; $('abzListe').textContent=''; $('abzLeer').hidden=true; $('abSamm').hidden=true;
+    $('mAbz').textContent=e.code===429?Sprache.t('Zu viele Anfragen, bitte kurz warten.'):Sprache.t('Abzeichen konnten nicht geladen werden.') } }
+async function freundAbzeichen(k){ $('abName').textContent=k.spitzname||k.anzeigename||k.name; $('mAbF').textContent=''; $('abFListe').textContent=''; $('abFLeer').hidden=true; offen('dlgAbzeichen');
+  try{ const j=await Konto.abzeichen(k.name); abzListeZeigen($('abFListe'),$('abFLeer'),j.abzeichen||[]) }
+  catch(e){ $('mAbF').textContent=e.code===404?Sprache.t('Diese Abzeichen sind nicht sichtbar.'):e.code===429?Sprache.t('Zu viele Anfragen, bitte kurz warten.'):Sprache.t('Abzeichen konnten nicht geladen werden.') } }
+
+// ---------- Freunde ----------
+function frZeile(k,knoepfe){ const d=document.createElement('div'); d.className='fr-zeile';
+  const a=document.createElement('span'); Konto.avatar(a,k); const t=document.createElement('div'); const b=document.createElement('b'); b.setAttribute('data-t-aus',''); b.textContent=(k.spitzname||k.anzeigename||k.name).toUpperCase();
+  const s=document.createElement('small'); s.setAttribute('data-t-aus',''); s.textContent='@'+k.name+(k.anzeigename&&k.anzeigename!==(k.spitzname||'')?'  ·  '+k.anzeigename:''); t.append(b,s);
+  const ak=document.createElement('div'); ak.className='akt'; knoepfe.forEach(([txt,fn,rot])=>{ const x=document.createElement('button'); x.type='button'; x.className='knopf klein'+(rot?' rot':''); x.textContent=txt; x.onclick=()=>fn(x); ak.appendChild(x) });
+  d.append(a,t,ak); return d }
+function frListe(id,liste,leer,knoepfe){ const el=$(id); el.textContent=''; if(!liste.length){ const l=document.createElement('div'); l.className='leer'; l.textContent=leer; el.appendChild(l); return } liste.forEach(k=>el.appendChild(frZeile(k,knoepfe(k)))) }
+async function frAktion(p){ try{ frZeigen(await p) }catch(e){ $('mFr').textContent=e.code===404?Sprache.t('Diese Anfrage gibt es nicht mehr.'):Sprache.t('Das hat nicht geklappt.'); frLaden() } }
+function frZeigen(j){ j=j||{freunde:[],eingang:[],ausgang:[]};
+  $('frEinTeil').hidden=!j.eingang.length; $('frAusTeil').hidden=!j.ausgang.length; $('frZahl').textContent=j.eingang.length?' · '+Sprache.t('{n} NEU',{n:j.eingang.length}):'';
+  frListe('frEin',j.eingang,'',k=>[[Sprache.t('ANNEHMEN'),()=>frAktion(Konto.freunde.annehmen(k.name)),true],[Sprache.t('ABLEHNEN'),()=>frAktion(Konto.freunde.ablehnen(k.name))]]);
+  frListe('frListe',j.freunde,Sprache.t('Noch keine Freunde. Schick eine Anfrage mit dem Benutzernamen.'),k=>[[Sprache.t('ABZEICHEN'),()=>freundAbzeichen(k)],[Sprache.t('ENTFERNEN'),b=>{ if(b.dataset.scharf){ frAktion(Konto.freunde.entfernen(k.name)); return } b.dataset.scharf='1'; b.textContent=Sprache.t('WIRKLICH?'); b.classList.add('rot'); setTimeout(()=>{ delete b.dataset.scharf; b.textContent=Sprache.t('ENTFERNEN'); b.classList.remove('rot') },4000) }]]);
+  frListe('frAus',j.ausgang,'',k=>[[Sprache.t('ZURÜCKZIEHEN'),()=>frAktion(Konto.freunde.entfernen(k.name))]]) }
+// Freunde stehen weit unten: Der Knopf im Profilkopf springt hin und setzt den Cursor in das Namensfeld
+$('bFreunde').onclick=()=>{ $('abFreunde').scrollIntoView({behavior:'smooth',block:'start'}); $('frName').focus({preventScroll:true}) };
+async function frLaden(){ try{ frZeigen(await Konto.freunde.liste()) }catch(e){ frZeigen(null) } }
+$('frPlus').onclick=async()=>{ const n=$('frName').value.trim().toLowerCase(), m=$('mFr'); m.textContent='';
+  if(!/^[a-z0-9][a-z0-9._-]{1,31}$/.test(n)){ m.textContent=Sprache.t('Bitte einen gültigen Benutzernamen eingeben.'); return }
+  try{ await Konto.freunde.anfragen(n); $('frName').value=''; m.textContent=Sprache.t('Anfrage gesendet, falls es das Konto gibt.'); frLaden() }
+  catch(e){ m.textContent=e.code===429?Sprache.t('Zu viele Anfragen, bitte später noch einmal.'):e.code===400?Sprache.t('Dich selbst kannst du nicht hinzufügen.'):Sprache.t('Senden fehlgeschlagen.') } };
+
+// ---------- Freund einladen (QR-Code und Link) ----------
+// Das Token steht nur im Fragment (/profil#freund=…): Es geht nie an den Server oder in ein Log und wird gleich nach dem Lesen aus der Adresse entfernt.
+const FREUND_TOKEN_RE=/(?:^|&)freund=([A-Za-z0-9_-]{32})(?:&|$)/;
+const FREUND_UNGUELTIG=Sprache.t('EINLADUNG UNGÜLTIG ODER ABGELAUFEN');
+function freundTokenLesen(hash){ const m=FREUND_TOKEN_RE.exec(String(hash||'').replace(/^#/,'')); return m?m[1]:'' }
+function freundHashWeg(){ history.replaceState(null,'',location.pathname+location.search) }
+let feLink='';
+function qrZeichnen(text){
+  const qr=window.qrcode(0,'M'); qr.addData(text); qr.make();
+  const n=qr.getModuleCount(), RAND=4, NS='http://www.w3.org/2000/svg'; let d='';
+  for(let r=0;r<n;r++) for(let c=0;c<n;){
+    if(!qr.isDark(r,c)){ c++; continue }
+    let l=0; while(c+l<n&&qr.isDark(r,c+l)) l++;
+    d+=`M${c+RAND} ${r+RAND}h${l}v1h-${l}z`; c+=l }
+  const svg=document.createElementNS(NS,'svg'), g=n+2*RAND;
+  svg.setAttribute('viewBox',`0 0 ${g} ${g}`); svg.setAttribute('shape-rendering','crispEdges'); svg.setAttribute('role','img'); svg.setAttribute('aria-label',Sprache.t('QR-Code zur Freundschaftseinladung'));
+  const pfad=document.createElementNS(NS,'path'); pfad.setAttribute('d',d); pfad.setAttribute('fill','#0c0d0f'); svg.appendChild(pfad);
+  return svg }
+function feMeldung(text,ok){ const m=$('mFe'); m.textContent=text||''; m.classList.toggle('ok',!!ok) }
+function feLinkZeigen(){ $('feLink').textContent=feLink; $('feLink').hidden=false }
+function feLeeren(){ feLink=''; $('feQr').textContent=''; $('feQr').hidden=true; $('feLink').textContent=''; $('feLink').hidden=true; feMeldung('') }
+$('frEinladen').onclick=async()=>{ feLeeren(); $('feKopie').disabled=true; $('feTeilen').disabled=true; $('feTeilen').hidden=typeof navigator.share!=='function'; offen('dlgFreund');
+  try{ const j=await Konto.freunde.einladung(); feLink=location.origin+'/profil#freund='+j.token;
+    try{ $('feQr').appendChild(qrZeichnen(feLink)); $('feQr').hidden=false }catch(e){ feLinkZeigen(); feMeldung(Sprache.t('Der QR-Code lässt sich nicht zeichnen. Nutze den Link.')) }
+    $('feKopie').disabled=false; $('feTeilen').disabled=false }
+  catch(e){ feMeldung(e.code===429?Sprache.t('Zu viele neue Einladungen, bitte später noch einmal.'):e.code===403?Sprache.t('Mit einem gekoppelten Gerät geht das nicht. Melde dich mit deinem Passwort an.'):Sprache.t('Die Einladung konnte nicht erstellt werden.')) } };
+$('feZurueck').onclick=async()=>{ $('feZurueck').disabled=true;
+  try{ const j=await Konto.freunde.einladungenZurueckziehen(); feLeeren(); $('feKopie').disabled=true; $('feTeilen').disabled=true;
+    feMeldung(j.anzahl?Sprache.t('Alle offenen Einladungen sind zurückgezogen.'):Sprache.t('Es gibt keine offenen Einladungen.'),true) }
+  catch(e){ feMeldung(e.code===429?Sprache.t('Zu viele Versuche, bitte später noch einmal.'):Sprache.t('Das Zurückziehen hat nicht geklappt. Bitte später noch einmal.')) }
+  finally{ $('feZurueck').disabled=false } };
+$('feKopie').onclick=async()=>{ try{ await navigator.clipboard.writeText(feLink); feMeldung(Sprache.t('Link kopiert.'),true) }
+  catch(e){ feLinkZeigen(); feMeldung(Sprache.t('Kopieren ist hier nicht möglich. Markiere den Link und kopiere ihn von Hand.')) } };
+$('feTeilen').onclick=async()=>{ try{ await navigator.share({title:Sprache.t('Freundschaft bei Darts'),url:feLink}) }
+  catch(e){ if(e&&e.name!=='AbortError'){ feLinkZeigen(); feMeldung(Sprache.t('Teilen ist hier nicht möglich. Kopiere den Link.')) } } };
+
+let faToken='';
+const NAME_PLATZ='\u0000';   // Platzhalter für den fetten Namen: Satz übersetzen, am Platzhalter teilen (Wortstellung je Sprache)
+function faZeigen(text,name,knopfJa,knopfNein,konto){ const p=$('faText'); p.textContent='';
+  if(name===null) p.append(text); else { const b=document.createElement('b'); b.className='fname'; b.setAttribute('data-t-aus',''); b.textContent=name; p.append(text[0],b); if(konto) p.append(' (@'+konto+')'); p.append(text[1]) }
+  $('faJa').hidden=!knopfJa; $('faJa').disabled=!knopfJa; if(knopfJa) $('faJa').textContent=knopfJa;
+  $('faNein').hidden=!knopfNein; $('faNein').textContent=knopfNein||Sprache.t('SCHLIESSEN') }
+function faFehler(e){ faToken=''; $('faJa').hidden=true;
+  const t=e.code===400?Sprache.t('DAS IST DEINE EIGENE EINLADUNG.'):e.code===403?Sprache.t('MIT EINEM GEKOPPELTEN GERÄT GEHT DAS NICHT. MELDE DICH MIT DEINEM PASSWORT AN.'):e.code===429?Sprache.t('ZU VIELE VERSUCHE, BITTE SPÄTER NOCH EINMAL.'):e.code===404?FREUND_UNGUELTIG:Sprache.t('DAS HAT NICHT GEKLAPPT. BITTE SPÄTER NOCH EINMAL.');
+  faZeigen(t,null,'',Sprache.t('SCHLIESSEN')) }
+async function freundAnnehmenOeffnen(token){ faToken=token; $('mFa').textContent=''; faZeigen(Sprache.t('Einladung wird geprüft ...'),null,'',Sprache.t('ABBRECHEN')); offen('dlgFreundAnnehmen');
+  try{ const v=await Konto.freunde.einladungVorschau(token), n=String(v.anzeigename||'').toUpperCase(), k=String(v.konto||'').toUpperCase();
+    if(v.bereits_befreundet) faZeigen(Sprache.t('DU BIST SCHON MIT {name} BEFREUNDET.',{name:NAME_PLATZ}).split(NAME_PLATZ),n,Sprache.t('OK'),'',k)
+    else faZeigen(Sprache.t('FREUNDSCHAFT MIT {name} ANNEHMEN?',{name:NAME_PLATZ}).split(NAME_PLATZ),n,Sprache.t('ANNEHMEN'),Sprache.t('ABLEHNEN'),k) }
+  catch(e){ faFehler(e) } }
+$('faJa').onclick=async()=>{ if(!faToken) return; const t=faToken; $('faJa').disabled=true;
+  try{ const j=await Konto.freunde.einladungAnnehmen(t); faToken=''; frLaden();
+    faZeigen(Sprache.t('DU BIST JETZT MIT {name} BEFREUNDET.',{name:NAME_PLATZ}).split(NAME_PLATZ),String((j.freund&&(j.freund.anzeigename||j.freund.name))||'').toUpperCase(),'',Sprache.t('SCHLIESSEN')) }
+  catch(e){ faFehler(e) } };
+
+// ---------- Gerät koppeln ----------
+let kEnde=0, kTimer=0;
+function kStopp(){ clearInterval(kTimer); kTimer=0 }
+function kAus(text,knapp){ $('kCode').textContent='––– ––– –––'; $('kCode').classList.add('aus'); $('kZeit').textContent=text||''; $('kZeit').classList.toggle('knapp',!!knapp) }
+function kTick(){ const rest=Math.max(0,Math.ceil((kEnde-Date.now())/1000));
+  if(!rest){ kStopp(); kAus(Sprache.t('ABGELAUFEN. NEUEN CODE ERZEUGEN.'),true); return }
+  $('kZeit').textContent=Sprache.t('GÜLTIG NOCH {zeit}',{zeit:Math.floor(rest/60)+':'+String(rest%60).padStart(2,'0')}); $('kZeit').classList.toggle('knapp',rest<=20) }
+async function kNeu(){ kStopp(); kAus(Sprache.t('CODE WIRD ERZEUGT …')); $('mKoppeln').textContent=''; $('kNeu').disabled=true;
+  try{ const r=await Konto.koppelcode(); const c=String(r.code||'');
+    $('kCode').textContent=c.replace(/(\d{3})(?=\d)/g,'$1 '); $('kCode').classList.remove('aus');
+    kEnde=Date.now()+(+r.gueltig_s||120)*1000; kTick(); kTimer=setInterval(kTick,500) }
+  catch(x){ kAus(''); $('mKoppeln').textContent=x.code===429?Sprache.t('Zu viele neue Codes. Bitte kurz warten.'):x.code===401?Sprache.t('Nicht angemeldet.'):Sprache.t('Der Code konnte nicht erzeugt werden.') }
+  finally{ $('kNeu').disabled=false } }
+$('bKoppeln').onclick=()=>{ offen('dlgKoppeln'); kNeu() };
+$('kNeu').onclick=kNeu;
+$('dlgKoppeln').addEventListener('click',e=>{ if(e.target===$('dlgKoppeln')||e.target.closest('[data-zu]')){ kStopp(); kAus(''); geraeteLaden() } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('dlgKoppeln').classList.contains('an')){ kStopp(); kAus(''); geraeteLaden() } });
+
+// ---------- Angemeldet bei (Freigaben als Mitspieler, nur textContent: der Anzeigename stammt vom Gastgeber) ----------
+const uhr=ms=>Sprache.datum(ms,{hour:'2-digit',minute:'2-digit'});
+// Gleicher Wert wie GAST_KULANZ in api/gast.py: So lange zählt ein laufendes Spiel nach Ablauf der Freigabe noch
+const GAST_KULANZ_MS=3*3600*1000;
+function gastZeigen(liste){ const box=$('gastListe'); box.textContent=''; $('abGast').hidden=!liste.length;
+  liste.forEach(f=>{ const name=f.anzeigename||f.gastgeber;
+    const z=document.createElement('div'); z.className='freigabe';
+    const wer=document.createElement('div'); wer.className='wer';
+    const b=document.createElement('b'); b.setAttribute('data-t-aus',''); b.textContent=name;
+    const s=document.createElement('small'); s.textContent=f.bis>Date.now()?Sprache.t('BIS {zeit} UHR',{zeit:uhr(f.bis)}):Sprache.t('ABGELAUFEN · LAUFENDES SPIEL ZÄHLT BIS {zeit} UHR',{zeit:uhr(f.bis+GAST_KULANZ_MS)});
+    wer.append(b,s);
+    const k=document.createElement('button'); k.type='button'; k.className='knopf klein'; k.textContent=Sprache.t('BEENDEN');
+    k.setAttribute('aria-label',Sprache.t('Freigabe für {name} beenden',{name}));
+    k.onclick=async()=>{ k.disabled=true; $('mGast').textContent='';
+      try{ await Konto.gast.beenden(f.gastgeber) }catch(e){ $('mGast').textContent=Sprache.t('Das Beenden hat nicht geklappt. Bitte später nochmal.'); k.disabled=false; return }
+      gastLaden() };
+    z.append(wer,k); box.appendChild(z) }) }
+async function gastLaden(){
+  if(konto) return gastZeigen([]);   // Admin sieht ein fremdes Profil: die Freigaben gehören zum eigenen Konto
+  try{ const j=await Konto.gast.freigaben(); gastZeigen((j&&j.freigaben)||[]) }
+  catch(e){ gastZeigen([]) } }   // ohne Antwort bleibt der Abschnitt weg
+
+// ---------- Trainingsdaten (nur im eigenen Profil) ----------
+// Fassung des Erklärtexts: Der Server lehnt veraltete Fassungen mit 409 ab
+const TD_FASSUNG=1;
+let tdAn=false, tdBusy=false;
+const tdZahl=n=>Sprache.zahl(Number(n||0));
+function tdZeigen(an,n){ tdAn=!!an; const s=$('tdSchalter'); s.setAttribute('aria-checked',tdAn?'true':'false'); $('tdStand').textContent=tdAn?Sprache.t('AN'):Sprache.t('AUS');
+  $('tdAnzahl').textContent=tdZahl(n); $('tdZaehler').classList.toggle('aus',!n); $('tdLoeschen').disabled=!(n>0) }
+const tdAnzahlJetzt=()=>Number(($('tdAnzahl').textContent||'0').replace(/\D/g,''))||0;   // liest die ganze Zahl aus dem angezeigten Text zurück: Sprache.zahl setzt je Sprache einen Tausendertrenner (de: Punkt, en: Komma), \D entfernt ihn
+async function tdLaden(){ $('mTd').textContent='';
+  try{ const j=await Konto._anfrage('GET','ich/trainingsdaten'); tdZeigen(j&&j.an,j&&j.anzahl) }
+  catch(e){ $('mTd').textContent=Sprache.t('Die Trainingsdaten konnten nicht geladen werden.') } }
+async function tdSchalten(){ if(tdBusy) return; tdBusy=true; const alt=tdAn, s=$('tdSchalter'); s.disabled=true; $('mTd').textContent=''; tdZeigen(!alt,tdAnzahlJetzt());
+  try{ const j=await Konto._anfrage('PUT','ich/trainingsdaten',{an:!alt,fassung:TD_FASSUNG}); if(j&&typeof j.an==='boolean') tdZeigen(j.an,j.anzahl!=null?j.anzahl:tdAnzahlJetzt()) }
+  catch(e){ tdZeigen(alt,tdAnzahlJetzt()); $('mTd').textContent=e.code===409?Sprache.t('Der Text hat sich geändert. Bitte lade die Seite neu und lies ihn noch einmal.'):e.code===429?Sprache.t('Zu viele Änderungen, bitte später noch einmal.'):Sprache.t('Das Speichern hat nicht geklappt. Der Schalter steht wieder wie vorher.') }
+  finally{ tdBusy=false; s.disabled=false } }
+$('tdSchalter').onclick=tdSchalten;
+$('tdLoeschen').onclick=()=>{ $('mTdDlg').textContent=''; $('tdOk').disabled=false; offen('dlgTd'); $('tdAb').focus() };
+$('tdOk').onclick=async()=>{ const b=$('tdOk'); b.disabled=true; $('mTdDlg').textContent='';
+  try{ await Konto._anfrage('DELETE','ich/trainingsdaten',{}); tdZeigen(tdAn,0); $('mTd').textContent=''; zu('dlgTd') }
+  catch(e){ $('mTdDlg').textContent=Sprache.t('Das Löschen hat nicht geklappt. Bitte später noch einmal.'); b.disabled=false } };
+
+// ---------- Gekoppelte Geräte (nur textContent: die Bezeichnung stammt aus dem User-Agent des Geräts) ----------
+function geraeteZeigen(liste){ const box=$('geraete'); box.textContent='';
+  if(!liste.length){ const l=document.createElement('div'); l.className='leer'; l.style.display='block'; l.textContent=Sprache.t('Keine gekoppelten Geräte.'); box.appendChild(l); return }
+  liste.forEach(g=>{ const z=document.createElement('div'), t=document.createElement('span'), n=document.createElement('b'), d=document.createElement('small'), b=document.createElement('button');
+    n.textContent=(g.geraet||Sprache.t('Unbekanntes Gerät'))+(g.aktuell?' ('+Sprache.t('DIESES GERÄT')+')':'');
+    d.textContent=Sprache.t('GEKOPPELT {a}  ·  ZULETZT {b}',{a:datum(g.erstellt),b:datum(g.zuletzt)});
+    b.type='button'; b.textContent=Sprache.t('ABMELDEN'); b.dataset.id=g.id; if(g.aktuell) b.dataset.aktuell='1'; b.setAttribute('aria-label',Sprache.t('Gerät abmelden'));
+    t.append(n,d); z.append(t,b); box.appendChild(z) }) }
+async function geraeteLaden(){ $('mGeraete').textContent='';
+  try{ const r=await Konto.geraete(); geraeteZeigen((r&&r.geraete)||[]) }
+  catch(x){ $('mGeraete').textContent=Sprache.t('Die Geräteliste konnte nicht geladen werden.') } }
+$('geraete').onclick=async e=>{ const b=e.target.closest('button[data-id]'); if(!b) return; b.disabled=true; $('mGeraete').textContent='';
+  try{ await Konto.geraetAbmelden(b.dataset.id); if(b.dataset.aktuell){ location.replace('/login'); return } }
+  catch(x){ $('mGeraete').textContent=x.code===404?Sprache.t('Dieses Gerät ist schon abgemeldet.'):Sprache.t('Abmelden fehlgeschlagen.') }
+  geraeteLaden() };
+
+// ---------- Konto: Passwort, Abmelden ----------
+$('bPw').onclick=()=>{ $('fPw').reset(); $('mPw').textContent=''; $('mPw').classList.remove('ok'); offen('dlgPw') };
+$('fPw').onsubmit=async e=>{ e.preventDefault(); const a=$('pwAlt').value, n=$('pwNeu').value, n2=$('pwNeu2').value, m=$('mPw');
+  if(n.length<8){ m.textContent=Sprache.t('Das neue Passwort braucht mindestens 8 Zeichen.'); return } if(n!==n2){ m.textContent=Sprache.t('Die beiden neuen Passwörter stimmen nicht überein.'); return }
+  $('pwOk').disabled=true;
+  try{ await Konto.passwortAendern(a,n); m.textContent=Sprache.t('Passwort geändert.'); m.classList.add('ok'); setTimeout(()=>zu('dlgPw'),1000) }
+  catch(x){ m.textContent=x.code===403?Sprache.t('Das aktuelle Passwort stimmt nicht.'):x.code===400?Sprache.t('Das neue Passwort passt nicht (8 bis 200 Zeichen).'):Sprache.t('Ändern fehlgeschlagen.') }
+  finally{ $('pwOk').disabled=false } };
+$('bAb').onclick=async()=>{ await Konto.abmelden(); location.replace('/login') };
+
+// ---------- Sprache (Schalter Deutsch | English) ----------
+// Die Wahl steht in localStorage (Sprache.setze) und lädt die Seite neu; der aktive Knopf zeigt Sprache.aktuell (gespeichert oder aus dem Browser erkannt).
+function sprachWahlZeigen(){ document.querySelectorAll('#sprachWahl button').forEach(b=>{ const an=b.dataset.sprache===Sprache.aktuell; b.classList.toggle('an',an); b.setAttribute('aria-pressed',an?'true':'false') }) }
+const SPRACHE_WARTE_MS=1500;   // höchstens so lange auf das Konto warten, dann lädt die Seite trotzdem neu (429 und Netzfehler: Sprache bleibt lokal)
+$('sprachWahl').onclick=async e=>{ const b=e.target.closest('button[data-sprache]'); if(!b) return; const code=b.dataset.sprache;
+  try{ await Promise.race([Konto.spracheSpeichern(code),new Promise(ok=>setTimeout(ok,SPRACHE_WARTE_MS))]) }catch(x){ /* still: die Wahl gilt lokal */ }
+  Sprache.setze(code) };
+sprachWahlZeigen();
+
+// ---------- Start ----------
+(async()=>{ const freundToken=freundTokenLesen(location.hash); if(/(?:^|[#&])freund=/.test(location.hash)) freundHashWeg();
+  ICH=await Konto.ich(true);
+  if(!ICH){ location.replace(Konto.loginLink()+(freundToken?'#freund='+freundToken:'')); return }
+  $('wer').textContent=String(ICH.anzeigename||ICH.konto).toUpperCase(); $('lVerw').hidden=!ICH.admin; if(ICH.geraet){ $('bKoppeln').hidden=true; $('abGeraete').hidden=true; $('frEinl').hidden=true }
+  $('sSpiel').innerHTML='<option value="">'+esc(Sprache.t('ALLE SPIELE'))+'</option>'+Object.entries(SPIELE).map(([k,v])=>`<option value="${esc(k)}">${esc(v.toUpperCase())}</option>`).join('');
+  erinnern(); $('sSpiel').value=spiel;
+  try{ KONTEN=await Konto.konten() }catch(e){ KONTEN=[] }
+  konto=adminZiel(location.search,ICH);
+  if(konto){ adminAnsichtAn(); titel(); brett(); kopfZeigen(); abzeichenLaden(); laden(); return }   // Admin-Ansicht: keine Geräte, Freunde, Einladungen, Einstellungen
+  zuordZeigen(); geraeteLaden(); if(!ICH.geraet) gastLaden(); brett(); kopfZeigen(); abzeichenLaden(); frLaden(); laden(); if(freundToken) freundAnnehmenOeffnen(freundToken) })();
+</script>
+</body>
+</html>

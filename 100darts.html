@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>100 Darts · OpenDarts</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
+<script src="assets/sprache.js"></script>
+<script src="assets/sprache-en.js"></script>
+<script>if(window.Sprache){var s=document.documentElement.style;s.setProperty('--korr-text',JSON.stringify(Sprache.t('AUF DER SCHEIBE TIPPEN')));s.setProperty('--korr-text-kurz',JSON.stringify(Sprache.t('NEU TIPPEN')));s.setProperty('--korr-hint',JSON.stringify(Sprache.t('DART ANTIPPEN ODER OK')))}</script>
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Archivo";src:url("assets/fonts/archivo-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --schwarz:#0c0d0f; --weiss:#f3f2ee; --rot:#e3242b; --gruen:#0f7a3e; --rot-hell:#ff6b70; --gruen-hell:#3ad16a;
+  --flaeche:#101215; --linie:#262626; --linie2:#3a3a3a; --grau:#b4b3ad; --grau2:#85847e;
+  --hl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif; --zahl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif; --text:"Archivo",system-ui,sans-serif;
+  --neig:skewX(-9.4deg); --s1:8px; --s2:16px; --s3:24px; --s4:32px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--schwarz);color:var(--weiss);font-family:var(--text);-webkit-tap-highlight-color:transparent;overflow-x:hidden;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100dvh}
+.neigung{display:inline-block;transform:var(--neig)}
+
+/* Hintergrund: kaum sichtbare Scheibe, Punktraster, Bänder */
+.deko{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deko .ring{position:absolute;right:-12vmin;top:8vmin;width:95vmin;height:95vmin;opacity:.06}
+.deko .raster{position:absolute;width:168px;height:126px;background-size:14px 14px}
+.deko .raster.r{top:72px;right:var(--s2);background-image:radial-gradient(var(--rot) 2px,transparent 2.4px)}
+
+/* Kopfleiste */
+.kopfleiste{position:relative;display:flex;align-items:center;gap:var(--s3);height:100px;padding:0 var(--s3) 4px;background:var(--schwarz)}
+.kopfleiste::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gruen) 0 40%,var(--rot) 40%)}
+.logo{display:flex;align-items:center;justify-content:center;height:80px;width:80px;padding:4px;border-radius:50%;background:var(--weiss);flex:none;box-shadow:0 6px 20px rgba(227,36,43,.25)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.verein{font-family:var(--hl);font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.verein span span{color:var(--rot)}
+.trenner{width:1px;align-self:stretch;margin:26px 0;background:var(--linie2)}
+.modus{font-family:var(--hl);font-size:26px;line-height:1;text-transform:uppercase;white-space:nowrap}
+.modus span span{color:var(--gruen-hell)}
+.platz{flex:1}
+.status{display:flex;align-items:center;gap:var(--s1);font-family:var(--zahl);font-size:18px;letter-spacing:1.5px;color:var(--grau);white-space:nowrap}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--grau2);flex:none}
+.status i.an{background:var(--gruen-hell);box-shadow:0 0 8px var(--gruen-hell)} .status i.halb{background:#f5b301} .status i.aus{background:var(--rot)}
+.textknopf{display:flex;align-items:center;gap:var(--s1);min-height:44px;text-decoration:none;font-family:var(--zahl);font-size:18px;letter-spacing:1.5px;color:var(--weiss)}
+.textknopf:hover{color:var(--rot-hell)}
+.textknopf svg{flex:none}
+
+/* Einstellungen-Fenster */
+.dialog.klein{width:min(560px,100%)}
+#einst .dialog{max-height:calc(100dvh - 32px)}
+.dialog .titel.kurz{padding:var(--s3);display:flex;align-items:center;justify-content:space-between}
+.regler{display:flex;align-items:center;gap:var(--s2);color:var(--weiss)}
+.regler b{min-width:52px;text-align:right;font-family:var(--zahl);font-weight:400;font-size:26px;letter-spacing:1px}
+.regler input{flex:1;-webkit-appearance:none;appearance:none;height:44px;background:transparent;cursor:pointer;--wert:100%}
+.regler input:focus{outline:none}
+.regler input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--rot) var(--wert),#333 var(--wert))}
+.regler input::-moz-range-track{height:8px;background:#333} .regler input::-moz-range-progress{height:8px;background:var(--rot)}
+.regler input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:30px;margin-top:-11px;background:var(--weiss);transform:var(--neig);border:0}
+.regler input::-moz-range-thumb{width:18px;height:30px;background:var(--weiss);border:0;border-radius:0;transform:var(--neig)}
+.regler input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(227,36,43,.6)}
+.regler .ende{flex:none;font-family:var(--zahl);font-size:15px;letter-spacing:1px;color:var(--grau)} .regler.tempo{gap:var(--s1)} .regler.tempo input{min-width:0} .regler.tempo b{min-width:58px;font-size:22px}
+.dialog .zu{width:44px;height:44px;font-size:34px;line-height:1;color:var(--grau)} .dialog .zu:hover{color:var(--weiss)}
+.aktionen{border:1px solid var(--linie2)}
+.aktionen .ico{flex:none;color:var(--rot)}
+.aktionen span{flex:1}
+.aktionen>*{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);width:100%;min-height:52px;padding:14px var(--s2);font-family:var(--zahl);font-size:20px;letter-spacing:1.5px;color:var(--weiss);text-decoration:none;text-align:left}
+.aktionen>*+*{border-top:1px solid var(--linie)}
+.aktionen small{font-size:14px;color:var(--grau);letter-spacing:1px}
+.aktionen>*:hover{background:#17191d}
+.paket{display:flex;align-items:center;gap:var(--s2);border:1px solid var(--linie2);padding:6px var(--s2)}
+.paket-info{flex:1;font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau)}
+.paket-knopf{font-size:17px;cursor:pointer}
+.stimmen button.an{background:#17191d;box-shadow:inset 4px 0 0 var(--rot)}
+.stimmen .leer{padding:12px var(--s2);font-family:var(--text);font-size:13px;line-height:1.45;color:var(--grau)}
+.aktionen .warnung{background:var(--rot)} .aktionen .warnung .ico{color:var(--weiss)} .aktionen .warnung small{color:var(--weiss)}
+body.ohneboard .aktionen .braucht{color:var(--grau2);pointer-events:none}
+.los.raus{background:none;border:2px solid var(--rot);color:var(--weiss)} .los.raus:hover{background:var(--rot)}
+/* Spielfläche */
+.feld{flex:1;display:grid;grid-template-columns:minmax(400px,1fr) minmax(0,1fr);gap:var(--s3);padding:var(--s3);width:100%;max-width:1720px;margin:0 auto;align-items:start}
+.links{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+
+/* Anzeigetafel */
+.tafel{animation:einblenden .35s ease-out;position:relative;background:var(--weiss);color:var(--schwarz);clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+.tafel-deko{position:absolute;right:-90px;top:-70px;width:520px;height:520px;opacity:.07;pointer-events:none}
+.tafel>*:not(.tafel-deko){position:relative}
+.tafel::before{z-index:1;content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--rot)}
+.tafel .oben{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s2);padding:var(--s3) var(--s3) 0 calc(var(--s3) + 10px)}
+.name .wechsel,#pName.wechsel{animation:namewechsel .35s cubic-bezier(.2,.9,.3,1)}
+.tafel.wechsel::before{animation:balkenblitz .45s ease-out}
+.naechster{display:inline-block;margin-left:14px;font-size:.62em;color:#a8a8a8;transform:var(--neig)}
+.naechster:empty{display:none}
+.name{font-family:var(--hl);font-size:30px;line-height:1.05;text-transform:uppercase}
+.unter{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:#555;margin-top:2px}
+.kennzahlen{display:flex;align-items:stretch}
+.kennzahl{padding:0 var(--s2);text-align:right}
+.kennzahl+.kennzahl{border-left:2px solid var(--schwarz)}
+.kennzahl:last-child{padding-right:0}
+.kennzahl small{display:block;font-family:var(--zahl);font-size:15px;letter-spacing:1.5px;color:#555}
+.kennzahl b{display:block;font-family:var(--zahl);font-size:34px;line-height:1;font-weight:400}
+.kennzahl.cp b{color:var(--gruen)}
+.stand{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);padding:0 var(--s3) 0 calc(var(--s3) + 10px)}
+.ziel small{display:block;font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:#555}
+.ziel b{display:block;font-family:var(--zahl);font-size:52px;line-height:1;font-weight:400;padding-bottom:var(--s3)}
+.rest{font-family:var(--hl);font-size:clamp(120px,18vh,220px);line-height:.95;transform:var(--neig);margin-right:6px}
+.stand{position:relative}
+.rest.wechsel{animation:restwechsel .32s cubic-bezier(.2,.9,.3,1)}
+.delta{position:absolute;right:var(--s3);top:-6px;font-family:var(--hl);font-size:44px;color:var(--rot);opacity:0;pointer-events:none;transform:var(--neig)}
+.delta.an{animation:delta .9s ease-out forwards}
+.pfeile{display:flex;justify-content:flex-start;align-items:center;gap:5px;padding:0 var(--s3) var(--s2) calc(var(--s3) + 10px)}
+.pfeile i{width:8px;height:22px;background:var(--rot);transform:var(--neig);transition:background .2s}
+.pfeile i.leer{background:#e2e2e2}
+.pfeile i.frisch{animation:balken .35s ease-out}
+.pfeile i.auf{margin-left:10px}
+.pfeile .zaehler{font-family:var(--zahl);font-weight:400;font-size:28px;margin-left:14px;line-height:1}
+.pfeile .zaehler small{font-size:15px;letter-spacing:1px;color:#555}
+.wuerfe{display:grid;grid-template-columns:repeat(3,1fr);background:var(--rot);color:var(--weiss)}
+.wurf{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:92px}
+.wurf+.wurf{border-left:2px solid rgba(255,255,255,.85)}
+.wurf b{font-family:var(--zahl);font-weight:400;font-size:46px;line-height:1;letter-spacing:1px}
+.wurf small{font-family:var(--zahl);font-size:17px;letter-spacing:1px;opacity:.85;min-height:18px}
+.wurf.dran::after{content:"";position:absolute;left:30%;right:30%;bottom:10px;height:3px;background:var(--weiss)}
+.wurf.m b{opacity:.6}
+.wurf.neu b{animation:rein .25s ease-out}
+.wurf{cursor:pointer}
+.wurf.korr{background:var(--weiss);color:var(--rot)}
+.wurf.korr::before{content:var(--korr-text,"AUF DER SCHEIBE TIPPEN");position:absolute;top:10px;left:4px;right:4px;text-align:center;font-family:var(--zahl);font-size:12px;letter-spacing:1.5px;line-height:1}
+.wurf.korr b{font-size:30px;margin-top:18px;opacity:.55;text-decoration:line-through}
+.wurf.korr small{display:none}
+/* Korrekturmodus: kein Band über der Scheibe. Dart-Felder bleiben frei und sind als antippbar hervorgehoben, der Hinweis steht in der Zeile des Checkout-Wegs, der rechte Knopf heißt OK. */
+body.korrmodus .wurf:has(b:not(:empty)){box-shadow:inset 0 0 0 3px var(--weiss);animation:korrpuls 1.4s ease-in-out infinite}
+body.korrmodus .wurf.korr{animation:none}
+@keyframes korrpuls{50%{box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}}
+body.korrmodus .weg,body.korrmodus .weg.leer{display:flex!important;visibility:visible;position:relative;background:var(--weiss);color:var(--rot)}
+body.korrmodus .weg>*{visibility:hidden}
+body.korrmodus .weg::after{content:var(--korr-hint,"DART ANTIPPEN ODER OK");position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 var(--s2);text-align:center;font-family:var(--zahl);font-size:20px;letter-spacing:2px;line-height:1.1}
+@media (prefers-reduced-motion:reduce){body.korrmodus .wurf:has(b:not(:empty)){animation:none}}
+body.korrektur svg#board{outline:3px solid var(--weiss);outline-offset:6px;border-radius:50%}
+.weg{display:flex;align-items:center;gap:var(--s2);height:64px;overflow:hidden;padding:var(--s1) calc(var(--s3) + 28px) var(--s1) calc(var(--s3) + 10px);background:var(--gruen);color:var(--weiss)}
+.weg>small{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;opacity:.9;white-space:nowrap}
+.weg .co{display:flex;align-items:center;flex-wrap:wrap;max-height:34px;overflow:hidden;font-family:var(--zahl);font-size:30px;letter-spacing:1.5px;line-height:1}
+.weg .co span{color:rgba(255,255,255,.5)}
+.weg .co span:first-of-type{color:var(--weiss)}
+.weg .co span+span{border-left:2px solid rgba(255,255,255,.75);margin-left:var(--s2);padding-left:var(--s2)}
+.weg .co i.oder{font-style:normal;font-family:var(--text);font-size:12px;font-weight:700;letter-spacing:.5px;opacity:.75;margin:0 10px 0 22px}
+.weg .co b{font-weight:400;font-size:.72em;color:rgba(255,255,255,.55)}
+.weg .co b+b{margin-left:10px}
+.weg .co em{font-style:normal;font-family:var(--text);font-size:13px;font-weight:700;letter-spacing:.5px;opacity:.9;margin-right:var(--s2)}
+
+/* Bedienleiste */
+.leiste{display:grid;grid-template-columns:1fr 1fr 1.5fr;background:var(--flaeche);border:1px solid var(--linie)}
+.leiste button{display:flex;align-items:center;justify-content:center;gap:var(--s1);min-height:60px;font-family:var(--zahl);font-size:24px;letter-spacing:2px;text-transform:uppercase}
+.leiste button+button{border-left:1px solid var(--linie2)}
+.leiste button:hover{background:#17191d}
+.leiste button{transition:background .15s,transform .1s}
+.leiste button:active{transform:scale(.97)}
+.leiste .pri{background:var(--rot)} .leiste .pri:hover{background:#f0393f}
+.leiste kbd{font-family:var(--text);font-size:11px;font-weight:600;letter-spacing:.5px;opacity:.6}
+
+/* Werte und Verlauf: Text mit Trennern */
+.werte{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
+.wert{padding:var(--s2) var(--s2) var(--s2) 0}
+.wert+.wert{border-left:1px solid var(--linie);padding-left:var(--s2)}
+.wert small{display:block;font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:var(--grau)}
+.wert b.tick{animation:tick .3s ease-out}
+.wert b{display:block;font-family:var(--zahl);font-weight:400;font-size:38px;line-height:1.05}
+.verlauf .kopf{display:flex;justify-content:space-between;font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:var(--grau);margin-bottom:var(--s1)}
+.reihe{display:flex;flex-wrap:wrap;row-gap:6px;font-family:var(--zahl);font-size:22px;letter-spacing:1px;line-height:1.1;height:58px;overflow:hidden;align-content:flex-start}
+.reihe span{padding:0 12px;border-left:1px solid var(--linie2)}
+.reihe span:first-child{padding-left:0;border-left:0}
+.reihe .ok{color:var(--gruen-hell)} .reihe .nein{color:var(--rot-hell)}
+.reihe small{font-size:15px;opacity:.75;margin-left:4px}
+.minipfeil{width:20px;height:7px;margin-left:3px;vertical-align:1px}
+.reihe .leer{color:var(--grau2);font-family:var(--text);font-size:14px}
+
+/* Scheibe */
+.buehne{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+svg#board{width:100%;max-width:min(100%,calc(100dvh - 170px));height:auto;aspect-ratio:1;touch-action:manipulation;user-select:none}
+#board .feldx{cursor:crosshair}
+#board .feldx{transition:filter .12s}
+#board .feldx:hover{filter:brightness(1.3)}
+#board .zielfeld{fill:#fff;stroke:#fff;stroke-width:1.5;animation:zielblink 1s ease-in-out infinite}
+#board .pin{fill:var(--weiss);stroke:var(--schwarz);stroke-width:.7}
+#board .pin.neu{animation:pin .25s ease-out both}
+#board .pinzahl{font-family:var(--zahl);font-size:13px;fill:var(--weiss);paint-order:stroke;stroke:var(--schwarz);stroke-width:3px}
+#board .welle{fill:none;stroke:var(--weiss);stroke-width:1;animation:welle .5s ease-out forwards}
+
+/* Einstellungen */
+.schleier{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:var(--s2);background:rgba(0,0,0,.8);backdrop-filter:blur(4px)}
+.schleier.an{display:flex}
+.dialog{width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--flaeche);border:1px solid var(--linie2);animation:rein .25s ease-out}
+.dialog .titel{position:relative;overflow:hidden;background:var(--schwarz);padding:var(--s3)}
+.dialog .titel h2{margin:0;font-family:var(--hl);font-weight:400;font-size:44px;line-height:1;text-transform:uppercase;transform:var(--neig);text-wrap:balance}
+.dialog .titel h2 span{color:var(--rot)} .dialog .titel h2 em{font-style:normal;color:var(--gruen-hell)}
+.dialog .titel .claim{position:absolute;left:var(--s3);width:max-content;max-width:calc(100% - 2 * var(--s3));padding-right:40px;bottom:14px;clip-path:polygon(22px 0,100% 0,calc(100% - 22px) 100%,0 100%);height:30px;background:var(--rot);transform:rotate(-4.1deg);transform-origin:left bottom;
+  font-family:var(--zahl);font-size:19px;line-height:30px;letter-spacing:4px;padding-left:40px;white-space:nowrap;overflow:hidden}
+.dialog .titel .logo{position:absolute;right:calc(var(--s3) + 52px);top:var(--s3);width:64px;height:64px}
+.dialog .setup-zu{position:absolute;right:var(--s2);top:var(--s2)}
+.dialog .inhalt{padding:var(--s3)}
+.abschnitt{padding:var(--s2) 0;border-bottom:1px solid var(--linie)}
+.abschnitt:first-child{padding-top:0}
+.abschnitt>.lbl{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau);margin-bottom:var(--s1)}
+.segmente{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--linie2)}
+.segmente button{min-height:52px;font-family:var(--zahl);font-size:26px;letter-spacing:1px;color:var(--grau)}
+.segmente button small{font-size:14px;margin-left:6px;opacity:.7}
+.segmente button+button{border-left:1px solid var(--linie2)}
+.segmente button:hover{color:var(--weiss)}
+.segmente button.an{background:var(--rot);color:var(--weiss)}
+.segmente.text button{font-size:20px;letter-spacing:1.5px}
+.zeile{display:flex;align-items:center;gap:var(--s2)}
+.zeile select{flex:1;min-width:0;height:48px;background:var(--schwarz);color:var(--weiss);border:1px solid var(--linie2);font:600 15px var(--text);padding:0 12px}
+.stepper{display:flex;align-items:stretch;border:1px solid var(--linie2);width:max-content}
+.stepper button{width:56px;min-height:56px;font-family:var(--zahl);font-size:32px;color:var(--grau)}
+.stepper button:hover{color:var(--weiss)}
+.stepper input{width:96px;border:0;border-left:1px solid var(--linie2);border-right:1px solid var(--linie2);background:var(--schwarz);color:var(--weiss);text-align:center;font-family:var(--hl);font-size:34px;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus{outline:2px solid var(--rot);outline-offset:-2px}
+.erklaerung{font-size:13px;line-height:1.5;color:var(--grau);margin-top:var(--s1)}
+.los{display:block;width:100%;min-height:64px;margin-top:var(--s3);background:var(--rot);font-family:var(--hl);font-size:30px;text-transform:uppercase}
+.los span{display:inline-block;transform:var(--neig)}
+.los:hover{background:#f0393f}
+.namen{display:flex;flex-wrap:wrap;align-items:center;margin-top:var(--s1)}
+.namen button{min-height:44px;padding:0 14px;font-family:var(--zahl);font-size:19px;letter-spacing:1.5px;color:var(--grau)}
+.namen button:first-child{padding-left:0}
+.namen button+button{border-left:1px solid var(--linie2)}
+.namen button:hover,.namen button.neu{color:var(--weiss)}
+.namen button.neu:hover{color:var(--rot-hell)}
+.schalter{display:flex;align-items:center;gap:12px;min-height:44px;font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau);text-align:left}
+.schalter i{position:relative;flex:none;width:44px;height:24px;background:var(--linie2);transition:background .2s}
+.schalter i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:var(--weiss);transition:transform .2s}
+.schalter[aria-checked="true"] i{background:var(--gruen)}
+.schalter[aria-checked="true"] i::after{transform:translateX(20px)}
+.schalter[aria-checked="true"]{color:var(--weiss)}
+.sp-liste{border-top:1px solid var(--linie)}
+.sp-liste.rein .sp-zeile{animation:einblenden .3s ease-out both}
+.sp-zeile{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:var(--s2);padding:var(--s1) 0;border-bottom:1px solid var(--linie)}
+.mitknopf{width:44px;height:44px;border:2px solid var(--linie2);font-family:var(--hl);font-size:22px;color:var(--weiss)}
+.sp-zeile.mit .mitknopf{background:var(--rot);border-color:var(--rot)}
+.sp-zeile:not(.mit) .mitknopf{color:var(--grau);font:500 30px/1 var(--text)}
+.sp-name{min-width:0;height:44px;background:none;border:0;border-bottom:2px solid transparent;color:var(--grau);font-family:var(--hl);font-size:24px;text-transform:uppercase;outline:none;caret-color:var(--rot)}
+.sp-zeile.mit .sp-name{color:var(--weiss)}
+.sp-name:hover{border-bottom-color:var(--linie2)} .sp-name:focus{border-bottom-color:var(--rot);color:var(--weiss)}
+.sp-name.eigen{cursor:default} .sp-name.eigen:hover,.sp-name.eigen:focus{border-bottom-color:transparent}
+.sp-cp,.sp-high{display:grid;grid-template-columns:auto auto auto;align-items:center;text-align:center}
+.sp-cp small,.sp-high small{grid-column:1 / -1;font-family:var(--zahl);font-size:13px;letter-spacing:1.5px;color:var(--grau)}
+.sp-cp button{width:32px;height:36px;font-family:var(--zahl);font-size:24px;color:var(--grau)} .sp-cp button:hover{color:var(--weiss)}
+.sp-cp b{min-width:44px;font-family:var(--zahl);font-weight:400;font-size:28px;color:var(--gruen-hell)}
+.sp-high{grid-template-columns:auto;padding-left:var(--s2);border-left:1px solid var(--linie)}
+.sp-high b{font-family:var(--zahl);font-weight:400;font-size:28px}
+.textknopf.neu{margin-top:var(--s1)}
+.schalter:disabled{opacity:.5;cursor:not-allowed}
+.los:disabled{opacity:.4;cursor:not-allowed}
+.fuss{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-top:var(--s2);font-size:13px;color:var(--grau)}
+
+/* Korrektur-Abfrage */
+.k-nr{font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau)}
+.k-wechsel{display:flex;align-items:center;justify-content:center;gap:var(--s3);padding:var(--s2) 0 var(--s3)}
+.k-wechsel b{font-family:var(--hl);font-weight:400;font-size:64px;line-height:1;transform:var(--neig);text-transform:uppercase}
+.k-wechsel .alt{color:var(--grau2);text-decoration:line-through;text-decoration-thickness:4px}
+.k-wechsel .neu{color:var(--weiss);animation:knall .3s cubic-bezier(.2,1.4,.4,1) both}
+.k-wechsel svg{color:var(--rot)}
+.k-knoepfe{display:grid;grid-template-columns:1fr 1.4fr;border:1px solid var(--linie2)}
+.k-knoepfe button{min-height:60px;font-family:var(--zahl);font-size:22px;letter-spacing:2px}
+.k-knoepfe button+button{border-left:1px solid var(--linie2)}
+.k-knoepfe button:hover{background:#17191d}
+.k-knoepfe .pri{background:var(--rot)} .k-knoepfe .pri:hover{background:#f0393f}
+
+/* Statistik nach dem Spiel */
+.statistik{position:fixed;inset:0;z-index:35;overflow:auto;background:var(--schwarz);padding:var(--s3) var(--s3) 0;animation:einblenden .3s ease-out}
+.statistik[hidden]{display:none}
+.statistik>*{max-width:1500px;margin-left:auto;margin-right:auto}
+.st-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
+.st-kopf h2{margin:0;font-family:var(--hl);font-weight:400;font-size:clamp(44px,6vw,80px);line-height:1;text-transform:uppercase;transform:var(--neig)}
+.st-kopf h2 em{font-style:normal;color:var(--rot)}
+.st-unter{font-family:var(--zahl);font-size:20px;letter-spacing:2px;color:var(--grau)}
+.st-tabs{display:flex;gap:var(--s4);margin-top:var(--s2);border-bottom:1px solid var(--linie2)}
+.st-tabs button{position:relative;min-height:52px;font-family:var(--hl);font-size:24px;text-transform:uppercase;color:var(--grau2);transition:color .2s}
+.st-tabs button span{display:inline-block;transform:var(--neig)}
+.st-tabs button:hover{color:var(--grau)}
+.st-tabs button.an{color:var(--weiss)}
+.st-tabs button.an::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;background:var(--rot);animation:leiste .3s ease-out;transform-origin:left}
+.st-hero{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--linie);margin-top:var(--s2)}
+.st-hero>div{padding:var(--s2) var(--s3) var(--s3) 0;animation:hoch .4s ease-out both}
+.st-hero>div+div{border-left:1px solid var(--linie);padding-left:var(--s3)}
+.st-hero small{display:block;font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau)}
+.st-hero b{display:block;font-family:var(--hl);font-weight:400;font-size:clamp(56px,7vw,104px);line-height:1;transform:var(--neig);transform-origin:left}
+.st-hero b.gruen{color:var(--gruen-hell)} .st-hero b.rot{color:var(--rot-hell)}
+.st-hero em{display:block;font-style:normal;font-family:var(--zahl);font-size:18px;letter-spacing:1.5px;color:var(--weiss);margin-top:6px}
+.st-raster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:var(--s4);margin-top:var(--s3)}
+.st-lbl{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau);margin-bottom:var(--s1)}
+.heatbox{position:relative;width:100%;max-width:min(100%,calc(100dvh - 360px));min-width:280px;aspect-ratio:1;margin:0 auto}
+.heatbox svg,.heatbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.heatbox canvas{mix-blend-mode:screen;animation:einblenden .6s .1s ease-out both}
+.st-legende{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--zahl);font-size:14px;letter-spacing:1.5px;color:var(--grau);margin-top:var(--s1)}
+.st-legende i{width:180px;height:8px;background:linear-gradient(90deg,#1446ff,#00d0ff,#2bff6a,#ffe600,#ff7a00,#ff1a1a)}
+.st-zahlen{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie);margin-bottom:var(--s3)}
+.st-zahl{padding:var(--s2) var(--s2) var(--s2) 0}
+.st-zahl:not(:nth-child(4n+1)){border-left:1px solid var(--linie);padding-left:var(--s2)}
+.st-zahl:nth-child(n+5){border-top:1px solid var(--linie)}
+.st-zahl small{display:block;font-family:var(--zahl);font-size:15px;letter-spacing:1.5px;color:var(--grau)}
+.st-zahl b{display:block;font-family:var(--zahl);font-weight:400;font-size:38px;line-height:1.05;animation:hoch .4s ease-out both}
+.st-zahl.gruen b{color:var(--gruen-hell)} .st-zahl.rot b{color:var(--rot-hell)}
+#stKurveBox{margin-bottom:var(--s3);border-bottom:1px solid var(--linie)}
+#stKurveBox svg{width:100%;height:150px;display:block}
+.verteilung{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2);align-items:end;height:150px;padding-bottom:var(--s1)}
+.verteilung div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-family:var(--zahl);letter-spacing:1px}
+.verteilung i{width:100%;max-width:70px;background:var(--rot);transform-origin:bottom;animation:saeule .5s ease-out both}
+.verteilung b{font-weight:400;font-size:22px;margin-bottom:4px} .verteilung span{font-size:14px;color:var(--grau);margin-top:6px}
+.st-liste>div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);padding:8px 0;border-bottom:1px solid var(--linie);font-family:var(--zahl);font-size:22px;letter-spacing:1px}
+.st-liste>div span{color:var(--grau);font-size:17px}
+.st-liste .balken{flex:1;height:6px;background:var(--linie);position:relative;align-self:center}
+.st-liste .balken i{position:absolute;inset:0 auto 0 0;background:var(--rot);transform-origin:left;animation:leiste .5s ease-out both}
+.st-knoepfe{position:sticky;bottom:0;display:flex;margin-top:var(--s3);border:1px solid var(--linie);background:var(--schwarz)}
+.st-knoepfe>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:60px;font-family:var(--zahl);font-size:24px;letter-spacing:2px;color:var(--weiss);text-decoration:none}
+.st-knoepfe>*+*{border-left:1px solid var(--linie2)}
+.st-knoepfe>*:hover{background:#17191d}
+.st-knoepfe .pri{background:var(--rot)} .st-knoepfe .pri:hover{background:#f0393f}
+@keyframes saeule{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (max-width:900px){.st-raster,.st-hero{grid-template-columns:1fr}.st-hero>div+div{border-left:0;padding-left:0;border-top:1px solid var(--linie)}
+  .st-zahlen{grid-template-columns:repeat(2,1fr)}.st-zahl:not(:nth-child(4n+1)){border-left:0;padding-left:0}.st-zahl:nth-child(even){border-left:1px solid var(--linie);padding-left:var(--s2)}.st-zahl:nth-child(n+3){border-top:1px solid var(--linie)}
+  .st-knoepfe{flex-direction:column}.st-knoepfe>*+*{border-left:0;border-top:1px solid var(--linie2)}.st-tabs{gap:var(--s3);overflow-x:auto}}
+
+/* Ergebnis: schräges Band über den Bildschirm */
+.ergebnis{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(0,0,0,.5);overflow:hidden}
+.ergebnis.an{display:flex;animation:abdunkeln .2s ease-out}
+.ergebnis .band{position:relative;flex:none;width:150vw;padding:var(--s3) 0;text-align:center;transform:rotate(-4.1deg);animation:fegen .3s cubic-bezier(.2,.9,.25,1) both}
+.ergebnis .streifen{position:absolute;left:-10vw;right:-10vw;height:12px}
+.ergebnis .s1{top:-22px;animation:fegenRechts .34s .06s cubic-bezier(.2,.9,.25,1) both}
+.ergebnis .s2{bottom:-22px;animation:fegen .34s .12s cubic-bezier(.2,.9,.25,1) both}
+.ergebnis .band b{display:block;max-width:92vw;margin-left:auto;margin-right:auto;text-wrap:balance;font-family:var(--hl);font-weight:400;font-size:clamp(56px,10vw,128px);line-height:1;text-transform:uppercase;animation:knall .38s .1s cubic-bezier(.2,1.4,.4,1) both}
+.ergebnis .band b span{display:inline-block;transform:var(--neig)}
+.ergebnis .band small{opacity:.72;display:block;margin-top:var(--s1);font-family:var(--zahl);font-size:clamp(20px,2.4vw,28px);letter-spacing:2px;animation:hoch .3s .24s ease-out both}
+/* Logo im Band: mittig oben auf dem Band, fällt von oben hinein (auf weißem Kreis) */
+.ergebnis .band:has(.b-logo){padding-top:88px}
+.ergebnis .b-logo{display:block;position:absolute;left:50%;top:-80px;width:156px;height:156px;margin-left:-78px;background:var(--weiss);border-radius:50%;padding:7px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:logoFall .45s .05s cubic-bezier(.2,1.3,.4,1) both}
+.ergebnis .b-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.ergebnis .b-logo:nth-of-type(2){display:none}
+@keyframes logoFall{from{transform:translateY(-120px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:700px){.ergebnis .band:has(.b-logo){padding-top:60px}.ergebnis .b-logo{width:100px;height:100px;top:-52px;margin-left:-50px}}
+.ergebnis.leicht{background:transparent;pointer-events:none}
+.ergebnis .aufn,.ergebnis .korr{background:#17191d;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.ergebnis .maxi{background:var(--rot)}
+.ergebnis .band.aufn,.ergebnis .band.korr,.ergebnis .band.maxi{padding-top:88px}
+.ergebnis .aufn b,.ergebnis .korr b,.ergebnis .maxi b{font-size:clamp(64px,10vw,130px)}
+.ergebnis .aufn small,.ergebnis .korr small{color:var(--grau);opacity:1}
+.ergebnis .ok{background:var(--gruen)} .ergebnis .nein{background:var(--rot)} .ergebnis .bust{background:var(--weiss);color:var(--schwarz)}
+.ergebnis .bust small{color:#8a8a8a;opacity:1}
+.ergebnis .bust b{animation:knall .38s .1s cubic-bezier(.2,1.4,.4,1) both,ruetteln .3s .48s}
+.ergebnis .dran{background:var(--schwarz)}
+.ergebnis .dran b{font-size:clamp(44px,7vw,88px)}
+.ergebnis.haelt{pointer-events:auto;cursor:pointer}
+.ergebnis .frage{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s2);animation:hoch .3s .3s ease-out both}
+.ergebnis .frage button{min-width:200px;min-height:56px;padding:0 var(--s3);border:2px solid currentColor;font-family:var(--zahl);font-size:24px;letter-spacing:2px;color:inherit}
+.ergebnis .frage .ja{background:var(--weiss);color:var(--schwarz);border-color:var(--weiss)}
+.ergebnis .bust .frage .ja{background:var(--schwarz);color:var(--weiss);border-color:var(--schwarz)}
+.ergebnis .frage button:hover{filter:brightness(.9)}
+.ergebnis.raus .band{animation:wegfegen .26s ease-in both}
+.ergebnis.raus{animation:aufhellen .26s ease-in both}
+.funke{position:absolute;left:50%;top:50%;width:14px;height:6px;margin:-3px -7px;transform:skewX(-20deg);animation:funke .75s ease-out both}
+
+@keyframes restwechsel{0%{opacity:0;transform:var(--neig) translateY(26%) scale(.95)}55%{opacity:1}100%{opacity:1;transform:var(--neig)}}
+@keyframes delta{0%{opacity:0;transform:var(--neig) translateY(10px)}20%{opacity:1}100%{opacity:0;transform:var(--neig) translateY(-36px)}}
+@keyframes fegen{from{transform:rotate(-4.1deg) translateX(-110%)}to{transform:rotate(-4.1deg)}}
+@keyframes fegenRechts{from{transform:translateX(110%)}to{transform:none}}
+@keyframes wegfegen{to{transform:rotate(-4.1deg) translateX(110%);opacity:.6}}
+@keyframes knall{0%{opacity:0;transform:scale(1.7);filter:blur(6px)}70%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
+@keyframes hoch{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ruetteln{0%,100%{transform:none}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+@keyframes funke{0%{opacity:1;transform:translate(0,0) skewX(-20deg) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) skewX(-20deg) rotate(var(--rot))}}
+@keyframes abdunkeln{from{background:rgba(0,0,0,0)}}
+@keyframes aufhellen{to{background:rgba(0,0,0,0)}}
+@keyframes einblenden{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes balken{0%{transform:var(--neig) scaleY(1)}40%{transform:var(--neig) scaleY(.4) translateY(6px)}100%{transform:var(--neig) scaleY(1)}}
+@keyframes leiste{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tick{0%{transform:none}40%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes namewechsel{0%{opacity:0;transform:var(--neig) translateX(-28px)}100%{opacity:1;transform:var(--neig)}}
+@keyframes balkenblitz{0%{width:10px}35%{width:26px;background:var(--gruen)}100%{width:10px}}
+@keyframes zielblink{0%,100%{fill-opacity:.08;stroke-opacity:.5}50%{fill-opacity:.6;stroke-opacity:1}}
+@keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pin{from{r:10;opacity:0}to{r:3;opacity:1}}
+@keyframes welle{from{r:3;opacity:.9}to{r:20;opacity:0}}
+@keyframes band{from{transform:rotate(-4.1deg) translateX(-30vw);opacity:0}to{transform:rotate(-4.1deg);opacity:1}}
+@keyframes wackeln{0%,100%{transform:var(--neig)}25%{transform:var(--neig) translateX(-10px)}75%{transform:var(--neig) translateX(8px)}}
+.rest.wackeln{animation:wackeln .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 4:3 */
+@media (max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px){
+  .feld{gap:var(--s2);padding:var(--s2) var(--s3)}
+  .werte{grid-template-columns:repeat(2,1fr)}
+  .werte .wert:nth-child(3){border-left:0;padding-left:0}
+  .werte .wert:nth-child(n+3){border-top:1px solid var(--linie)}
+}
+/* Tablet hochkant, Handy */
+@media (max-width:900px),(max-aspect-ratio:4/5){
+  .feld{grid-template-columns:minmax(0,1fr);padding:var(--s2);gap:var(--s2)}
+  svg#board{max-width:640px;margin:0 auto}
+  .modus,.trenner.m{display:none}
+}
+@media (max-width:560px){
+  .kopfleiste{height:76px;padding:0 var(--s2) 4px;gap:12px}
+  .logo{width:58px;height:58px;padding:3px}
+  .verein{font-size:20px}
+  #btnEinst span,.status span{display:none}
+  .sp-zeile{grid-template-columns:44px minmax(0,1fr) auto}
+  .sp-high{display:none}
+
+  .tafel .oben{flex-direction:column}
+  .kennzahl:first-child{padding-left:0}
+  .leiste{grid-template-columns:1fr 1fr}
+  .leiste .pri{grid-column:span 2;border-left:0;border-top:1px solid var(--linie2)}
+  .leiste kbd{display:none}
+  .werte{grid-template-columns:repeat(2,1fr)}
+  .werte .wert:nth-child(3){border-left:0;padding-left:0}
+  .werte .wert:nth-child(n+3){border-top:1px solid var(--linie)}
+  .wurf b{font-size:38px}
+  .weg{padding-right:var(--s3)}
+  .segmente button small{display:none}
+  .dialog .titel h2{font-size:36px}
+  .dialog .titel .logo{width:52px;height:52px}
+}
+/* Spielerliste, Bots, Rangliste */
+.neu-zeile{display:flex;gap:var(--s3);flex-wrap:wrap}
+.bereich{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.bereich>.lbl{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau)}
+.start-hinweis{min-height:20px;margin-top:var(--s1);font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:var(--rot-hell);text-align:center}
+.sp-zeile.bot .bot-name{min-width:0;font-family:var(--hl);font-size:24px;text-transform:uppercase;color:var(--weiss);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-zeile.bot .mitknopf{display:grid;place-items:center;background:#333;border-color:#333}
+.bot-weg{width:40px;height:44px;font-size:28px;color:var(--grau)} .bot-weg:hover{color:var(--rot-hell)}
+.rangliste{border-top:1px solid var(--linie)}
+.rangliste[hidden]{display:none}
+.rl-kopf,.rl-zeile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 72px 96px 72px;gap:var(--s2);align-items:baseline;padding:8px 8px 8px 14px;border-bottom:1px solid var(--linie)}
+.rl-kopf{font-family:var(--zahl);font-size:14px;letter-spacing:1.5px;color:var(--grau)}
+.rl-zeile{font-family:var(--zahl);font-size:22px;letter-spacing:1px}
+.rl-zeile b{font-family:var(--hl);font-weight:400;font-size:20px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl-zeile.dran{background:#111}
+.rl-zeile.vorn::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;background:var(--rot)}
+.rl-kopf span,.rl-zeile span{text-align:right}
+.st-rang{margin-top:var(--s3)} .st-rang[hidden]{display:none}
+.rg-zeile{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto;gap:var(--s3);align-items:baseline;padding:10px 0;border-bottom:1px solid var(--linie);font-family:var(--zahl);font-size:22px;letter-spacing:1px}
+.rg-zeile .pl{font-family:var(--hl);font-size:28px;color:var(--grau)}
+.rg-zeile b{font-family:var(--hl);font-weight:400;font-size:26px;text-transform:uppercase}
+.rg-zeile.erst .pl,.rg-zeile.erst b{color:var(--gruen-hell)}
+.rg-zeile span{color:var(--grau);text-align:right}
+.st-knoepfe>[hidden]{display:none}
+@media (max-width:560px){.sp-zeile:has(.bot-weg){grid-template-columns:44px minmax(0,1fr) auto auto}.rl-kopf,.rl-zeile{grid-template-columns:minmax(0,1fr) 56px 80px 56px}.rg-zeile{grid-template-columns:32px minmax(0,1fr) auto auto;gap:var(--s2)}.rg-zeile span:last-child{display:none}}
+/* Scrollbalken im Seitendesign */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#101215}
+::-webkit-scrollbar-thumb{background:#3a3a3a;border:2px solid #101215}
+::-webkit-scrollbar-thumb:hover{background:var(--rot)}
+::-webkit-scrollbar-corner{background:#101215}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#3a3a3a #101215}}
+/* Knöpfe: leicht eindrücken beim Klicken, gewählter Wert rastet ein */
+:is(.segmente button,.stepper button,.los,.leiste button,.mitknopf,.aktionen>*,.k-knoepfe button,.st-knoepfe>*,.namen button,.schalter,.frage button,.sp-cp button,.textknopf){transition:transform .12s ease-out,background-color .18s,color .18s,box-shadow .18s}
+:is(.segmente button,.stepper button,.los,.leiste button,.mitknopf,.aktionen>*,.k-knoepfe button,.st-knoepfe>*,.namen button,.schalter,.frage button,.sp-cp button):active{transform:scale(.985)}
+.textknopf:active{transform:scale(.985)}
+.segmente button.an{animation:einrasten .18s ease-out}
+@keyframes einrasten{from{filter:brightness(1.25)}to{filter:none}}
+button:focus{outline:none} button:focus-visible,a:focus-visible{outline:2px solid var(--weiss);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){:is(button,a){transition:none!important}}
+/* Walze für das neue Ziel: rollt senkrecht, bremst weich ab, rastet ein */
+.walze{display:inline-block;height:1em;overflow:hidden;vertical-align:-.12em;min-width:2.1ch;text-align:center;font-variant-numeric:tabular-nums;
+  -webkit-mask-image:linear-gradient(transparent 0,#0c0d0f 18%,#0c0d0f 82%,transparent 100%);mask-image:linear-gradient(transparent 0,#0c0d0f 18%,#0c0d0f 82%,transparent 100%)}
+.walze-band{display:flex;flex-direction:column;line-height:1;will-change:transform}
+.walze-band>span{display:block;height:1em}
+.walze-band.rollt{transition:transform 1.25s cubic-bezier(.12,.72,.18,1);filter:blur(.6px)}
+.walze.steht{animation:einrasten .3s cubic-bezier(.2,1.3,.4,1);color:var(--weiss)}
+.walze.steht .walze-band{filter:none}
+/* Verlassen-Abfrage */
+#verlDlg .v-text{font-size:14px;line-height:1.5;color:var(--grau);margin:0 0 var(--s3)}
+#verlDlg .v-knoepfe{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linie2)}
+#verlDlg .v-knoepfe button{min-height:60px;font-family:var(--zahl);font-size:22px;letter-spacing:2px;transition:transform .12s ease-out,background-color .18s}
+#verlDlg .v-knoepfe button+button{border-left:1px solid var(--linie2)}
+#verlDlg .v-knoepfe button:hover{background:#17191d}
+#verlDlg .v-knoepfe button:active{transform:scale(.985)}
+#verlDlg .v-knoepfe .rot{background:var(--rot)} #verlDlg .v-knoepfe .rot:hover{background:#f0393f}
+/* Stand bei GEGENEINANDER oben in der Tafel */
+.tafel-stand{position:relative;display:flex;flex-wrap:wrap;margin:10px var(--s3) 0 calc(var(--s3) + 10px);border-top:2px solid #0c0d0f;border-bottom:1px solid #d6d6d6}
+.tafel-stand[hidden]{display:none}
+.tafel-stand .ts{position:relative;display:flex;align-items:baseline;gap:8px;padding:6px 14px 7px;color:#777}
+.tafel-stand .ts:first-child{padding-left:0}
+.tafel-stand .ts+.ts{border-left:1px solid #d6d6d6}
+.tafel-stand .ts b{font-family:var(--hl);font-weight:400;font-size:17px;text-transform:uppercase;letter-spacing:.3px}
+.tafel-stand .ts i{font-style:normal;font-family:var(--zahl);font-size:24px;line-height:1;color:#0c0d0f}
+.tafel-stand .ts.dran{color:#0c0d0f}
+.tafel-stand .ts.dran::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:3px;background:var(--rot)}
+.tafel-stand .ts.dran:first-child::after{left:0}
+.tafel-stand .ts.vorn b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gruen);margin-right:6px;vertical-align:2px}
+.verein .gr{font-style:normal;color:var(--gruen-hell)}
+/* Menüs ruhig: keine Spieler-Statistik im Startfenster, kein Aufblitzen beim Umschalten */
+.sp-high{display:none!important}
+.segmente button.an{animation:none!important}
+.segmente button{transition:background-color .12s,color .12s!important;transform:none!important}
+.segmente button:active{transform:none!important}
+/* Vor dem Start nur das Startfenster über dem Seitenhintergrund, Spielfläche erscheint erst mit „Spiel starten“ */
+html.vorstart .feld{visibility:hidden;opacity:0}
+.feld{transition:opacity .35s ease-out}
+/* Scoring-Training: Fortschrittsbalken, ruhige Zielmarke, Zielliste */
+.pfeile .fb{position:relative;flex:1;max-width:460px;height:14px;background:#e2e2e2;transform:var(--neig);overflow:hidden}
+.pfeile .fb>span{position:absolute;left:0;top:0;bottom:0;background:var(--rot);transition:width .35s cubic-bezier(.2,.9,.3,1)}
+.rest-l{margin-left:auto;align-self:flex-end;padding-bottom:var(--s3);font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:#555;text-align:right;line-height:1.2}
+#board .zielruhig{fill:#fff;stroke:#fff;stroke-width:1.5;animation:zielatmen 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes zielatmen{0%,100%{fill-opacity:.07;stroke-opacity:.45}50%{fill-opacity:.28;stroke-opacity:.95}}
+#heat .heatziel{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:5 4;opacity:.85}
+.weg .co small{font-size:16px;margin-left:5px;opacity:.85}
+.weg .co.ziele{font-size:26px}
+.weg .co.ziele span+span{margin-left:10px;padding-left:10px}
+.weg .co span.hz{color:rgba(255,255,255,.45)}
+.weg .co span.hz.fertig{color:rgba(255,255,255,.8)}
+.weg .co span.hz.jetzt{color:var(--weiss);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.ziel b{transition:color .2s}
+@media (prefers-reduced-motion:reduce){#board .zielruhig{animation:none;fill-opacity:.2}}
+
+/* Erkennung steuern: Rückfrage und Warteanzeige */
+#bmDlg .v-text{font-size:14px;line-height:1.5;color:var(--grau);margin:0 0 var(--s3)}
+#bmDlg .v-knoepfe{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linie2)}
+#bmDlg .v-knoepfe:has(button[hidden]){grid-template-columns:1fr}
+#bmDlg .v-knoepfe button{min-height:60px;font-family:var(--zahl);font-size:22px;letter-spacing:2px;transition:transform .12s ease-out,background-color .18s}
+#bmDlg .v-knoepfe button+button{border-left:1px solid var(--linie2)}
+#bmDlg .v-knoepfe button:hover{background:#17191d}
+#bmDlg .v-knoepfe button:active{transform:scale(.985)}
+#bmDlg .v-knoepfe .rot{background:var(--rot)} #bmDlg .v-knoepfe .rot:hover{background:#f0393f}
+#bmDlg [hidden]{display:none!important}
+#bmDlg .bm-warte{display:flex;justify-content:center;padding:var(--s2) 0 var(--s3)}
+#bmDlg .bm-warte i{display:block;width:76px;height:76px;border-radius:50%;
+  background:conic-gradient(var(--rot) 0 20%,transparent 0 25%,var(--gruen) 0 45%,transparent 0 50%,var(--rot) 0 70%,transparent 0 75%,var(--gruen) 0 95%,transparent 0);
+  -webkit-mask:radial-gradient(circle,transparent 55%,#0c0d0f 57%);mask:radial-gradient(circle,transparent 55%,#0c0d0f 57%);animation:bmDreh 1.1s linear infinite}
+@keyframes bmDreh{to{transform:rotate(360deg)}}
+#bmDlg .bm-warte:not([hidden])+.v-text{text-align:center}
+@media (prefers-reduced-motion:reduce){#bmDlg .bm-warte i{animation-duration:4s}}
+/* Checkout-Leiste nur, wenn es einen Checkout-Weg gibt */
+.weg.leer{visibility:hidden}   /* Platz bleibt reserviert: nichts darunter rutscht, wenn ein Checkout-Weg erscheint */
+.st-knoepfe [hidden]{display:none}
+
+/* Score-Band: Korrigieren und OK, solange die Pfeile stecken */
+.ergebnis.leicht .aufn-frage{pointer-events:auto}
+.ergebnis .aufn-frage{margin-top:var(--s2)}
+/* Lautstärke-Symbol tippen = stumm */
+.regler svg{cursor:pointer;box-sizing:content-box;padding:9px;margin:-9px;flex:none}
+.regler.stumm svg{color:var(--rot)}
+/* Kein doppelter Trennstrich über der Spielerüberschrift */
+.rangliste{border-top:0!important}
+
+/* Auswahl als Regler */
+.wahl-regler{gap:var(--s2)}
+.wahl-regler b{min-width:64px;font-size:30px}
+.wahl-regler.aus{opacity:.35}
+.wahl-extra{margin-top:var(--s2)}
+/* 4:3 Anfang */
+/* Kopf: Status kürzt sich statt aus dem Bild zu laufen; Knöpfe bleiben einzeilig */
+.status{min-width:0;overflow:hidden}
+.status span{overflow:hidden;text-overflow:ellipsis}
+.leiste button{white-space:nowrap;min-width:0}
+/* Deko-Scheibe in der Tafel erzeugt keinen Seitenscroll (Handy) */
+.tafel{overflow:clip}
+/* 4:3 und 5:4: kompakter Kopf, Spielerliste unter der Scheibe, alles auf einem Bildschirm */
+@media (max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px){
+  .kopfleiste{height:80px;gap:var(--s2)}
+  .logo{width:64px;height:64px;padding:3px}
+  .verein{font-size:26px}
+  .modus{font-size:22px}
+  .status{max-width:230px}
+  .leiste kbd{display:none}
+  .leiste button{min-height:54px;font-size:21px;letter-spacing:1.5px}
+  .rest{font-size:clamp(92px,14vh,190px)}
+  .wurf{height:76px}
+  .wurf b{font-size:40px}
+  .weg{height:54px}
+  .tafel .oben{padding-top:var(--s2)}
+  .werte .wert{padding:var(--s1) var(--s2) var(--s1) 0}
+  .werte .wert:is(:nth-child(2),:nth-child(4)){padding-left:var(--s2)}
+  .werte .wert b{font-size:32px}
+  .feld{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:var(--s2) var(--s3);column-gap:var(--s3);
+    --spalte:calc((100vw - 3 * var(--s3)) / 2);--hoehe:calc(100dvh - 80px - 2 * var(--s2));--brett:min(var(--spalte),var(--hoehe))}
+  svg#board{max-width:min(100%,var(--hoehe))}
+  /* Stand-Chips in der Tafel ab 5 Spielern enger */
+  .tafel-stand:has(.ts ~ .ts ~ .ts ~ .ts ~ .ts) .ts{padding:3px 9px 4px;gap:5px}
+  .tafel-stand:has(.ts ~ .ts ~ .ts ~ .ts ~ .ts) .ts b{font-size:14px}
+  .tafel-stand:has(.ts ~ .ts ~ .ts ~ .ts ~ .ts) .ts i{font-size:18px}
+  /* Spielerlisten links unter den Knöpfen; ist die Liste zu lang, scrollt nur sie, nie die Seite */
+  .links{max-height:calc(100dvh - 80px - 2 * var(--s2))}
+  .links>:is(.kl-liste,.pl-liste,.rangliste:not([hidden]),.ck-tafel){min-height:0;overflow-y:auto;overflow-x:hidden}
+  .ck-tafel .ck-c{min-height:36px}
+  .ck-tafel.eng .ck-c{min-height:31px}
+  /* Kompakte Zeilen ab 5 Spielern */
+  :is(#klZeilen,#plZeilen):has(.kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile) .kl-zeile{padding-top:3px;padding-bottom:3px}
+  :is(#klZeilen,#plZeilen):has(.kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile) .kl-zahl{font-size:24px}
+  :is(#klZeilen,#plZeilen):has(.kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile) .kl-name{font-size:18px}
+  #plZeilen:has(.pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile) .pl-zeile{padding-top:3px;padding-bottom:3px}
+  #plZeilen:has(.pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile) .pl-name{font-size:18px}
+  #plZeilen:has(.pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile) .pl-wert{font-size:21px}
+  #plZeilen:has(.bb-zeile ~ .bb-zeile ~ .bb-zeile ~ .bb-zeile ~ .bb-zeile ~ .bb-zeile) .bb-zeile>*{padding-top:3px;padding-bottom:3px;font-size:19px}
+  .rangliste:has(.rl-zeile ~ .rl-zeile ~ .rl-zeile ~ .rl-zeile ~ .rl-zeile) .rl-zeile{padding-top:3px;padding-bottom:3px;font-size:19px}
+  .rangliste:has(.rl-zeile ~ .rl-zeile ~ .rl-zeile ~ .rl-zeile ~ .rl-zeile) .rl-zeile b{font-size:17px}
+}
+/* 4:3 mit wenig Höhe (1024x768): Verlauf weglassen, er steht in der Statistik am Ende */
+@media (max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px) and (max-height:820px){ .verlauf{display:none} }
+/* 4:3 Ende */
+/* Checkout-Weg: auf dem Handy feste Höhe für zwei Zeilen, nichts wird mitten im Zeichen abgeschnitten */
+@media (max-width:560px){.weg{height:84px}.weg .co{max-height:70px;font-size:26px;line-height:1.15}}
+</style>
+<link rel="stylesheet" href="assets/vollbild.css">
+<script src="assets/konto.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/spieler-neu.js"></script><script src="assets/trenner.js"></script>
+<script src="assets/erkennung.js"></script>
+<script src="assets/trainingsdaten.js"></script>
+<link rel="stylesheet" href="assets/opendarts.css">
+<link rel="stylesheet" href="assets/einst-b.css">
+<script src="assets/einst-b.js" defer></script>
+</head>
+<body>
+<div class="deko" aria-hidden="true">
+  <svg class="ring" viewBox="-100 -100 200 200"><g fill="none" stroke="#fff" stroke-width=".6"><circle r="96"/><circle r="80"/><circle r="50"/><circle r="45"/><circle r="8"/><circle r="3"/>
+    <path d="M15.0 -94.8L-15.0 94.8M43.6 -85.5L-43.6 85.5M67.9 -67.9L-67.9 67.9M85.5 -43.6L-85.5 43.6M94.8 -15.0L-94.8 15.0M94.8 15.0L-94.8 -15.0M85.5 43.6L-85.5 -43.6M67.9 67.9L-67.9 -67.9M43.6 85.5L-43.6 -85.5M15.0 94.8L-15.0 -94.8"/></g></svg>
+  <div class="raster r"></div>
+</div>
+
+<div class="app">
+<header class="kopfleiste">
+  <a class="logo" href="/" data-auswahl title="Zur Spielauswahl"><img src="assets/OpenDarts-Logo.svg" alt="OpenDarts"></a>
+  <div class="verein"><span class="neigung"><b>Open</b><em class="gr">Darts</em></span></div>
+  <div class="trenner m"></div>
+  <div class="modus"><span class="neigung">100 <span>Darts</span></span></div>
+  <div class="platz"></div>
+  <div class="td-d1" id="kopfTd" title="Trainingsdaten werden gespeichert" aria-label="Trainingsdaten werden gespeichert" role="img" hidden><i></i><span>DATEN</span></div>
+  <div class="trenner" id="kopfTdTr" hidden></div>
+  <div class="status" title="Kamera-Erkennung auf diesem PC"><i id="kamLed"></i><span id="kamTxt">KAMERA</span></div>
+  <div class="trenner"></div>
+  <div class="kopf-bm" id="kopfBm" hidden>
+    <button class="textknopf" id="kopfKal" title="Erkennung kalibrieren" aria-label="Erkennung kalibrieren"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+    <button class="textknopf" id="kopfReset" title="Erkennung zurücksetzen" aria-label="Erkennung zurücksetzen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg></button>
+  </div>
+  <button class="textknopf" id="btnEinst" title="Einstellungen">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>EINSTELLUNGEN</span>
+  </button>
+</header>
+
+<main class="feld">
+  <section class="links">
+    <div class="tafel" id="tafel">
+      <svg class="tafel-deko" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#0c0d0f" stroke-width=".5"><circle r="96"/><circle r="80"/><circle r="72"/><circle r="50"/><circle r="45"/><circle r="8"/><circle r="3.5"/>
+        <path d="M15.0 -94.8L-15.0 94.8M43.6 -85.5L-43.6 85.5M67.9 -67.9L-67.9 67.9M85.5 -43.6L-85.5 43.6M94.8 -15.0L-94.8 15.0M94.8 15.0L-94.8 -15.0M85.5 43.6L-85.5 -43.6M67.9 67.9L-67.9 -67.9M43.6 85.5L-43.6 -85.5M15.0 94.8L-15.0 -94.8"/></g></svg>
+      <div class="oben">
+        <div><div class="name"><span class="neigung" id="pName" data-t-aus>Spieler</span><span class="naechster" id="pNext" data-t-aus></span></div><div class="unter" id="pSub"></div></div>
+        <div class="kennzahlen">
+          <div class="kennzahl cp"><small id="k1l">PUNKTE</small><b id="cp">0</b></div>
+          <div class="kennzahl"><small id="k2l">AVERAGE</small><b id="high">0</b></div>
+        </div>
+      </div>
+      <div class="tafel-stand" id="tafelStand" hidden></div>
+      <div class="stand">
+        <div class="ziel"><small id="zielL">ZIEL</small><b id="ziel">0</b></div>
+        <div class="rest-l" id="restL">DARTS<br>ÜBRIG</div><div class="rest" id="rest">0</div><div class="delta" id="delta" aria-hidden="true"></div>
+      </div>
+      <div class="pfeile" id="pfeile"></div>
+      <div class="wuerfe" id="wuerfe">
+        <div class="wurf"><b></b><small></small></div><div class="wurf"><b></b><small></small></div><div class="wurf"><b></b><small></small></div>
+      </div>
+      <div class="weg"><small id="wegL">IM ZIELFELD</small><div class="co" id="co"></div></div>
+    </div>
+
+    <div class="leiste">
+      <button id="btnMiss">Miss <kbd>M</kbd></button>
+      <button id="btnUndo">Zurück <kbd>RÜCKTASTE</kbd></button>
+      <button id="btnNext" class="pri">Aufnahme fertig <kbd>ENTER</kbd></button>
+    </div>
+
+    <div class="werte">
+      <div class="wert"><small id="w1l">BESTE AUFNAHME</small><b id="w1">0</b></div>
+      <div class="wert"><small id="w2l">90+</small><b id="w2">0</b></div>
+      <div class="wert"><small id="w3l">130+</small><b id="w3">0</b></div>
+      <div class="wert"><small id="w4l">170+</small><b id="w4">0</b></div>
+    </div>
+
+    <div class="rangliste" id="rangliste" hidden></div>
+
+    <div class="verlauf">
+      <div class="kopf"><span id="verlaufWer">LETZTE AUFNAHMEN</span><span id="heute"></span></div>
+      <div class="reihe" id="hist"></div>
+    </div>
+  </section>
+
+  <section class="buehne">
+    <svg id="board" viewBox="-240 -240 480 480" aria-label="Dartscheibe"></svg>
+  </section>
+</main>
+</div>
+
+<div class="schleier an" id="setup">
+  <div class="dialog" role="dialog" aria-labelledby="setupTitel">
+    <div class="titel">
+      <h2 id="setupTitel">100 <span>Darts.</span></h2>
+      <button class="zu setup-zu" id="setupZu" aria-label="Schließen">×</button>
+    </div>
+    <div class="inhalt">
+      <div class="abschnitt">
+        <div class="lbl">SPIELMODUS</div>
+        <div class="segmente text" id="sModus"><button data-v="zusammen">ZUSAMMEN</button><button data-v="gegen">GEGENEINANDER</button></div>
+      </div>
+      <div class="abschnitt">
+        <div class="lbl">SPIELER</div>
+        <div class="sp-liste" id="sListe"></div>
+        <div class="neu-zeile"><button class="textknopf neu" id="sNeu">+ NEUER SPIELER</button><button class="textknopf neu" id="sBot">+ BOT</button></div>
+        <div class="erklaerung" id="sErkl"></div>
+      </div>
+      <div class="abschnitt">
+        <div class="lbl">DARTS PRO SPIELER</div>
+        <div class="regler wahl-regler"><input type="range" id="sAnzahlR" min="10" max="300" step="10" aria-label="anzahl"><b id="sAnzahlW"></b></div>
+      </div>
+      <div class="abschnitt">
+        <div class="lbl">ZIEL</div>
+        <div class="segmente" id="sZiel"><button data-v="T20">T20</button><button data-v="T19">T19</button><button data-v="B">BULL</button><button data-v="frei">FREI</button></div>
+      </div>
+      <button class="los" id="sLos"><span>SPIEL STARTEN</span></button>
+      <div class="start-hinweis" id="sHinweis"></div>
+      <div class="fuss">
+        <button class="schalter" id="sKam" role="switch" aria-checked="true"><i></i><span>KAMERA-ERKENNUNG AUF DIESEM PC</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="schleier" id="einst">
+  <div class="dialog klein" role="dialog" aria-labelledby="einstTitel">
+    <div class="titel kurz"><h2 id="einstTitel"><span>Einstel</span>lungen.</h2><button class="zu" id="einstZu" aria-label="Schließen">×</button></div>
+    <div class="inhalt">
+      <div class="abschnitt">
+        <div class="lbl">LAUTSTÄRKE</div>
+        <div class="regler"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" id="eLaut" min="0" max="100" step="5" aria-label="Lautstärke"><b id="eLautW">100</b></div>
+      </div>
+      <div class="abschnitt">
+        <div class="lbl">BOT-WURFTEMPO</div>
+        <div class="regler tempo"><span class="ende">SCHNELL</span><input type="range" id="eTempo" aria-label="Bot-Wurftempo"><span class="ende">LANGSAM</span><b id="eTempoW">2,5×</b></div>
+      </div>
+      <div class="abschnitt">
+        <div class="lbl">ERKENNUNG STEUERN</div>
+        <div class="aktionen" id="eAktionen">
+          <button id="bmKal" class="braucht"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>KALIBRIEREN</span><small>PFEILE VORHER ZIEHEN</small></button>
+          <button id="bmNeu" class="braucht"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>ERKENNUNG NEU STARTEN</span></button>
+          <button id="bmReset" class="braucht"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg><span>ZURÜCKSETZEN</span><small>WENN DIE PFEILE HÄNGEN</small></button>
+          <a id="bmOeffnen" href="http://localhost:3180/" target="_blank" rel="noopener"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>EXTERNE ERKENNUNG ÖFFNEN</span></a>
+        </div>
+      </div>
+      <button class="los raus" id="eRaus"><span>SPIEL VERLASSEN</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="schleier" id="korrDlg">
+  <div class="dialog klein" role="dialog" aria-labelledby="korrTitel">
+    <div class="titel kurz"><h2 id="korrTitel"><span>Korrek</span>tur.</h2><span class="k-nr" id="kNr"></span></div>
+    <div class="inhalt">
+      <div class="k-wechsel"><b class="alt" id="kAlt"></b><svg width="40" height="24" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 12h32M26 4l8 8-8 8"/></svg><b class="neu" id="kNeu"></b></div>
+      <div class="k-knoepfe"><button id="kAb">ABBRECHEN</button><button id="kOk" class="pri">OK, ÜBERNEHMEN</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="statistik" id="stat" hidden>
+  <div class="st-kopf">
+    <h2><span>Spiel.</span> <em>Beendet.</em></h2>
+    <div class="st-unter" id="stUnter"></div>
+  </div>
+  <div class="st-tabs" id="stTabs" role="tablist"></div>
+  <div class="st-hero" id="stHero"></div>
+  <div class="st-rang" id="stRang" hidden></div>
+  <div class="st-raster">
+    <section class="st-karte">
+      <div class="st-lbl">HEATMAP</div>
+      <div class="heatbox"><svg id="heat" viewBox="-240 -240 480 480" aria-label="Heatmap"></svg><canvas id="heatC" width="480" height="480"></canvas></div>
+      <div class="st-legende"><span>SELTEN</span><i></i><span>OFT</span></div>
+    </section>
+    <section class="st-werte">
+      <div class="st-zahlen" id="stZahlen"></div>
+      <div class="st-lbl" id="stKurveLbl">ZIELE IM VERLAUF</div>
+      <div id="stKurveBox"></div>
+      <div class="st-lbl" id="stFelderLbl">HÄUFIGSTE FELDER</div>
+      <div class="st-liste" id="stFelder"></div>
+    </section>
+  </div>
+  <div class="st-knoepfe">
+    <button id="stWeiter">WEITERSPIELEN</button>
+    <button id="stNeu">NEUES SPIEL</button>
+    <a href="/" data-auswahl class="pri">ZUR AUSWAHL</a>
+  </div>
+</div>
+
+<div class="ergebnis" id="erg"><div class="band" id="ergBand"></div></div>
+
+<script src="assets/caller.js"></script>
+<script src="assets/efx.js"></script>
+<script>
+"use strict";
+// Zurück zur Auswahl: übergeordnete Kategorie (/checkout/random → /checkout), lokal (Startmenü) die passende Datei
+const AUSWAHL=(()=>{ const KAT={'random':'checkout','121':'checkout','61':'checkout','bobs27':'checkout','doppelrunde':'checkout','leiter170':'checkout','100darts':'scoring','t20':'scoring','halveit':'scoring','killer':'party','cricket':'party','atc':'party','shanghai':'party','baseball':'party'};
+  const name=(location.pathname.split('/').pop()||'').replace(/\.html$/,''), k=KAT[name];
+  return location.protocol==='file:'?(k?k+'.html':'index.html'):(k?'/'+k:'/') })();
+document.querySelectorAll('a[data-auswahl]').forEach(a=>a.setAttribute('href',AUSWAHL));
+// Vor dem Start: Spielfläche verstecken, bis „Spiel starten“ gedrückt wird (nicht in Demo-Ansichten)
+if(!new URLSearchParams(location.search).get('demo')) document.documentElement.classList.add('vorstart');
+document.addEventListener('DOMContentLoaded',()=>{});
+// Ruhige Einstellungen: Spielerliste nur neu aufbauen, wenn sich ihr Inhalt wirklich ändert (verhindert Flackern)
+{ const el=document.getElementById('sListe'); if(el){ const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'); let letzt=null;
+  Object.defineProperty(el,'innerHTML',{ configurable:true, get(){ return d.get.call(this) }, set(v){ if(v===letzt) return; letzt=v; d.set.call(this,v) } }) } }
+// Lokal (Startmenü, file://) gibt es keinen Webserver: dort die Endung .html ergänzen
+if(location.protocol==='file:') document.querySelectorAll('a[href]').forEach(a=>{ const h=a.getAttribute('href'); if(h==='./'||h==='') a.setAttribute('href','index.html'); else if(/^[\w-]+(\?|$)/.test(h)) a.setAttribute('href',h.replace(/^([\w-]+)/,'$1.html')) });
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- 100 Darts: Regeln ----------
+// Jeder wirft eine feste Zahl Darts auf ein Ziel. Gezählt werden alle Punkte, dazu Average und Treffer im Zielfeld.
+const SPEICHER='tj100darts';
+const MIT_MODUS=true;
+const VOREIN={ anzahl:100, ziel:'T20', modus:'zusammen' };
+const ERLAUBT={ anzahl:[10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300], ziel:['T20','T19','B','frei'], modus:['zusammen','gegen'] };
+const ZIEL_NAME={ T20:'T20', T19:'T19', B:'BULL', frei:'FREI' };
+// Punkte eines Darts
+function pdWert(f){ return f.n*f.m }
+// 3-Dart-Average, auf zwei Stellen gerundet
+function avg3(pkt,darts){ return darts>0?Math.round(pkt/darts*300)/100:0 }
+// Liegt der Dart im Zielfeld? T20/T19 nur das Triple, Bull beide Bull-Felder, FREI hat kein Zielfeld
+function zielTreffer(f,ziel){ if(ziel==='T20') return f.n===20&&f.m===3; if(ziel==='T19') return f.n===19&&f.m===3; if(ziel==='B') return f.n===25; return false }
+const avgTxt=ps=>'Ø '+komma(avg3(ps.pkt,ps.darts).toFixed(2));
+const modusTxt=()=>runde.length<2?Sprache.t('SOLO'):E().modus==='gegen'?Sprache.t('GEGENEINANDER'):Sprache.t('ZUSAMMEN');
+// Erklärtext je Modus; allein gibt es kein Abwechseln (Satz entfällt)
+const erklTeile=(modus,allein)=>modus==='gegen'?[Sprache.t('Wie bei „ZUSAMMEN“, aber mit Sieger: Wer nach allen Darts die meisten Punkte hat, gewinnt, bei Gleichstand mit mehr Treffern im Zielfeld. Bots spielen mit.')]
+  :[Sprache.t('Wirf Darts auf T20, T19, Bull oder frei, standardmäßig 100 pro Spieler.'),allein?'':Sprache.t('Die Spieler wechseln sich nach jeder Aufnahme ab.'),Sprache.t('Gezählt werden alle Punkte, dazu Average, 90+, 130+, 170+ und die Treffer im Zielfeld, außer bei „FREI“. Nach allen Darts endet das Spiel.')].filter(Boolean);
+const SPIEL={
+  neu:()=>({ darts:0, pkt:0, aufn:0, b90:0, b130:0, b170:0, imZiel:0, beste:0 }),
+  limit:(ps,n)=>Math.max(1,Math.min(3,+E().anzahl-(ps.darts-n))),
+  dart(ps,f){ const w=pdWert(f), t=zielTreffer(f,E().ziel); ps.darts++; ps.pkt+=w; if(t) ps.imZiel++; return { w, t:t?1:0 } },
+  aufnahme(ps,liste){ const summe=liste.reduce((a,f)=>a+pdWert(f),0); ps.aufn++; ps.beste=Math.max(ps.beste,summe);
+    if(summe>=170) ps.b170++; else if(summe>=130) ps.b130++; else if(summe>=90) ps.b90++;
+    const rest=+E().anzahl-ps.darts;
+    return { summe, band:{ art:summe===180?'maxi':'aufn', titel:`<span>${summe}</span>`, text:`${esc(anzeigeName(P().name)).toUpperCase()}  ·  AVERAGE ${avgTxt(ps)}  ·  ${rest?Sprache.t('NOCH {n} DARTS',{n:rest}):Sprache.t('ALLE DARTS GEWORFEN')}` } } },
+  vorbei:()=>runde.every(p=>pStat(p).darts>=+E().anzahl),
+  punkte:ps=>ps.pkt,
+  vergleich:(a,b)=>b.pkt-a.pkt||b.imZiel-a.imZiel,
+  standTxt:ps=>ps.pkt,
+  wurfKlein:f=>String(pdWert(f)),
+  bestKey:()=>`${E().anzahl}_${E().ziel}`,
+  zielListe(){ const z=E().ziel; return z==='T20'?[{n:20,m:3}]:z==='T19'?[{n:19,m:3}]:z==='B'?[{n:25,m:1},{n:25,m:2}]:[] },
+  heatZiel(){ return this.zielListe() },
+  botZiel:()=>E().ziel==='T19'?{n:19,m:3}:E().ziel==='B'?{n:25,m:2}:{n:20,m:3},
+  endeTitel:(p,y)=>runde.length>1?Sprache.t('Geschafft.'):Sprache.t('{n} Punkte.',{n:y.pkt}),
+  endeText:(p,y)=>runde.length>1&&!gegeneinander()?`${Sprache.t('{n} DARTS PRO SPIELER',{n:+E().anzahl})}  ·  ${Sprache.t('{n} SPIELER',{n:runde.length})}`:`${Sprache.t('{n} PUNKTE',{n:y.pkt})}  ·  AVERAGE ${avgTxt(y)}  ·  ${Sprache.t('BESTE AUFNAHME {n}',{n:y.beste})}`,
+  rangSpalten:y=>[Sprache.t('{n} PUNKTE',{n:y.pkt}),avgTxt(y),E().ziel==='frei'?`${y.b170}× 170+`:Sprache.t('{n} % IM ZIEL',{n:quote(y.imZiel,y.darts)})],
+  histTxt:x=>`<span class="${x.summe>=100?'ok':''}">${x.summe}${runde.length>1?`<small data-t-aus>${esc(kurz(anzeigeName(x.wer)))}</small>`:''}</span>`,
+  setup(){ segAn('#sAnzahl','anzahl'); segAn('#sZiel','ziel'); $('sErkl').textContent=erklText() },
+  zeigen(p,ps,s){ const N=+E().anzahl, z=E().ziel;
+    $('pSub').textContent=p.bot?`${Sprache.t('BOT {n}+ WIRFT',{n:p.stufe})}  ·  ${Sprache.t('{n} DARTS AUF {ziel}',{n:N,ziel:ZIEL_NAME[z]})}`:`${Sprache.t('{n} DARTS AUF {ziel}',{n:N,ziel:ZIEL_NAME[z]})}  ·  ${modusTxt()}`;
+    setzeWert('cp',ps.pkt); setzeWert('high',avgTxt(ps)); $('ziel').textContent=ZIEL_NAME[z];
+    grossSetzen(Math.max(0,N-ps.darts)); balkenSetzen(ps.darts,N,`${ps.darts}<small> ${Sprache.t('/ {n} DARTS',{n:N})}</small>`);
+    if(z==='frei'){ $('wegL').textContent=Sprache.t('PUNKTE PRO DART'); $('co').innerHTML=`<span>Ø ${komma((ps.darts?ps.pkt/ps.darts:0).toFixed(1))}</span><span>${ps.b170}× 170+</span>` }
+    else { $('wegL').textContent=Sprache.t('IM ZIELFELD {ziel}',{ziel:ZIEL_NAME[z]}); $('co').innerHTML=`<span>${quote(ps.imZiel,ps.darts)} %</span><span>${Sprache.t('{a} VON {b} DARTS',{a:ps.imZiel,b:ps.darts})}</span>` }
+    setzeWert('w1',ps.beste); setzeWert('w2',ps.b90); setzeWert('w3',ps.b130); setzeWert('w4',ps.b170);
+    zielfelder(this.zielListe()) },
+  statistik({wer,alle,aufn}){ const z=E().ziel, d=alle.length, pkt=alle.reduce((a,x)=>a+pdWert(x),0), im=alle.filter(x=>x.t).length;
+    const summen=aufn.map(x=>x.summe), beste=summen.length?Math.max(...summen):0, best=bestwert(wer), zahl=(a,b)=>summen.filter(s=>s>=a&&s<=b).length;
+    statHero([[Sprache.t('PUNKTE'),pkt,Sprache.t('{n} DARTS  ·  ZIEL {ziel}',{n:d,ziel:ZIEL_NAME[z]}),''],['AVERAGE',avgTxt({pkt,darts:d}),Sprache.t('Ø {n} PUNKTE PRO DART',{n:komma((d?pkt/d:0).toFixed(1))}),avg3(pkt,d)>=60?'gruen':''],
+      z==='frei'?[Sprache.t('BESTE AUFNAHME'),beste,Sprache.t('{n} AUFNAHMEN',{n:aufn.length}),'']:[Sprache.t('IM ZIELFELD'),`${quote(im,d)} %`,Sprache.t('{a} VON {b} DARTS IN {ziel}',{a:im,b:d,ziel:ZIEL_NAME[z]}),quote(im,d)>=30?'gruen':'']]);
+    statZahlen([[Sprache.t('BESTE AUFNAHME'),beste,''],['90+',zahl(90,129),''],['130+',zahl(130,169),''],['170+',zahl(170,180),'gruen'],
+      [Sprache.t('TRIPLE-QUOTE'),quote(alle.filter(x=>x.m===3).length,d)+' %',''],[Sprache.t('DANEBEN'),quote(alle.filter(x=>x.n===0).length,d)+' %','rot'],[Sprache.t('AUFNAHMEN'),aufn.length,''],[Sprache.t('BESTWERT'),best!=null?best:'–','']]);
+    $('stKurveLbl').textContent=Sprache.t('AVERAGE IM VERLAUF'); let sum=0; linie(aufn.map((x,i)=>{ sum+=x.summe; return Math.round(sum/(i+1)*100)/100 }));
+    $('stFelderLbl').textContent=Sprache.t('AUFNAHMEN NACH PUNKTEN');
+    $('stFelder').innerHTML=balkenListe([['170 – 180',zahl(170,180)],['130 – 169',zahl(130,169)],['90 – 129',zahl(90,129)],['60 – 89',zahl(60,89)],['26 – 59',zahl(26,59)],['0 – 25',zahl(0,25)]]) }
+};
+const DEMO={ stufe:60, vor(d){ if(d!=='setup'&&d!=='spiel'){ E().modus='gegen'; BOTS=[neuerBot(60)] } else if(d==='setup'){ E().modus='gegen'; D.mit=[0]; BOTS=[neuerBot(50),neuerBot(70)] } E().anzahl=d==='statistik'||d==='ende'?50:100 },
+  darts:d=>3*2*7+2 };
+// ---------- Speicher (nur dieser Browser) ----------
+// Gespeichert werden nur Namen, Bestwerte und die Einstellungen.
+const KEY=SPEICHER+'.v1';
+function laden(){ try{ return JSON.parse(localStorage.getItem(KEY))||null }catch(e){ return null } }
+function sauberBest(b){ const o={}; if(b&&typeof b==='object') Object.keys(b).slice(0,40).forEach(k=>{ if(/^[\w-]{1,24}$/.test(k)&&isFinite(+b[k])) o[k]=+b[k] }); return o }
+let speichern=function(){ try{ localStorage.setItem(KEY,JSON.stringify({ mit:D.mit, profile:D.profile.map(p=>({ name:p.name, best:p.best||{} })) })) }catch(e){} };
+const anzeigeName=n=>String(n).replace(/^Spieler (\d+)$/,(g,z)=>Sprache.t('Spieler {n}',{n:z}));   // gespeichert bleibt „Spieler n“ (konto.js erkennt daran den Startnamen), angezeigt wird die Sprache der Seite
+function neuesProfil(name){ return { name, best:{} } }
+let D=laden();
+if(!D||!Array.isArray(D.profile)||!D.profile.length) D={ profile:[neuesProfil('Spieler 1')] };
+D.profile=D.profile.slice(0,40).map(p=>({ name:String(p.name||'Spieler').slice(0,24), best:sauberBest(p.best) }));
+if(!Array.isArray(D.mit)) D.mit=[0];
+D.mit=D.mit.filter((i,j,a)=>Number.isInteger(i)&&i>=0&&i<D.profile.length&&a.indexOf(i)===j).slice(0,8); if(!D.mit.length) D.mit=[0];
+Konto.startSpieler(D,()=>{ speichern(); if($('setup').classList.contains('an')) setupZeigen() });  // angemeldeter Nutzer statt „Spieler 1“
+const EINST=Object.assign({ kam:1, bm:'localhost:3180', laut:100 },VOREIN);
+try{ const e=JSON.parse(localStorage.getItem(SPEICHER+'.einst')||'null'); if(e) Object.keys(VOREIN).forEach(k=>{ if(e[k]!=null) EINST[k]=e[k] }) }catch(e){}
+Object.keys(ERLAUBT).forEach(k=>{ if(!ERLAUBT[k].map(String).includes(String(EINST[k]))) EINST[k]=VOREIN[k]; if(typeof VOREIN[k]==='number') EINST[k]=+EINST[k] });
+let einstSpeichern=function(){ try{ const o={}; Object.keys(VOREIN).forEach(k=>o[k]=EINST[k]); localStorage.setItem(SPEICHER+'.einst',JSON.stringify(o)) }catch(e){} };
+try{ const l=localStorage.getItem('tj121.laut'); if(/^[0-3]$/.test(l)) EINST.laut=[0,25,60,100][+l]; else if(l!==null&&/^\d+$/.test(l)) EINST.laut=Math.min(100,+l) }catch(e){}
+const pegel=()=>Math.max(0,Math.min(1,(+EINST.laut||0)/100));
+{ const q=new URLSearchParams(location.search).get('kamera'); if(q==='1'||q==='0') EINST.kam=+q }
+const E=()=>EINST;
+// Runde: wer spielt, in welcher Reihenfolge, wer ist dran
+let runde=[], dranIdx=0, rundeNr=1, spielVorbei=false, spielLaeuft=false, BOTS=[];
+const P=()=>runde[dranIdx]||D.profile[D.mit[0]]||D.profile[0];
+const botsErlaubt=()=>!MIT_MODUS||E().modus==='gegen';
+const gegeneinander=()=>(!MIT_MODUS||E().modus==='gegen')&&runde.length>1;
+function teilnehmer(){ return D.mit.length+(botsErlaubt()?BOTS.length:0) }
+let SITZ=null;
+function neueSitzung(){ return { wuerfe:[], aufn:[], start:Date.now() } }
+function sitzung(){ if(!SITZ) SITZ=neueSitzung(); return SITZ }
+// Werte je Spieler
+const PS=new Map();
+function pStat(p){ if(!PS.has(p)) PS.set(p,SPIEL.neu()); return PS.get(p) }
+function rangfolge(){ return runde.slice().sort((a,b)=>SPIEL.vergleich(pStat(a),pStat(b))) }
+const kurz=n=>String(n).slice(0,3).toUpperCase();
+const quote=(a,b)=>b?Math.round(a/b*100):0;
+const vz=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+
+// ---------- Bots in 10er-Stufen nach 3-Dart-Average ----------
+// Streuung in mm um die Mitte des Zielfelds; ermittelt per Simulation (Ziel T20 ergibt etwa den Stufen-Average)
+const BOT_SIGMA={20:115,30:60,40:31,50:21,60:16.5,70:13.7,80:11.5,90:9.6,100:8.3,110:7,120:6};
+function gauss(){ let u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v) }
+function botWurf(ziel,stufe){ const sg=BOT_SIGMA[stufe]||21; let cx,cy;
+  if(ziel.n===25){ [cx,cy]=ziel.m===2?[0,0]:[0,-11] } else { const i=ORDER.indexOf(ziel.n), r=ziel.m===3?103:ziel.m===2?166:134; [cx,cy]=pol(r,i*18) }
+  return { x:cx+gauss()*sg, y:cy+gauss()*sg } }
+function neuerBot(stufe){ return { bot:true, stufe:stufe||50, name:'BOT '+(stufe||50)+'+' } }
+function botNamen(){ const z={}, n={}; BOTS.forEach(b=>{ z[b.stufe]=(z[b.stufe]||0)+1 }); BOTS.forEach(b=>{ n[b.stufe]=(n[b.stufe]||0)+1; b.name=`BOT ${b.stufe}+`+(z[b.stufe]>1?` (${n[b.stufe]})`:'') }) }
+
+// ---------- Scheibe ----------
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const R={bi:6.35,bo:15.9,ti:99,to:107,di:162,do:170};
+const NS='http://www.w3.org/2000/svg', svg=$('board');
+function el(t,a,p){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e }
+function pol(r,grad){ const a=(grad-90)*Math.PI/180; return [r*Math.cos(a),r*Math.sin(a)] }
+function sektor(p,r1,r2,a1,a2,fill){ const[x1,y1]=pol(r2,a1),[x2,y2]=pol(r2,a2),[x3,y3]=pol(r1,a2),[x4,y4]=pol(r1,a1);
+  return el('path',{d:`M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`,fill,class:'feldx'},p) }
+function baueScheibe(){
+  const defs=el('defs',{},svg), gl=el('radialGradient',{id:'glanz',cx:'50%',cy:'38%',r:'62%'},defs);
+  el('stop',{offset:'0','stop-color':'#fff','stop-opacity':.08},gl); el('stop',{offset:'1','stop-color':'#0c0d0f','stop-opacity':.22},gl);
+  el('circle',{r:236,fill:'#111'},svg); el('circle',{r:236,fill:'none',stroke:'#2a2a2a','stroke-width':2},svg); el('circle',{r:R.do+1.5,fill:'#0a0a0a'},svg);
+  ORDER.forEach((n,i)=>{ const a1=i*18-9,a2=a1+18,dunkel=i%2===0, s=dunkel?'#17191d':'#f3f2ee', r=dunkel?'#e3242b':'#0f7a3e';
+    sektor(svg,R.bo,R.ti,a1,a2,s); sektor(svg,R.ti,R.to,a1,a2,r); sektor(svg,R.to,R.di,a1,a2,s); sektor(svg,R.di,R.do,a1,a2,r);
+    const[x,y]=pol(203,i*18); const t=el('text',{x,y:y+10,'text-anchor':'middle','font-size':28,'font-family':'Barlow Condensed, Arial Narrow, sans-serif',fill:'#fff'},svg); t.textContent=n });
+  el('circle',{r:R.bo,fill:'#0f7a3e',class:'feldx'},svg); el('circle',{r:R.bi,fill:'#e3242b',class:'feldx'},svg);
+  const dr=el('g',{stroke:'#c4c8cf','stroke-width':.8,fill:'none',opacity:.7,'pointer-events':'none'},svg);
+  [R.bi,R.bo,R.ti,R.to,R.di,R.do].forEach(r=>el('circle',{r},dr));
+  ORDER.forEach((n,i)=>{ const[x1,y1]=pol(R.bo,i*18-9),[x2,y2]=pol(R.do,i*18-9); el('line',{x1,y1,x2,y2},dr) });
+  el('circle',{r:R.do,fill:'url(#glanz)','pointer-events':'none'},svg);
+  return el('g',{'pointer-events':'none'},svg);
+}
+const treffer=baueScheibe();
+const zielG=el('g',{'pointer-events':'none'},svg); svg.insertBefore(zielG,treffer);
+// Feld des nächsten Checkout-Darts hervorheben
+function zielfeld(f){ zielG.innerHTML=''; if(!f) return; let d;
+  if(f.n===25){ if(f.m===2) return el('circle',{r:R.bi,class:'zielfeld'},zielG); return el('path',{d:`M0 ${-R.bo}A${R.bo} ${R.bo} 0 1 1 0 ${R.bo}A${R.bo} ${R.bo} 0 1 1 0 ${-R.bo}ZM0 ${-R.bi}A${R.bi} ${R.bi} 0 1 0 0 ${R.bi}A${R.bi} ${R.bi} 0 1 0 0 ${-R.bi}Z`,'fill-rule':'evenodd',class:'zielfeld'},zielG) }
+  const i=ORDER.indexOf(f.n), a1=i*18-9, a2=a1+18, [r1,r2]=f.m===3?[R.ti,R.to]:f.m===2?[R.di,R.do]:[R.to,R.di];
+  const p=sektor(zielG,r1,r2,a1,a2,'#fff'); p.setAttribute('class','zielfeld') }
+
+// Feld aus Scheibenkoordinaten in mm (y nach unten, 20 oben)
+function feldAusMm(x,y){ const r=Math.hypot(x,y); if(r>R.do){ let a=Math.atan2(y,x)*180/Math.PI+90; a=(a+9+360)%360; return {n:0,m:0,nah:ORDER[Math.floor(a/18)%20]} }
+  if(r<=R.bi) return {n:25,m:2}; if(r<=R.bo) return {n:25,m:1};
+  let a=Math.atan2(y,x)*180/Math.PI+90; a=(a+9+360)%360; const n=ORDER[Math.floor(a/18)%20];
+  const m=r>=R.di?2:(r>=R.ti&&r<=R.to)?3:1; return {n,m} }
+function wert(f){ return f.n*f.m }
+function istDoppel(f){ return f.m===2 }
+function txt(f){ return f.n===0?'Miss':f.n===25?(f.m===2?'Bull':'25'):(f.m===2?'D':f.m===3?'T':'')+f.n }
+// Anzeige wie bei Dartscheiben-Apps: daneben neben der 18 = M18
+function anzeige(f){ return f.n===0&&f.nah?'M'+f.nah:txt(f) }
+function mmAusFeld(f){ if(f.n===0) return f.nah?pol(186,ORDER.indexOf(f.nah)*18+(Math.random()-.5)*8):[0,214]; if(f.n===25) return f.m===2?[0,0]:[0,-11];
+  const i=ORDER.indexOf(f.n), r=f.m===3?103:f.m===2?166:(Math.random()<.5?60:135); return pol(r,i*18+(Math.random()-.5)*8) }
+svg.addEventListener('click',ev=>{ const pt=svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse()); const f=feldAusMm(p.x,p.y); f.x=p.x; f.y=p.y;
+  if(korrIdx>=0) korrigieren(korrIdx,f); else{ dart(f) } });
+
+let neuerDart=-1;
+function markierungen(){ treffer.innerHTML=''; const sp=G; if(!sp) return;
+  sp.aufnahme.forEach((f,i)=>{ if(f.x==null){ const[x,y]=mmAusFeld(f); f.x=x; f.y=y } const neu=i===neuerDart;
+    if(neu) el('circle',{cx:f.x,cy:f.y,r:3,class:'welle'},treffer);
+    el('circle',{cx:f.x,cy:f.y,r:3,class:'pin'+(neu?' neu':'')},treffer) }) }
+
+
+// Zielfelder ruhig markieren: einzelne Felder, ganze Segmente (m 0) oder Ringe (D, T)
+function ring(g,r1,r2,cls){ return el('path',{d:`M0 ${-r2}A${r2} ${r2} 0 1 1 0 ${r2}A${r2} ${r2} 0 1 1 0 ${-r2}ZM0 ${-r1}A${r1} ${r1} 0 1 0 0 ${r1}A${r1} ${r1} 0 1 0 0 ${-r1}Z`,'fill-rule':'evenodd',class:cls},g) }
+function feldForm(g,f,cls){ if(f.ring==='D') return ring(g,R.di,R.do,cls); if(f.ring==='T') return ring(g,R.ti,R.to,cls);
+  if(f.n===25) return f.m===2?el('circle',{r:R.bi,class:cls},g):ring(g,R.bi,R.bo,cls);
+  const i=ORDER.indexOf(f.n), a1=i*18-9, a2=a1+18, [r1,r2]=f.m===3?[R.ti,R.to]:f.m===2?[R.di,R.do]:f.m===0?[R.bo,R.do]:[R.to,R.di];
+  const p=sektor(g,r1,r2,a1,a2,'#fff'); p.setAttribute('class',cls); return p }
+function zielfelder(liste){ zielG.innerHTML=''; (liste||[]).forEach(f=>feldForm(zielG,f,'zielruhig')) }
+
+// ---------- Aufnahme ----------
+function neueAufnahme(){ return { aufnahme:[], fertig:false, start:null } }
+let G=null;
+function spiel(){ if(!G) G=neueAufnahme(); return G }
+// Rückgängig über alle Spieler hinweg (auch über einen Spielerwechsel)
+let UNDO=[];
+function snap(){ UNDO.push(JSON.stringify({ dran:dranIdx, rn:rundeNr, g:G, w:sitzung().wuerfe, a:sitzung().aufn, ps:runde.map(p=>pStat(p)) })); if(UNDO.length>80) UNDO.shift() }
+function zurueck(){ if(gesperrt||spielVorbei||!spielLaeuft) return; korrZurueck(); meldungWeg(); const v=UNDO.pop(); if(!v) return; const z=JSON.parse(v), st=sitzung();
+  st.wuerfe=z.w; st.aufn=z.a; runde.forEach((p,i)=>PS.set(p,z.ps[i])); const wechselte=z.dran!==dranIdx; dranIdx=z.dran; rundeNr=z.rn; G=z.g; zeigen(); if(wechselte) nameWechsel() }
+let gesperrt=false, korrIdx=-1, wartenAufZiehen=false;
+// Korrektur-Abfrage: alt -> neu, erst mit OK übernehmen
+let korrNeu=null;
+function korrFrage(i,f){ const s=spiel(); if(!s.aufnahme[i]) return; korrNeu={i,f};
+  $('kAlt').textContent=anzeige(s.aufnahme[i]); $('kNeu').textContent=anzeige(f); $('kNr').textContent=Sprache.t('{n}. DART',{n:i+1}); $('korrDlg').classList.add('an'); $('kOk').focus() }
+function korrFrageZu(){ korrNeu=null; $('korrDlg').classList.remove('an') }
+function korrAus(){ korrIdx=-1; korrOffen=false; korrNachher=null; document.body.classList.remove('korrektur'); korrModus(false) }
+// Korrekturmodus: Nach einer Korrektur bleibt er offen, man kann weitere Darts korrigieren. Erst OK beendet ihn; dann erst kommen Band, Check-/Bust-Abfrage oder Spielstand (korrNachher). Bis dahin zählt kein neuer Dart.
+let korrOffen=false, korrNachher=null;
+function korrWahlAus(){ korrIdx=-1; if(!korrOffen) document.body.classList.remove('korrektur') }
+function korrStart(nachher){ korrOffen=true; korrNachher=nachher; document.body.classList.remove('korrektur'); zeigen(); korrBand() }
+let korrKnopfAlt=null;
+function korrModus(an){ document.body.classList.toggle('korrmodus',!!an); const n=$('btnNext'); if(!n) return;
+  if(an&&korrKnopfAlt===null){ korrKnopfAlt=n.innerHTML; n.innerHTML=Sprache.t('OK')+' <kbd>ENTER</kbd>' }
+  else if(!an&&korrKnopfAlt!==null){ n.innerHTML=korrKnopfAlt; korrKnopfAlt=null } }
+function korrBand(){ meldungWeg(); korrModus(true) }
+function korrOk(){ if(!korrOffen) return; const f=korrNachher; korrAus(); meldungWeg(); zeigen(); if(f) f() }
+function korrZurueck(){ if(!korrOffen) return korrAus(); korrIdx=-1; document.body.classList.remove('korrektur'); setTimeout(()=>{ if(korrOffen) korrBand() },0) }
+$('erg').addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#kOk')) korrOk() });
+function aufnLimit(){ return SPIEL.limit?SPIEL.limit(pStat(P()),spiel().aufnahme.length):3 }
+function wurfEintrag(f,p,info){ return Object.assign({ x:f.x, y:f.y, n:f.n, m:f.m, nah:f.nah||0, wer:p.name, rn:rundeNr },f.leer?{leer:1}:{},info||{}) }
+let botWirft=false, botNaechste=0, endeTimer=[];
+function dart(f){ if(korrOffen) return; if(!spielLaeuft||gesperrt||wurfSperre()) return; if(P().bot&&!botWirft) return; korrAus();
+  // Rückgängig soll auch über den Spielerwechsel zurückführen: Stand vor dem Wechsel sichern
+  let gesichert=false; { const s=spiel(); if(s.fertig||s.aufnahme.length>=aufnLimit()){ snap(); gesichert=true; aufnahmeEnde(false) } }
+  if(spielVorbei||gesperrt||(P().bot&&!botWirft)) return;   // vierter Dart: nicht beim Bot buchen
+  const s=spiel(), p=P(); if(!gesichert) snap(); if(f.x==null){ const[x,y]=mmAusFeld(f); f.x=x; f.y=y }
+  if(!s.aufnahme.length) s.start=JSON.stringify(pStat(p));
+  s.aufnahme.push(f); neuerDart=s.aufnahme.length-1;
+  const info=SPIEL.dart(pStat(p),f)||{}; f.w=info.w; sitzung().wuerfe.push(wurfEintrag(f,p,info)); if(f.n===0) swoosh(); else plock();
+  if(s.aufnahme.length>=aufnLimit()) return aufnahmeFertig(0);
+  zeigen() }
+// Aufnahme komplett: auswerten, Band mit dem Ergebnis (bleibt bis zum Rausziehen bzw. nächsten Dart)
+// still: Korrektur, die Aufnahme wird nicht erneut angesagt
+function aufnahmeFertig(ms,still){ const s=spiel(), p=P(), ps=pStat(p); s.fertig=true;
+  const erg=SPIEL.aufnahme(ps,s.aufnahme)||{}; if(!still) sage(zahlWort(erg.summe||0));
+  sitzung().aufn.push(Object.assign({ wer:p.name, summe:erg.summe||0, rn:rundeNr },erg.info||{}));
+  zeigen(); const b=erg.band||{ art:erg.summe===180?'maxi':'aufn', titel:`<span>${erg.summe}</span>`, text:`<span data-t-aus>${esc(anzeigeName(p.name)).toUpperCase()}</span>` };
+  meldung(b.art,b.titel,b.text,ms||0); const e=$('erg'); e.classList.remove('haelt'); e.classList.add('leicht'); if(b.ton) ton() }
+// Ersetzt Dart i der laufenden Aufnahme und rechnet die Aufnahme ab ihrem Anfang neu
+function korrigieren(i,f){ const s=spiel(), p=P(); korrIdx=-1; if(gesperrt||spielVorbei||!s.aufnahme[i]||p.bot) return; meldungWeg();
+  snap(); if(f.x==null){ const[x,y]=mmAusFeld(f); f.x=x; f.y=y }
+  const liste=s.aufnahme.slice(); liste[i]=f; const war=s.fertig, st=sitzung();
+  if(war) st.aufn.pop();
+  st.wuerfe.splice(st.wuerfe.length-s.aufnahme.length); PS.set(p,JSON.parse(s.start)); const ps=pStat(p);
+  s.aufnahme=[]; s.fertig=false;
+  liste.forEach(d=>{ s.aufnahme.push(d); const info=SPIEL.dart(ps,d)||{}; d.w=info.w; st.wuerfe.push(wurfEintrag(d,p,info)) });
+  neuerDart=i;
+  korrStart(()=>{ if(war||spiel().aufnahme.length>=aufnLimit()) aufnahmeFertig(0,true) }) }
+// Aufnahme abschließen: fehlende Darts zählen als daneben, dann ist der nächste Spieler dran
+function aufnahmeEnde(fuellen){ const s=spiel(); korrAus(); if(!s.aufnahme.length||spielVorbei) return;
+  let frisch=false;
+  if(!s.fertig){ if(!fuellen) return; snap(); const p=P(), ps=pStat(p);
+    while(s.aufnahme.length<aufnLimit()){ const f={n:0,m:0,leer:true}; const[x,y]=mmAusFeld(f); f.x=x; f.y=y; s.aufnahme.push(f);
+      const info=SPIEL.dart(ps,f)||{}; f.w=info.w; sitzung().wuerfe.push(wurfEintrag(f,p,info)) }
+    aufnahmeFertig(1500); frisch=true }
+  else meldungWeg();
+  tdEnde(P(),s.aufnahme); G=neueAufnahme(); const neueRunde=(dranIdx+1)%runde.length===0; dranIdx=(dranIdx+1)%runde.length; if(neueRunde) rundeNr++;
+  if(SPIEL.vorbei()){ if(neueRunde) rundeNr--; return spielEnde(frisch) }
+  zeigen(); if(runde.length>1) nameWechsel();
+  if(neueRunde&&SPIEL.neueRunde) endeTimer.push(setTimeout(()=>{ if(!spielVorbei&&spielLaeuft) SPIEL.neueRunde() },frisch?1500:0));
+  botNaechste=Date.now()+botPause(neueRunde&&SPIEL.neueRunde?2300:frisch?1500:900) }
+// Spielende: Bestwerte merken, Band, dann Statistik
+function spielEnde(frisch){ spielVorbei=true; gesperrt=false; UNDO=[]; korrAus(); wartenAufZiehen=kameraAktiv()&&kamWuerfe>0;
+  runde.filter(p=>!p.bot).forEach(p=>{ const k=SPIEL.bestKey(), v=SPIEL.punkte(pStat(p)); if(!p.best) p.best={}; if(p.best[k]==null||v>p.best[k]) p.best[k]=v }); speichern();
+  zeigen(); zielfelder([]);
+  const r=rangfolge(), erst=r[0], y=pStat(erst), gleich=r.length>1&&SPIEL.vergleich(y,pStat(r[1]))===0;
+  const titel=gegeneinander()?(gleich?'<span>'+Sprache.t('Gleichstand.')+'</span>':`<span>${Sprache.t('Sieg. {name}',{name:esc(anzeigeName(erst.name))})}</span>`):`<span>${SPIEL.endeTitel(erst,y)}</span>`;
+  const text=SPIEL.endeText(erst,y);
+  endeTimer.push(setTimeout(()=>{ meldung('ok',titel,text,2800); ton(); sage('Game shot and the match!'); endeTimer.push(setTimeout(()=>{ if(spielVorbei) statistikZeigen() },2800)) },frisch?1500:300)) }
+function ergebnisFertig(){ if(gesperrt){ gesperrt=false; meldungWeg(); zeigen() } }
+function frageOk(){}
+
+let mTimer=null, mTimer2=null;
+// Großes Band über den Bildschirm: Hauptband fegt herein, zwei Farbstreifen folgen, Text knallt rein, bei Check fliegen Funken
+const STREIFEN={ ok:['var(--rot)','var(--weiss)'], nein:['var(--weiss)','var(--schwarz)'], bust:['var(--rot)','var(--schwarz)'], dran:['var(--rot)','var(--gruen)'] };
+function meldung(art,titel,text,ms){ const b=$('ergBand'), e=$('erg'), f=STREIFEN[art]||STREIFEN.dran;
+  let funken=''; if(art==='ok') for(let i=0;i<22;i++){ const w=Math.random()*Math.PI*2, r=180+Math.random()*320;
+    funken+=`<i class="funke" style="--dx:${Math.cos(w)*r}px;--dy:${Math.sin(w)*r*.6}px;--rot:${Math.random()*360}deg;background:${['var(--rot)','var(--gruen-hell)','var(--weiss)'][i%3]};animation-delay:${80+Math.random()*120}ms"></i>` }
+  b.className='band '+art; const LG='<span class="b-logo"><img src="assets/OpenDarts-Logo.svg" alt=""></span>';
+  b.innerHTML=`${LG}<b>${titel}</b>${LG}${text?`<small>${text}</small>`:''}${funken}`;
+  if(window.EFX) EFX.band(art,b,titel);
+  e.classList.remove('an','raus','haelt','leicht'); void e.offsetWidth; e.classList.add('an'); clearTimeout(mTimer); clearTimeout(mTimer2);
+  if(ms===0){ e.classList.add('haelt'); return }
+  const dauer=ms||1000; mTimer2=setTimeout(()=>e.classList.add('raus'),Math.max(0,dauer-260)); mTimer=setTimeout(()=>e.classList.remove('an','raus'),dauer) }
+function meldungWeg(){ const e=$('erg'); e.classList.remove('leicht'); if(!e.classList.contains('an')) return; clearTimeout(mTimer); clearTimeout(mTimer2); e.classList.add('raus'); mTimer=setTimeout(()=>e.classList.remove('an','raus','haelt'),260) }
+function nameWechsel(){ const n=$('pName'), tf=$('tafel'); n.classList.remove('wechsel'); tf.classList.remove('wechsel'); void n.offsetWidth; n.classList.add('wechsel'); tf.classList.add('wechsel') }
+// ---------- Töne und Caller ----------
+// Caller: Stimmen der Community (caller.js), Auswahl im Einstellungsdialog
+function sage(text){ if(window.CALLER) CALLER.sage(text,pegel()) }
+window.CALLER&&CALLER.einbauen();
+function zahlWort(n){ return n===0?'No score!':n===180?'One hundred and eighty!':String(n) }
+let AC=null;
+function audio(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume() }catch(e){} return AC }
+// Kurzer „Plock“, wenn ein Dart landet: dumpfer Schlag plus kurzes Rauschen
+// „Swoosh“ bei einem Miss: kurzes Rauschen mit fallender Tonhöhe, wie ein Dart, der am Board vorbeifliegt
+function swoosh(){ if(!pegel()) return; const c=audio(); if(!c) return; const L=pegel();
+  try{ const t=c.currentTime, d=.3, b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate), x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=Math.random()*2-1;
+    const q=c.createBufferSource(); q.buffer=b; const bp=c.createBiquadFilter(), g=c.createGain(), aus=c.createGain(); aus.gain.value=L; aus.connect(c.destination);
+    bp.type='bandpass'; bp.Q.value=1.4; bp.frequency.setValueAtTime(2800,t); bp.frequency.exponentialRampToValueAtTime(450,t+d);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.55,t+.08); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    q.connect(bp); bp.connect(g); g.connect(aus); q.start(t); q.stop(t+d) }catch(e){} }
+function plock(){ if(!pegel()) return; const c=audio(); if(!c) return; const L=pegel();
+  // Dumpfer Einschlag in Sisal: tiefer Schlag, gedämpftes Rauschen, ganz leises Ticken der Spitze
+  try{ const t=c.currentTime, v=1+(Math.random()-.5)*.12, aus=c.createGain(); aus.gain.value=L; aus.connect(c.destination);
+    const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.setValueAtTime(165*v,t); o.frequency.exponentialRampToValueAtTime(78*v,t+.07);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.55,t+.003); g.gain.exponentialRampToValueAtTime(.0001,t+.11); o.connect(g); g.connect(aus); o.start(t); o.stop(t+.12);
+    const rausch=(dauer)=>{ const b=c.createBuffer(1,Math.ceil(c.sampleRate*dauer),c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const q=c.createBufferSource(); q.buffer=b; return q };
+    const n=rausch(.045), lp=c.createBiquadFilter(), bp=c.createBiquadFilter(), gn=c.createGain();
+    lp.type='lowpass'; lp.frequency.value=1400; bp.type='bandpass'; bp.frequency.value=650*v; bp.Q.value=.9;
+    gn.gain.setValueAtTime(.0001,t); gn.gain.exponentialRampToValueAtTime(.42,t+.002); gn.gain.exponentialRampToValueAtTime(.0001,t+.045);
+    n.connect(lp); lp.connect(bp); bp.connect(gn); gn.connect(aus); n.start(t);
+    const k=rausch(.008), hp=c.createBiquadFilter(), gk=c.createGain(); hp.type='highpass'; hp.frequency.value=4500;
+    gk.gain.setValueAtTime(.06,t); gk.gain.exponentialRampToValueAtTime(.0001,t+.008); k.connect(hp); hp.connect(gk); gk.connect(aus); k.start(t) }catch(e){} }
+function ton(){ if(!pegel()) return; try{ const c=audio(); if(!c) return; [523,659,784,1046].forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.type='triangle'; o.connect(g); g.connect(c.destination);
+  const t=c.currentTime+i*.09; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18*pegel()+.0002,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.35); o.start(t); o.stop(t+.4) }) }catch(e){} }
+let zTimer=null;
+// Neuer Rest gleitet herein, die geworfenen Punkte schweben kurz als −60 daneben weg
+function zaehlen(von,bis){ const r=$('rest'); if(von===bis) return; r.textContent=bis;
+  r.classList.remove('wechsel'); void r.offsetWidth; r.classList.add('wechsel');
+  const d=$('delta'); d.textContent='−'+(von-bis); d.classList.remove('an'); void d.offsetWidth; d.classList.add('an') }
+// Übrige Darts als schräge Balken plus Zähler
+function pfeileHtml(n,weg){ let h='';
+  for(let i=0;i<n;i++) h+=`<i class="${i<weg?'leer':''}${i&&i%3===0?' auf':''}${i===weg-1&&neuerDart>=0?' frisch':''}"></i>`;
+  return h+`<b class="zaehler">${n-weg}<small> ${Sprache.t('/ {n} ÜBRIG',{n:n})}</small></b>` }
+const MINIPFEIL='<svg class="minipfeil" viewBox="0 0 26 8" aria-label="'+Sprache.t('Darts')+'"><path d="M0 4h5" stroke="currentColor" stroke-width="1.2"/><rect x="5" y="2.4" width="7" height="3.2" rx=".8" fill="currentColor"/><path d="M12 4h7" stroke="currentColor" stroke-width="1.2"/><path d="M18 4 26 0v2.6L21.5 4 26 5.4V8z" fill="currentColor"/></svg>';
+function setzeWert(id,v){ const e=$(id); v=String(v); if(e.textContent===v) return; e.textContent=v; e.classList.remove('tick'); void e.offsetWidth; e.classList.add('tick') }
+// Großer Wert rechts in der Tafel, gleitet bei Änderung herein
+function grossSetzen(v){ const r=$('rest'); v=String(v); if(r.textContent===v) return; r.textContent=v; r.classList.remove('wechsel'); void r.offsetWidth; r.classList.add('wechsel') }
+function deltaZeigen(t){ const d=$('delta'); d.textContent=t; d.classList.remove('an'); void d.offsetWidth; d.classList.add('an') }
+// Fortschrittsbalken statt einzelner Pfeile (bei vielen Darts)
+function balkenSetzen(wert,max,text){ const pf=$('pfeile'); let fb=pf.querySelector('.fb');
+  if(!fb){ pf.innerHTML='<span class="fb"><span></span></span><b class="zaehler"></b>'; fb=pf.querySelector('.fb') }
+  fb.firstChild.style.width=(max?Math.min(100,wert/max*100):0)+'%'; pf.querySelector('.zaehler').innerHTML=text }
+// ---------- Anzeige ----------
+function zeigen(){ const p=P(), s=spiel(), ps=pStat(p);
+  $('pName').textContent=anzeigeName(p.name); $('pNext').textContent=runde.length>1?anzeigeName(runde[(dranIdx+1)%runde.length].name):'';
+  const w=$('wuerfe').children, lim=aufnLimit();
+  for(let i=0;i<3;i++){ const f=s.aufnahme[i];
+    w[i].querySelector('b').textContent=f?anzeige(f):(i>=lim?'–':''); w[i].querySelector('small').textContent=f?SPIEL.wurfKlein(f):'';
+    w[i].className='wurf'+(i===s.aufnahme.length&&!s.fertig&&i<lim?' dran':'')+(f&&f.n===0?' m':'')+(i===neuerDart?' neu':'')+(i===korrIdx?' korr':'') }
+  // Stand aller Spieler oben in der Tafel
+  const ts=$('tafelStand'); ts.hidden=runde.length<2;
+  if(runde.length>1){ const vorn=gegeneinander()?rangfolge()[0]:null;
+    ts.innerHTML=runde.map(x=>`<span class="ts${x===p?' dran':''}${x===vorn&&SPIEL.punkte(pStat(x))>0?' vorn':''}"><b data-t-aus>${esc(anzeigeName(x.name))}</b><i>${SPIEL.standTxt(pStat(x))}</i></span>`).join('') }
+  SPIEL.zeigen(p,ps,s);
+  const a=sitzung().aufn;
+  $('heute').textContent=a.length?Sprache.t('{n} AUFNAHMEN',{n:a.length}):'';
+  $('hist').innerHTML=a.length?a.slice(-30).reverse().map(x=>SPIEL.histTxt(x)).join(''):'<span class="leer">'+Sprache.t('Noch keine Aufnahmen')+'</span>';
+  markierungen(); neuerDart=-1 }
+
+// ---------- externe Erkennung direkt auf diesem PC ----------
+let kamWuerfe=0, quelle=null, wsTimer=null, bmAbfrageTimer=null, bmBasis=false, wsZeit=0, wsNr=0, bmAbfrageLaeuft=false, boardDa=null, bmLebt=0, bmTakt=0;
+// Rückfall: Bei manchen Installationen blieb BEREIT grün, aber der WebSocket lieferte keine 'state'-Nachrichten (Würfe kamen nicht an); dann Zustand per HTTP abfragen
+const BM_ABFRAGE_MS=1000, BM_WS_STILL_MS=1500, BM_ABFRAGE_TIMEOUT_MS=900, BM_TOT_MS=6000, BM_SPRUNG_MS=4000;
+const adresse=()=>window.ERK?ERK.adresse(E().bm):(E().bm||'localhost:3180').replace(/^\w+:\/\//,'');   // Quelle (externe Erkennung oder OpenDarts) wählt assets/erkennung.js
+function kameraAktiv(){ return +E().kam===1&&boardDa!==false }
+// Wurf vom Board: 0.x/1.x {segment:{name,number,bed,multiplier},coords:{x,y}}; 2.1 flach {segmentName,segmentNumber,bed,multiplier,
+// coordsX,coordsY,failed} (Format aus eigener Beobachtung, der Hersteller dokumentiert es nicht). Abpraller (failed) melden 0,0 und sind kein Bull
+function feldAusZahl(n,m){ if(!Number.isInteger(n)||!Number.isInteger(m)) return null; if(n===0||m===0) return {n:0,m:0}; if(n===50) return {n:25,m:2};
+  return (n>=1&&n<=20&&m>=1&&m<=3)||(n===25&&m<=2)?{n,m}:null }
+function feldAusName(name){ const nm=String(name).toUpperCase().replace(/[\s_-]+/g,''); let x;
+  if(/^(M|MISS|OUT)/.test(nm)||nm==='0') return {n:0,m:0};
+  if(['DB','BULL','DBULL','D25','50','BULLSEYE','DOUBLEBULL','INNERBULL'].includes(nm)) return {n:25,m:2};
+  if(['SB','25','S25','OB','SBULL','OUTERBULL','SINGLEBULL'].includes(nm)) return {n:25,m:1};
+  if((x=nm.match(/^(S|D|T|SINGLE|DOUBLE|TRIPLE)(\d{1,2})$/))) return feldAusZahl(+x[2],{S:1,D:2,T:3}[x[1][0]]);
+  if((x=nm.match(/^(\d{1,2})$/))) return feldAusZahl(+x[1],1);
+  return null }
+function ringAusBett(bett){ const b=String(bett||'').toLowerCase(); return /triple/.test(b)?3:/double/.test(b)?2:/single/.test(b)?1:/out|miss/.test(b)?0:null }
+function bmFeldwert(o,namen){ for(const k of namen) if(o[k]!=null) return o[k]; return null }
+function feldAusBM(t){ const w=(t&&typeof t==='object')?t:{name:t}, seg=(w.segment&&typeof w.segment==='object')?w.segment:w;
+  const ring=bmFeldwert(seg,['multiplier']), zahl=bmFeldwert(seg,['number','segmentNumber','segment_number']);
+  let f=zahl==null?null:feldAusZahl(+zahl,ring!=null?+ring:ringAusBett(seg.bed));
+  const name=bmFeldwert(seg,['name','segmentName','segment_name'])??(typeof w.segment==='string'?w.segment:null);
+  if(!f&&name!=null) f=feldAusName(name);
+  const roh=w.failed===true?null:(w.coords??seg.coords??(w.coordsX!=null?{x:w.coordsX,y:w.coordsY}:null)), c=Array.isArray(roh)?{x:roh[0],y:roh[1]}:roh;
+  if(c&&Number.isFinite(c.x)&&Number.isFinite(c.y)){ const x=c.x*R.do, y=-c.y*R.do; if(!f) f=feldAusMm(x,y); f.x=x; f.y=y }
+  return f }
+function kam(led,text){ $('kamLed').className=led; $('kamTxt').textContent=window.ERK?ERK.beschrifte(led,text):text; if(window.ERK) ERK.kennzeichnen(led); $('kopfBm').hidden=+E().kam!==1 }
+// Wache für alle Eingänge: Nach Spielende, in der Statistik und im Startfenster zählt kein Wurf, keine Aufnahme und kein Ziehen; sage, Töne und Trainingsdaten laufen dann nicht.
+function wurfSperre(){ return spielVorbei?Sprache.t('SPIEL VORBEI'):!$('stat').hidden?Sprache.t('STATISTIK OFFEN'):$('setup').classList.contains('an')?Sprache.t('STARTFENSTER OFFEN'):'' }
+// Ziehen: Verarbeitung der Aufnahme. Nach einer Auto-Kalibrierung erst an deren Ende, und nur wenn der Spieler in der Zwischenzeit nichts geändert hat
+function frageWartet(){ const s=spiel(); return s.offen&&gesperrt&&!P().bot }
+function bmGezogen(){ const warte=wartenAufZiehen; wartenAufZiehen=false;
+  kalBeiZiehen(()=>{ if(frageWartet()){ frageOk(); return } if(warte){ ergebnisFertig(); return } if(!gesperrt&&!P().bot) aufnahmeEnde(true) },
+    ()=>[G,spiel().offen,gesperrt,spielVorbei,sitzung().wuerfe.length]) }
+// Fehlende Darts: Erkennt die externe Erkennung nur 1 oder 2 Darts einer Aufnahme und meldet dann „Takeout“, zählen die fehlenden Darts automatisch als MISS, dann endet die Aufnahme wie bei MISS. Keine Nachfrage; Korrektur über ZURÜCK bzw. die Korrektur der Aufnahme.
+// Kein Auffüllen bei 0 erkannten Darts (Board-Rauschen: kein Ziehen), voller Aufnahme, Bust, Checkout, Spielende, Bot, Online-Gegner und Auslosen. Gleicher Block in allen Seiten mit externer Erkennung (tests/fehlende-darts.test.mjs).
+function fehlLimit(){ return typeof aufnLimit==='function'?aufnLimit():3 }
+function fehlMoeglich(){ const a=G&&G.aufnahme;
+  if(!a||!kameraAktiv()||G.offen||G.bust||G.fertig||(typeof wartenAufZiehen!=='undefined'&&wartenAufZiehen)) return false;
+  if((typeof gesperrt!=='undefined'&&gesperrt)||(typeof spielVorbei!=='undefined'&&spielVorbei)||(typeof sieger!=='undefined'&&sieger)||(typeof AUSLOS!=='undefined'&&AUSLOS)||(typeof anwurfWartet!=='undefined'&&anwurfWartet)) return false;
+  const p=P(), lim=fehlLimit();
+  if(!p||p.bot||p.fern||p.raus||p.aus||a.length<1||a.length>=lim||(typeof spurZu==='function'&&spurZu(spur()))) return false;
+  return true }
+function fehlFuellen(){ if(!fehlMoeglich()) return; const a=G.aufnahme, lim=fehlLimit();
+  // Seiten mit aufnahmeEnde(fuellen) füllen selbst mit MISS; die anderen bekommen die MISS-Darts hier, bevor die Aufnahme endet
+  if(aufnahmeEnde.length===0) for(let i=lim-a.length;i>0;i--) dart({n:0,m:0}) }
+const bmGezogenOhneFuellen=bmGezogen; bmGezogen=function(){ if(typeof korrOffen!=='undefined'&&korrOffen) korrOk();   // Ziehen während der Korrektur gilt als OK
+  if(wurfSperre()){ if(typeof wartenAufZiehen!=='undefined') wartenAufZiehen=false; return } fehlFuellen(); bmGezogenOhneFuellen() };
+// Zahl der Würfe: Manche Versionen der externen Erkennung melden numThrows, andere nur die Liste throws
+function bmAnzahl(z){ const n=Number(z.numThrows); return Number.isFinite(n)&&n>=0?n:(Array.isArray(z.throws)?z.throws.length:0) }
+// Reset: „Manual reset“ (Zurücksetzen von Hand) nach 1-2 Darts ist kein Ziehen: Die Aufnahme bleibt offen, nichts wird als MISS aufgefüllt, derselbe Spieler wirft weiter. Ausnahme: Ein externer Watchdog löst bei hängendem Takeout ebenfalls „Manual reset“ aus; der Status davor ist dann Takeout (Pfeile sind gezogen), das gilt wie bisher als Ziehen.
+let bmVorStatus='';
+function bmResetOffen(z,vor){ return /reset/i.test(z.event||'')&&!/takeout/i.test(vor)&&fehlMoeglich() }
+// Erkennung steht: Bei 0-1 Bildern/s antwortet /api/state normal weiter, die Seite zeigte BEREIT. Darum alle BM_FPS_MS GET /api/state/stats ({"resolution":{..},"fps":29}, gesund 29-30, nach dem Start auch 16).
+// Regel wie bei einem externen Watchdog (Status Throw, fps < 5), aber vor dessen Eingriff nach 20 s: bei BM_FPS_TIEF_MS Dauer Warnung. Ohne Zahl (404, andere Quelle), im Takeout, bei veraltetem Zustand und während Kalibrierung/Dialog keine Warnung.
+const BM_FPS_MIN=5, BM_FPS_MS=5000, BM_FPS_TIEF_MS=8000;
+let bmLetzter=null, bmLetzterZeit=0, bmFpsTief=0, bmSteht=false, bmFpsLaeuft=false, bmFpsNaechste=0;
+// Zustände der Statusanzeige (Board). „Takeout“ = Status enthält takeout, aber nicht finished; „läuft“ = Status Takeout in progress / Takeout started.
+//  Status                        Würfe  Seite wartet aufs Ziehen   Anzeige / Verhalten
+//  Throw                         beliebig  –                       BEREIT (bei fps < 5 ERKENNUNG HÄNGT)
+//  Takeout, ein Dart erwartet    0      nein (kamWuerfe 0)         KURZ WARTEN (Hand oder Bewegung, noch kein Wurf; Ausbullen: nur in der Wurfphase)
+//  Takeout                       > 0    ja                         PFEILE ZIEHEN; läuft es über BM_TAKEOUT_HAENGT_MS, macht die Seite selbst weiter (bmTakeoutHaengt)
+//  Takeout finished              0      –                          BEREIT
+//  running=false                 –      –                          ERKENNUNG GESTOPPT
+// KURZ WARTEN und der 5-s-Fall schließen sich aus: Der erste gilt nur ohne wartendes Ziehen, der zweite nur mit.
+function bmTakeoutOffen(z){ return /takeout/i.test(z.status||'')&&!/finish/i.test(z.status||'') }
+function bmKurzWarten(z){ if(!z.running||!bmTakeoutOffen(z)||bmAnzahl(z)!==0||kamWuerfe>0) return false;
+  if(typeof AB!=='undefined'&&AB) return AB.phase==='wirft';
+  const v=f=>{ try{ return f() }catch(e){ return undefined } };
+  const ist=f=>v(f)===true;
+  return ist(()=>spielLaeuft)&&!v(()=>spielVorbei)&&!v(()=>gesperrt)&&!v(()=>wartenAufZiehen)&&!v(()=>anwurfWartet)&&!!$('stat').hidden&&!$('setup').classList.contains('an')&&!v(()=>P().bot||P().fern) }
+function bmAnzeige(z){ const wurf=/^throw$/i.test(z.status||''), steht=bmSteht&&wurf, kurz=bmKurzWarten(z); kam(z.running&&!steht&&!kurz?'an':'halb', !z.running?Sprache.t('ERKENNUNG GESTOPPT'):kurz?Sprache.t('KURZ WARTEN'):bmTakeoutOffen(z)?Sprache.t('PFEILE ZIEHEN'):/takeout/i.test(z.status||'')?Sprache.t('BEREIT'):steht?Sprache.t('ERKENNUNG HÄNGT'):Sprache.t('BEREIT')) }
+// Ziehen hängt (Board): Meldet das Board länger als BM_TAKEOUT_HAENGT_MS „Takeout in progress“ (oder „Takeout started“), während die Seite aufs Ziehen wartet, macht die Seite selbst weiter:
+// derselbe Weg wie ein echtes Ziehen (bmZustand mit 0 Würfen → bmGezogen), danach POST /api/reset, damit die Erkennung wieder frei ist. Das späte „Takeout finished“ zählt nicht noch einmal.
+// Reiner Status „Takeout“ (Pfeile stecken) bleibt unberührt: Der Spieler braucht dort beliebig lang zum Ziehen.
+const BM_TAKEOUT_HAENGT_MS=5000;
+let bmTakeoutTimer=0, bmTakeoutAuto=-1;   // Auto: -1 aus, sonst Zahl der Würfe, die das Board nach dem Eigenweiterschalten noch meldete
+function bmTakeoutLaeuft(z){ return !!z&&!!z.running&&/takeout.*(progress|start)/i.test(z.status||'')&&!/finish/i.test(z.status||'') }
+function bmTakeoutWartet(){ const v=f=>{ try{ return f() }catch(e){ return false } }; return kamWuerfe>0||v(()=>wartenAufZiehen)||v(()=>anwurfWartet) }
+function bmTakeoutPruefen(z){ const lauf=bmTakeoutLaeuft(z);
+  if(!lauf){ clearTimeout(bmTakeoutTimer); bmTakeoutTimer=0 } else if(!bmTakeoutTimer) bmTakeoutTimer=setTimeout(bmTakeoutHaengt,BM_TAKEOUT_HAENGT_MS);
+  if(bmTakeoutAuto<0) return false;
+  const n=Math.min(bmAnzahl(z),9);
+  if(n===0){ bmTakeoutAuto=-1; return false }
+  if(lauf) return true;   // Board meldet das alte Ziehen noch: nichts doppelt zählen
+  kamWuerfe=Math.min(n,bmTakeoutAuto); bmTakeoutAuto=-1; return false }
+function bmTakeoutHaengt(){ bmTakeoutTimer=0; const z=bmLetzter;
+  if(!bmTakeoutLaeuft(z)||Date.now()-bmLetzterZeit>=BM_TOT_MS||!bmTakeoutWartet()||(typeof AB!=='undefined'&&AB)) return;
+  const n=Math.min(bmAnzahl(z),9);
+  bmZustand(Object.assign({},z,{status:'Throw',event:'Takeout hängt',numThrows:0,throws:[]})); bmTakeoutAuto=n;
+  fetch('http://'+adresse()+'/api/reset',{method:'POST'}).catch(()=>{}) }
+function bmFpsMelden(fps){ const frisch=bmLetzter&&Date.now()-bmLetzterZeit<BM_TOT_MS, z=frisch?bmLetzter:null, war=bmSteht, belegt=typeof bmBelegt==='function'&&bmBelegt();
+  const tief=!!z&&!belegt&&!!z.running&&/^throw$/i.test(z.status||'')&&fps!==null&&fps<BM_FPS_MIN;
+  bmFpsTief=tief?(bmFpsTief||Date.now()):0; bmSteht=tief&&Date.now()-bmFpsTief>=BM_FPS_TIEF_MS; if(z&&war!==bmSteht) bmAnzeige(z) }
+function bmFpsPruefen(){ if(bmFpsLaeuft||Date.now()<bmFpsNaechste) return; bmFpsLaeuft=true; bmFpsNaechste=Date.now()+BM_FPS_MS; const c=new AbortController(), t=setTimeout(()=>c.abort(),BM_ABFRAGE_TIMEOUT_MS);
+  fetch('http://'+adresse()+'/api/state/stats',{cache:'no-store',signal:c.signal}).then(r=>r.ok?r.json():null).then(s=>({s})).catch(()=>null).then(a=>{ clearTimeout(t); bmFpsLaeuft=false; if(a) bmFpsMelden(a.s&&typeof a.s.fps==='number'&&Number.isFinite(a.s.fps)?a.s.fps:null) }) }   // Netzwerkfehler und Timeout (a=null) lassen den Zustand stehen; nur 404 oder fehlende Zahl setzen zurück
+function bmZustand(z){
+  const vorStatus=bmVorStatus; bmVorStatus=z.status||'';
+  bmLetzter=z; bmLetzterZeit=Date.now(); bmAnzeige(z);
+  if(bmTakeoutPruefen(z)) return;
+  const liste=Array.isArray(z.throws)?z.throws:[], n=Math.min(bmAnzahl(z),liste.length,9);   // numThrows kommt von außen (auch 1e9): nie über die gelieferten Würfe, nie über 9
+  if(n===0&&kamWuerfe>0&&bmResetOffen(z,vorStatus)){ kamWuerfe=0; return }   // Reset von Hand: Aufnahme bleibt offen, kein Ziehen (H5)
+  if(n<kamWuerfe){ kamWuerfe=n; if(n===0&&window.Konto) Konto.tempoFrei(sitzung().wuerfe); if(n===0) bmGezogen(); return }
+  // Belegt (Ruheprüfung, Kalibrierung, Dialog): Würfe bleiben offen, kamWuerfe zählt nicht weiter; die Warteanzeige liest sie nach dem Lauf nach (nachholen)
+  if(n>kamWuerfe){ for(let i=kamWuerfe;i<n;i++){ if(bmBelegt()) break; const f=feldAusBM(liste[i]); kamWuerfe=i+1; const sperre=wurfSperre(); if(sperre){ kam('halb',sperre); continue }
+      if(wartenAufZiehen) continue; if(f){ const tv=sitzung().wuerfe.length, tf=window.TD&&tdKopie(f); dart(f); window.TD&&tdWurf(i+1,tf,tv); window.Konto&&Konto.tempoWurf(sitzung().wuerfe,tv) } else kam('halb',Sprache.t('FELD UNBEKANNT {feld}, BITTE TIPPEN',{feld:String(JSON.stringify(liste[i])).slice(0,48)})) } } }
+// Zustand übernehmen; der erste nach dem Einschalten oder nach einem Ausfall der externen Erkennung setzt nur den Zählerstand (alte Pfeile zählen nicht)
+// Wartet die Seite aufs Ziehen und meldet der neue Prozess 0 Würfe (Neustart der externen Erkennung über boardPruefen), gilt das als Ziehen; sonst bliebe wartenAufZiehen für immer gesetzt
+function bmUebernehmen(z){ if(!bmBasis){ const zog=bmAnzahl(z)===0&&kamWuerfe>0&&typeof wartenAufZiehen!=='undefined'&&wartenAufZiehen; bmBasis=true; kamWuerfe=bmAnzahl(z); if(zog) bmGezogen() } bmZustand(z) }
+// Abfrage nur, wenn der WebSocket länger als BM_WS_STILL_MS keine 'state'-Nachricht lieferte; höchstens eine zugleich; überholte Antworten (neue WS-Nachricht währenddessen) verwerfen
+function bmAbfrage(){ if(!kameraAktiv()){ clearInterval(bmAbfrageTimer); bmAbfrageTimer=null; return }
+  const jetzt=Date.now(), sprung=jetzt-bmTakt>BM_SPRUNG_MS; bmTakt=jetzt; if(quelle&&(sprung||jetzt-bmLebt>BM_TOT_MS)){ bmNeuVerbinden(); return }
+  bmFpsPruefen();
+  if(bmAbfrageLaeuft||Date.now()-wsZeit<=BM_WS_STILL_MS) return;
+  bmAbfrageLaeuft=true; const c=new AbortController(), t=setTimeout(()=>c.abort(),BM_ABFRAGE_TIMEOUT_MS), nr=wsNr;
+  fetch('http://'+adresse()+'/api/state',{cache:'no-store',signal:c.signal}).then(r=>{ if(!r.ok) throw 0; bmLebt=Date.now(); return r.json() }).then(z=>{ if(nr===wsNr&&bmAbfrageTimer) bmUebernehmen(z) }).catch(()=>{}).finally(()=>{ clearTimeout(t); bmAbfrageLaeuft=false }) }
+// Neu verbinden (Nach dem Schlaf startete ein externer Watchdog die externe Erkennung neu, die Seite zeigte weiter BEREIT und zählte nichts mehr): Lebenszeichen ist jede WS-Nachricht
+// (auch motion_state) oder eine erfolgreiche HTTP-Abfrage. Fehlt beides länger als BM_TOT_MS, oder kam der Takt um BM_SPRUNG_MS zu spät (Rechner hat geschlafen), wird neu verbunden.
+// Der Zählerstand bleibt stehen, sonst gingen Würfe aus der Lücke verloren; ein echter Neustart der externen Erkennung zeigt sich durch numThrows < kamWuerfe (bmZustand).
+// Wahrscheinlichste Ursache des Fehlers war der hängende Kalibrier-fetch (laeuft/bmBelegt blieb gesetzt, alle Würfe übersprungen); das Neu-Verbinden ist die Absicherung.
+function bmNeuVerbinden(){ wsNr++; bmLebt=bmTakt=Date.now(); kam('halb',Sprache.t('VERBINDET NEU ...')); kameraStart() }
+// Ein neuer Verbindungsversuch lässt die laufende Abfrage und den Zählerstand stehen, sonst gingen Würfe zwischen zwei Versuchen verloren
+function kameraStart(){ if(quelle){ quelle.onclose=null; quelle.close(); quelle=null } clearTimeout(wsTimer);
+  if(!kameraAktiv()){ clearInterval(bmAbfrageTimer); bmAbfrageTimer=null; bmBasis=false; bmSteht=false; bmFpsTief=0; bmLetzter=null; kam('',boardDa===false?Sprache.t('ERKENNUNG NICHT GEFUNDEN'):Sprache.t('KAMERA AUS')); return }
+  if(!bmAbfrageTimer){ wsZeit=bmLebt=bmTakt=Date.now(); bmAbfrageTimer=setInterval(bmAbfrage,BM_ABFRAGE_MS) }
+  try{ quelle=new WebSocket('ws://'+adresse()+'/api/events'); bmLebt=Date.now() }catch(x){ if(!bmBasis) kam('aus',Sprache.t('KEIN BOARD')); return }   /* liefert die Abfrage schon Zustände, bleibt deren Anzeige stehen */
+  quelle.onopen=()=>{ boardDa=true; kam('halb',Sprache.t('VERBUNDEN')); fetch('http://'+adresse()+'/api/state').then(r=>r.json()).then(bmUebernehmen).catch(()=>{}) };
+  quelle.onmessage=e=>{ bmLebt=Date.now(); try{ const m=JSON.parse(e.data); if(m.type!=='state') return; wsZeit=Date.now(); wsNr++; bmUebernehmen(m.data) }catch(x){} };
+  quelle.onclose=()=>{ quelle=null; clearTimeout(wsTimer); kam('halb',Sprache.t('VERBINDET NEU ...')); wsTimer=setTimeout(boardPruefen,4000) }   /* nicht sofort neu verbinden: ein sofort scheiternder WebSocket würde sonst den HTTP-Rückfall bei jedem Neustart zurücksetzen */ }
+// Läuft die Erkennung? Alle 4 Sekunden prüfen, solange keine Verbindung besteht
+async function boardPruefen(){ clearTimeout(wsTimer); let da=false; if(window.ERK){ await ERK.waehle(); clearTimeout(wsTimer) }
+  try{ const c=new AbortController(), t=setTimeout(()=>c.abort(),1500); const r=await fetch('http://'+adresse()+'/api/state',{signal:c.signal}); clearTimeout(t); da=r.ok }catch(e){ da=false }
+  const vorher=boardDa; boardDa=da; boardAnzeige();
+  if(da&&!quelle&&+E().kam===1) kameraStart();
+  if(!da){ bmBasis=false; kam('aus',Sprache.t('ERKENNUNG NICHT GEFUNDEN')) }
+  if(!quelle) wsTimer=setTimeout(boardPruefen,4000);
+  if(vorher!==da&&$('setup').classList.contains('an')) setupZeigen() }
+function boardAnzeige(){ document.body.classList.toggle('ohneboard',boardDa===false) }
+// Erkennung steuern: Kalibrieren, Neustarten, Stoppen, Zurücksetzen, Oberfläche öffnen
+async function bmAufruf(methode,pfad,text){ kam('halb',text+' ...');
+  try{ const r=await fetch('http://'+adresse()+pfad,{method:methode}); if(!r.ok) throw new Error(r.status); kam('an',Sprache.t('BEREIT')) }catch(e){ kam('aus',Sprache.t('{text} FEHLGESCHLAGEN',{text})) } }
+let kalibrierScharf=null;
+$('bmKal').onclick=()=>{ const k=$('bmKal');
+  if(!kalibrierScharf){ k.classList.add('warnung'); k.querySelector('span').textContent=Sprache.t('WIRKLICH KALIBRIEREN?'); k.querySelector('small').textContent=Sprache.t('NOCHMAL TIPPEN'); kalibrierScharf=setTimeout(kalReset,5000); return }
+  kalReset(); einstZu(); bmAufruf('POST','/api/config/calibration/auto?distortion=true',Sprache.t('KALIBRIEREN')) };
+function kalReset(){ clearTimeout(kalibrierScharf); kalibrierScharf=null; const k=$('bmKal'); k.classList.remove('warnung'); k.querySelector('span').textContent=Sprache.t('KALIBRIEREN'); k.querySelector('small').textContent=Sprache.t('PFEILE VORHER ZIEHEN') }
+$('bmNeu').onclick=async()=>{ einstZu(); await bmAufruf('PUT','/api/stop',Sprache.t('NEUSTART')); await bmAufruf('PUT','/api/start',Sprache.t('NEUSTART')) };
+$('bmReset').onclick=()=>{ einstZu(); bmAufruf('POST','/api/reset',Sprache.t('ZURÜCKSETZEN')) };
+// Kopf: dieselben Abläufe wie in den Einstellungen, Kalibrieren also mit Rückfrage
+$('kopfKal').onclick=()=>$('bmKal').click(); $('kopfReset').onclick=()=>$('bmReset').click();
+// Sichtbarkeit schon beim Laden; erst nach dem ganzen Skript, weil E in manchen Spielen weiter unten steht
+document.addEventListener('DOMContentLoaded',()=>{ $('kopfBm').hidden=+E().kam!==1 });
+// Einstellungen-Fenster: Lautstärke, Erkennung steuern, Spiel verlassen
+function lautAnzeige(){ const r=$('eLaut'); r.value=E().laut; r.style.setProperty('--wert',E().laut+'%'); $('eLautW').textContent=+E().laut?E().laut:Sprache.t('AUS') }
+// Bot-Wurftempo wie in x01 (Konstanten 1:1): Schieberegler, Faktor 1 = bisherige Pause dieser Seite, 2,5 = REALISTISCH plus Streuung, bis 4; gilt ab dem nächsten Bot-Pfeil, gemerkt je Seite
+const BOT_ECHT_FAKTOR=2.5, BOT_ECHT_STREU_MS=700, BOT_TEMPO_MIN=1, BOT_TEMPO_MAX=4, BOT_TEMPO_SCHRITT=0.25, TEMPO_KEY='tj100darts.botTempo';
+const tempoWert=(t,std)=>{ if(t==='schnell') return BOT_TEMPO_MIN; if(t==='echt') return BOT_ECHT_FAKTOR; const n=typeof t==='number'||(typeof t==='string'&&t.trim()!=='')?Number(t):NaN;
+  return Number.isFinite(n)?Math.round(Math.min(BOT_TEMPO_MAX,Math.max(BOT_TEMPO_MIN,n))/BOT_TEMPO_SCHRITT)*BOT_TEMPO_SCHRITT:std };
+let botTempo=1; try{ botTempo=tempoWert(localStorage.getItem(TEMPO_KEY),1) }catch(e){}
+const botPause=ms=>{ const f=botTempo; return Math.round(ms*f+Math.random()*BOT_ECHT_STREU_MS*(f-1)/(BOT_ECHT_FAKTOR-1)) };
+const tempoText=f=>Sprache.zahl(f)+'×';
+function tempoZeigen(){ [[$('eTempo'),$('eTempoW')]].forEach(([r,w])=>{ r.min=BOT_TEMPO_MIN; r.max=BOT_TEMPO_MAX; r.step=BOT_TEMPO_SCHRITT; r.value=botTempo; r.style.setProperty('--wert',(botTempo-BOT_TEMPO_MIN)/(BOT_TEMPO_MAX-BOT_TEMPO_MIN)*100+'%'); w.textContent=tempoText(botTempo) }) }
+$('eTempo').oninput=e=>{ botTempo=tempoWert(e.target.value,botTempo); try{ localStorage.setItem(TEMPO_KEY,botTempo) }catch(x){} tempoZeigen() };
+function einstZeigen(){ lautAnzeige(); tempoZeigen(); $('bmOeffnen').href='http://'+adresse()+'/'; $('einst').classList.add('an') }
+function einstZu(){ kalReset(); $('einst').classList.remove('an') }
+$('btnEinst').onclick=einstZeigen; $('einstZu').onclick=einstZu;
+$('einst').onclick=e=>{ if(e.target.id==='einst') einstZu() };
+$('eLaut').oninput=e=>{ E().laut=+e.target.value; lautAnzeige(); try{ localStorage.setItem('tj121.laut',E().laut) }catch(x){} };
+$('eLaut').onchange=()=>{ audio(); plock() };
+$('eRaus').onclick=()=>{ einstZu(); if(window.verlassenFrage) verlassenFrage(statistikZeigen); else statistikZeigen() };
+
+// ---------- Statistik nach dem Spiel ----------
+const heat=$('heat'); let statTab='';
+const komma=v=>{ const d=(String(v).split('.')[1]||'').length; return Sprache.zahl(+v,{ minimumFractionDigits:d, maximumFractionDigits:d }) };
+function feldName(x){ return x.n===0?(x.nah?'M'+x.nah:'MISS'):txt(x) }
+function heatmap(w){
+  // Brett in Graustufen
+  heat.innerHTML=''; el('circle',{r:236,fill:'#0d0d0d'},heat); el('circle',{r:R.do,fill:'#161616'},heat);
+  ORDER.forEach((n,i)=>{ const a1=i*18-9,a2=a1+18,d=i%2===0; [[R.bo,R.ti],[R.to,R.di]].forEach(([a,b])=>sektor(heat,a,b,a1,a2,d?'#17191d':'#222'));
+    [[R.ti,R.to],[R.di,R.do]].forEach(([a,b])=>sektor(heat,a,b,a1,a2,d?'#262626':'#303030'));
+    const[x,y]=pol(203,i*18); const t=el('text',{x,y:y+10,'text-anchor':'middle','font-size':28,'font-family':'Barlow Condensed, Arial Narrow, sans-serif',fill:'#9a9a9a'},heat); t.textContent=n });
+  el('circle',{r:R.bo,fill:'#2a2a2a'},heat); el('circle',{r:R.bi,fill:'#3a3a3a'},heat);
+  const dr=el('g',{stroke:'#555','stroke-width':.7,fill:'none'},heat); [R.bi,R.bo,R.ti,R.to,R.di,R.do].forEach(r=>el('circle',{r},dr));
+  ORDER.forEach((n,i)=>{ const[x1,y1]=pol(R.bo,i*18-9),[x2,y2]=pol(R.do,i*18-9); el('line',{x1,y1,x2,y2},dr) });
+  // Klassische Heatmap: Dichte aufsummieren, dann blau-cyan-grün-gelb-orange-rot einfärben
+  const c=$('heatC'), g=c.getContext('2d'); g.clearRect(0,0,480,480); if(!w.length) return;
+  const roh=document.createElement('canvas'); roh.width=roh.height=480; const r=roh.getContext('2d');
+  w.forEach(x=>{ const gr=r.createRadialGradient(x.x+240,x.y+240,0,x.x+240,x.y+240,20); gr.addColorStop(0,'rgba(0,0,0,.32)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    r.fillStyle=gr; r.fillRect(x.x+220,x.y+220,40,40) });
+  const pal=document.createElement('canvas'); pal.width=256; pal.height=1; const pg=pal.getContext('2d'), lg=pg.createLinearGradient(0,0,256,0);
+  [[0,'#1446ff'],[.22,'#00d0ff'],[.45,'#2bff6a'],[.65,'#ffe600'],[.82,'#ff7a00'],[1,'#ff1a1a']].forEach(([o,f])=>lg.addColorStop(o,f)); pg.fillStyle=lg; pg.fillRect(0,0,256,1);
+  const P8=pg.getImageData(0,0,256,1).data, bild=r.getImageData(0,0,480,480), d=bild.data; let max=1;
+  for(let i=3;i<d.length;i+=4) if(d[i]>max) max=d[i];
+  for(let i=0;i<d.length;i+=4){ const a=d[i+3]; if(!a) continue; const k=Math.min(255,Math.round(a/max*255)), j=k*4;
+    d[i]=P8[j]; d[i+1]=P8[j+1]; d[i+2]=P8[j+2]; d[i+3]=Math.min(235,40+k*1.1) }
+  g.putImageData(bild,0,0) }
+function heatZiel(liste){ const g=el('g',{'pointer-events':'none'},heat); (liste||[]).forEach(f=>feldForm(g,f,'heatziel')) }
+// Linie im Verlauf (z. B. Average oder Punkte), bester Wert grün markiert
+function linie(werte){ const box=$('stKurveBox'); box.innerHTML=''; const k=document.createElementNS(NS,'svg'); k.setAttribute('viewBox','0 0 600 150'); k.setAttribute('preserveAspectRatio','none'); box.appendChild(k);
+  if(!werte.length) return; const lo=Math.min(0,...werte), hi=Math.max(1,...werte), X=i=>werte.length<2?300:12+i*(576/(werte.length-1)), Y=v=>140-(v-lo)/((hi-lo)||1)*125;
+  if(lo<0) el('line',{x1:0,x2:600,y1:Y(0),y2:Y(0),stroke:'#444','stroke-width':1,'vector-effect':'non-scaling-stroke'},k);
+  el('polyline',{points:werte.map((v,i)=>`${X(i)},${Y(v)}`).join(' '),fill:'none',stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke'},k);
+  const im=werte.indexOf(Math.max(...werte)); el('circle',{cx:X(im),cy:Y(werte[im]),r:4,fill:'#3ad16a','vector-effect':'non-scaling-stroke'},k) }
+function saeulen(teile){ const box=$('stKurveBox'), max=Math.max(1,...teile.map(x=>x[1]));
+  box.innerHTML=`<div class="verteilung" style="grid-template-columns:repeat(${teile.length},1fr)">${teile.map(([l,z,t],i)=>`<div><b>${t!=null?t:z}</b><i style="height:${Math.max(3,z/max*100)}%;animation-delay:${i*50}ms"></i><span>${l}</span></div>`).join('')}</div>` }
+function balkenListe(paare){ const max=Math.max(1,...paare.map(x=>x[1])); return paare.map(([l,n,t])=>`<div>${l}<span class="balken"><i style="width:${n/max*100}%"></i></span><span>${t!=null?t:n+'×'}</span></div>`).join('')||'<div><span>'+Sprache.t('Noch keine Würfe')+'</span></div>' }
+function topFelder(w){ const z={}; w.forEach(x=>{ const k=feldName(x); z[k]=(z[k]||0)+1 }); return Object.entries(z).sort((a,b)=>b[1]-a[1]) }
+function statHero(h){ $('stHero').innerHTML=h.map(([l,b,em,c,aus])=>`<div><small>${l}</small><b class="${c||''}"${aus?' data-t-aus':''}>${b}</b><em>${em}</em></div>`).join('') }
+function statZahlen(z){ $('stZahlen').innerHTML=z.map(([l,x,c],i)=>`<div class="st-zahl ${c||''}"><small>${l}</small><b style="animation-delay:${i*35}ms">${x}</b></div>`).join('') }
+function statRang(wer){ const rg=$('stRang');
+  if(!wer&&runde.length>1){ rg.hidden=false;
+    rg.innerHTML='<div class="st-lbl">'+Sprache.t('RANGLISTE')+'</div>'+rangfolge().map((x,i)=>`<div class="rg-zeile${i===0&&gegeneinander()?' erst':''}"><span class="pl">${i+1}</span><b data-t-aus>${esc(anzeigeName(x.name))}</b>${SPIEL.rangSpalten(pStat(x)).map(t=>`<span>${t}</span>`).join('')}</div>`).join('') }
+  else rg.hidden=true }
+function statSpieler(wer){ return wer?runde.find(p=>p.name===wer)||null:runde.length===1?runde[0]:null }
+function bestwert(wer){ const p=statSpieler(wer); return p&&!p.bot&&p.best&&p.best[SPIEL.bestKey()]!=null?p.best[SPIEL.bestKey()]:null }
+function statTabZeigen(wer){ statTab=wer; document.querySelectorAll('#stTabs button').forEach(b=>b.classList.toggle('an',b.dataset.wer===wer));
+  const st=sitzung(), alle=st.wuerfe.filter(x=>!wer||x.wer===wer), aufn=st.aufn.filter(x=>!wer||x.wer===wer), sp=statSpieler(wer);
+  SPIEL.statistik({ wer, alle, aufn, sp, ps:sp?pStat(sp):null }); statRang(wer);
+  heatmap(alle.filter(x=>!x.leer)); heatZiel(SPIEL.heatZiel?SPIEL.heatZiel():[]) }
+function statistikZeigen(){ const st=sitzung(), w=st.wuerfe;
+  if(!w.length){ (window.verlassenFrei&&verlassenFrei(),location.href=AUSWAHL); return }
+  meldungWeg(); korrAus();
+  const min=Math.max(1,Math.round((Date.now()-(st.start||Date.now()))/60000));
+  $('stUnter').textContent=Sprache.t('{namen}  ·  {min} MIN  ·  {darts} DARTS',{namen:runde.map(p=>anzeigeName(p.name).toUpperCase()).join(' & '),min,darts:w.length});
+  $('stTabs').innerHTML=`<button data-wer="" role="tab"><span>${Sprache.t('Gesamt')}</span></button>`+(runde.length>1?runde.map(p=>`<button data-wer="${esc(p.name)}" role="tab"><span data-t-aus>${esc(anzeigeName(p.name))}</span></button>`).join(''):'');
+  $('stWeiter').hidden=spielVorbei;
+  $('stat').hidden=false; statTabZeigen('') }
+$('stTabs').onclick=e=>{ const b=e.target.closest('button'); if(b) statTabZeigen(b.dataset.wer) };
+$('stWeiter').onclick=()=>{ $('stat').hidden=true };
+$('stNeu').onclick=()=>{ $('stat').hidden=true; setupZeigen() };
+
+$('kOk').onclick=()=>{ const k=korrNeu; korrFrageZu(); if(k) korrigieren(k.i,k.f) };
+$('kAb').onclick=()=>{ korrFrageZu(); korrAus(); zeigen() };
+$('korrDlg').onclick=e=>{ if(e.target.id==='korrDlg') $('kAb').click() };
+// ---------- Bedienung ----------
+$('btnMiss').onclick=()=>{ if(korrIdx>=0) korrigieren(korrIdx,{n:0,m:0}); else{ dart({n:0,m:0}) } };
+// Volle Aufnahme: ein zweiter Tipp auf das gewählte Feld hebt die Auswahl nicht auf, sonst zählt der nächste Tipp auf die Scheibe schon für die nächste Aufnahme
+$('wuerfe').onclick=e=>{ const w=e.target.closest('.wurf'); if(!w||gesperrt||!spielLaeuft||spielVorbei||P().bot) return; const i=[...$('wuerfe').children].indexOf(w);
+  if(korrIdx===i&&spiel().aufnahme.length>=3&&!spiel().offen) return;
+  if(!spiel().aufnahme[i]||korrIdx===i){ korrWahlAus(); zeigen(); return } korrIdx=i; document.body.classList.add('korrektur'); zeigen() };
+$('btnUndo').onclick=()=>{ if(spielLaeuft&&P().bot) return; zurueck() };
+$('erg').onclick=()=>{ if(gesperrt) ergebnisFertig() };
+// Hänger: Geht der erste Dart daneben und die Kamera erkennt ihn nicht, blieb „Aufnahme fertig“ bei leerer Aufnahme wirkungslos. Jetzt bucht der Knopf (nur beim eigenen Zug) drei Fehlwürfe und gibt weiter, ohne Rückfrage; ZURÜCK nimmt den letzten zurück. Nie automatisch beim Takeout: das Board meldet auch ohne Pfeile Takeouts.
+function weiterKnopf(){ const s=spiel(); if(spielLaeuft&&!(typeof spielVorbei!=='undefined'&&spielVorbei)&&!gesperrt&&!korrOffen&&!P().bot&&!P().fern&&!s.offen&&!s.aufnahme.length&&!s.bust&&!(typeof AUSLOS!=='undefined'&&AUSLOS)) for(let i=0;i<3;i++) dart({n:0,m:0});
+  aufnahmeEnde(true) }
+$('btnNext').onclick=()=>{ if(korrOffen) return korrOk(); if(!spielLaeuft||P().bot) return; if(gesperrt) ergebnisFertig(); else weiterKnopf() };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('setup').classList.contains('an')&&!/INPUT/.test(e.target.tagName)){ setupZu(); return }
+  if($('korrDlg').classList.contains('an')){ if(e.key==='Enter'){ e.preventDefault(); $('kOk').click() } else if(e.key==='Escape') $('kAb').click(); return }
+  if(e.key==='Escape'&&$('einst').classList.contains('an')){ einstZu(); return } if($('einst').classList.contains('an')||!$('stat').hidden||$('setup').classList.contains('an')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(!spielLaeuft||P().bot) return;
+  if(e.key==='Escape'){ if(korrIdx>=0){ korrWahlAus(); zeigen() } return }
+  if(korrOffen){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); korrOk() } return }
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(gesperrt) ergebnisFertig(); else weiterKnopf() } else if(e.key==='Backspace'){ e.preventDefault(); zurueck() } else if(e.key==='m'||e.key==='M'){ dart({n:0,m:0}) } });
+
+// ---------- Startfenster ----------
+const ichAus=new Set();   // eigener Spieler aus diesem Spiel genommen: nur im Speicher, nach dem Neuladen wieder da
+// ZUSAMMEN/GEGENEINANDER gibt es nur mit mindestens zwei Mitspielern, Menschen und Bots zusammen: allein gilt ZUSAMMEN (Einzelspiel ohne Sieger und ohne Mindestzahl), die Wahl kommt mit dem zweiten Spieler zurück
+let MODUS_MEHR=null;
+function erklText(){ return erklTeile(E().modus,D.mit.length+BOTS.length<2).join(' ') }   // allein gibt es kein Abwechseln und keinen Sieger
+function modusAnzahl(){ const n=D.mit.length+BOTS.length;
+  if(n<2){ if(E().modus!=='zusammen'){ MODUS_MEHR=E().modus; E().modus='zusammen' } } else if(MODUS_MEHR){ E().modus=MODUS_MEHR; MODUS_MEHR=null }
+  const m=$('sModus'); if(m&&m.parentElement) m.parentElement.hidden=n<2 }
+{ const speichernAlt=einstSpeichern; einstSpeichern=function(){ const m=E().modus; if(MODUS_MEHR) E().modus=MODUS_MEHR; try{ speichernAlt.apply(this,arguments) } finally{ E().modus=m } } }   // die Wahl für mehrere Spieler bleibt gespeichert, auch wenn gerade nur einer spielt
+function setupZeigen(){ modusAnzahl(); const schonOffen=$('setup').classList.contains('an'), bots=botsErlaubt(); botNamen();
+  $('sListe').innerHTML=D.profile.map((x,i)=>{ const eigen=typeof Konto!=='undefined'&&Konto.istEigen&&Konto.istEigen(x.name), fest=eigen||typeof Konto!=='undefined'&&!!Konto.kontoFuer&&!!Konto.kontoFuer(x.name);
+    if(ichAus.has(i)||!D.mit.includes(i)&&!eigen) return '';  // nur wer mitspielt (der eigene Spieler bleibt zum Zurückholen); frühere Spieler stehen nicht mehr als Vorschlag dazwischen
+    const mit=D.mit.includes(i), nr=mit?D.mit.indexOf(i)+1:'';
+    return `<div class="sp-zeile${mit?' mit':''}" data-i="${i}">
+      ${mit?`<span class="mitknopf">${nr}</span>`:`<button class="mitknopf" data-mit="${i}" aria-label="${Sprache.t('Mitspielen lassen')}">+</button>`}
+      <input class="sp-name${fest?' eigen':''}" data-name="${i}" value="${esc(anzeigeName(x.name))}" maxlength="24" autocomplete="off" spellcheck="false"${fest?` readonly aria-label="${Sprache.t('Name aus dem Konto')}" title="${Sprache.t('Name aus dem Konto, nicht änderbar')}"`:` aria-label="${Sprache.t('Name')}"`}>
+      <span></span><button class="bot-weg" type="button" data-ichweg="${i}" aria-label="${Sprache.t('Aus diesem Spiel nehmen')}">×</button>
+    </div>` }).join('')
+    +(bots?BOTS.map((b,j)=>`<div class="sp-zeile mit bot">
+      <span class="mitknopf">${D.mit.length+j+1}</span>
+      <div class="bot-name" data-t-aus>${esc(b.name)}</div>
+      <div class="sp-cp"><small>${Sprache.t('STÄRKE')}</small><button data-bot="${j}" data-d="-10" aria-label="${Sprache.t('Bot schwächer')}">−</button><b>Ø ${b.stufe}+</b><button data-bot="${j}" data-d="10" aria-label="${Sprache.t('Bot stärker')}">+</button></div>
+      <button class="bot-weg" data-botweg="${j}" aria-label="${Sprache.t('Bot entfernen')}">×</button>
+    </div>`).join(''):'');
+  if($('sModus')) segAn('#sModus','modus');
+  SPIEL.setup();
+  const n=teilnehmer();
+  const hinweis=n>8?Sprache.t('HÖCHSTENS 8 SPIELER'):MIT_MODUS&&E().modus==='gegen'&&n<2?Sprache.t('MINDESTENS 2 SPIELER ODER BOTS'):n<1?Sprache.t('MINDESTENS 1 SPIELER'):'';
+  $('sHinweis').textContent=hinweis; $('sLos').disabled=!!hinweis; $('sBot').disabled=D.mit.length+BOTS.length>=8;
+  const k=$('sKam'); k.setAttribute('aria-checked',kameraAktiv()?'true':'false'); k.disabled=boardDa===false;
+  k.querySelector('span').textContent=boardDa===false?Sprache.t('ERKENNUNG LÄUFT NICHT, EINTRAGEN PER TIPPEN'):Sprache.t('KAMERA-ERKENNUNG AUF DIESEM PC');
+  $('sListe').classList.toggle('rein',!schonOffen);
+  $('setup').classList.add('an') }
+function segAn(sel,k){ document.querySelectorAll(sel+' button').forEach(b=>b.classList.toggle('an',String(b.dataset.v)===String(E()[k]))) }
+function segWahl(sel,k){ document.querySelectorAll(sel+' button').forEach(b=>b.onclick=()=>{ E()[k]=typeof VOREIN[k]==='number'?+b.dataset.v:b.dataset.v; einstSpeichern(); setupZeigen() }) }
+Object.keys(ERLAUBT).forEach(k=>{ const id='#s'+k[0].toUpperCase()+k.slice(1); if(document.querySelector(id)&&document.querySelector(id).classList.contains('segmente')) segWahl(id,k) });
+$('sListe').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.ichweg!=null){ const i=+b.dataset.ichweg; D.mit=D.mit.filter(x=>x!==i); ichAus.add(i); speichern(); setupZeigen(); return }
+  if(b.dataset.mit!=null){ const i=+b.dataset.mit; if(D.mit.includes(i)) D.mit=D.mit.filter(x=>x!==i); else if(teilnehmer()<8) D.mit=D.mit.concat(i); speichern(); setupZeigen() }
+  else if(b.dataset.bot!=null){ const x=BOTS[+b.dataset.bot]; x.stufe=Math.min(120,Math.max(20,x.stufe+(+b.dataset.d))); setupZeigen() }
+  else if(b.dataset.botweg!=null){ BOTS.splice(+b.dataset.botweg,1); setupZeigen() } };
+$('sListe').oninput=e=>{ const i=e.target.dataset.name; if(i==null||e.target.readOnly) return; D.profile[+i].name=e.target.value.slice(0,24); speichern() };
+$('sListe').addEventListener('focusout',e=>{ const i=e.target.dataset.name; if(i==null||e.target.readOnly) return; if(!e.target.value.trim()){ D.profile[+i].name='Spieler '+(+i+1); setupZeigen() } speichern() });
+$('sListe').onkeydown=e=>{ if(e.key==='Enter'&&e.target.dataset.name!=null) e.target.blur() };
+// Neues Profil: ohne Namen „Spieler n“, mit Namen der Mitspieler mit Konto (siehe assets/spieler-neu.js)
+function profilNeu(name){ D.profile.push(neuesProfil(name||'Spieler '+(D.profile.length+1))); if(teilnehmer()<8) D.mit.push(D.profile.length-1); speichern(); setupZeigen();
+  const f=document.querySelector(`[data-name="${D.profile.length-1}"]`); if(f){ f.focus(); f.select() } }
+$('sNeu').onclick=()=>SpielerNeu.oeffnen({ ohneKonto:()=>profilNeu(), mitKonto:(n,k)=>profilNeu(Konto.gastProfil(n,k,D.profile.map(p=>p.name))) });
+$('sBot').onclick=()=>{ if(D.mit.length+BOTS.length>=8) return; if(MIT_MODUS&&E().modus!=='gegen'){ E().modus='gegen'; einstSpeichern() } BOTS.push(neuerBot(50)); setupZeigen() };
+$('sKam').onclick=()=>{ if(boardDa===false) return; E().kam=+E().kam===1?0:1; setupZeigen(); kameraStart() };
+function setupZu(){ if(spielLaeuft&&!spielVorbei) $('setup').classList.remove('an'); else (window.verlassenFrei&&verlassenFrei(),location.href=AUSWAHL) }
+$('setupZu').onclick=setupZu;
+// Trainingsdaten: Haken sind schmal und dürfen das Spiel nie stören (try/catch). Spieler mit Konto und Einwilligung: Bilder je erkanntem Dart, Upload am Aufnahme-Ende
+const tdSpieler=p=>({ name:p.name, konto:p.bot||p.fern?null:Konto.kontoFuer(p.name), eigen:!!Konto.istEigen(p.name), bot:!!p.bot, fern:!!p.fern });
+const tdKopie=f=>f?{ n:f.n, m:f.m, x:f.x, y:f.y }:null;
+function tdWurf(n,f,vor){ try{ if(window.TD&&f&&sitzung().wuerfe.length>vor) TD.wurf(tdSpieler(P()),n,spiel().aufnahme.length-1,f) }catch(e){} }
+function tdEnde(p,aufnahme){ try{ if(window.TD) TD.ende(tdSpieler(p),aufnahme.slice()) }catch(e){} }
+function tdAnzeigen(){ try{ if(window.TD) TD.anzeigen() }catch(e){} }
+function tdStart(){ try{ if(window.TD&&window.Konto) TD.start({ adresse, boardOk:()=>!!bmBasis&&boardDa!==false&&+E().kam===1, spieler:()=>spielLaeuft?runde.map(tdSpieler):[], anzeige:[$('kopfTd'),$('kopfTdTr')] }) }catch(e){} }
+tdStart();
+// Erkennungsquelle (assets/erkennung.js): Wechsel nur zwischen Spielen oder bei Verlust, nie mitten in einer Aufnahme; neu() verbindet nach einem Wechsel zwischen Spielen neu
+if(window.ERK) ERK.start({ zustand:()=>({ laeuft:spielLaeuft&&!(typeof spielVorbei!=='undefined'&&spielVorbei)&&!(typeof sieger!=='undefined'&&sieger), verbunden:!!bmBasis&&boardDa===true, wuerfe:kamWuerfe }),
+  neu:()=>{ wsNr++; bmBasis=false; kamWuerfe=0; boardDa=null; kam('halb',Sprache.t('VERBINDET NEU ...')); kameraStart() } });
+{ const kamOhneTd=kam, boardOhneTd=boardAnzeige; kam=function(){ kamOhneTd.apply(this,arguments); tdAnzeigen() }; boardAnzeige=function(){ boardOhneTd.apply(this,arguments); tdAnzeigen() } }   // Board-Status ändert sich: Punkt neu bewerten
+function spielStarten(){ botNamen(); endeTimer.forEach(clearTimeout); endeTimer=[];
+  runde=D.mit.map(i=>D.profile[i]).concat(botsErlaubt()?BOTS.slice():[]); runde.forEach(p=>{ if(!p.bot&&!p.name.trim()) p.name='Spieler' });
+  spielLaeuft=true; spielVorbei=false; gesperrt=false; PS.clear(); SITZ=neueSitzung(); if(window.TD) TD.matchStart(); dranIdx=0; rundeNr=1; UNDO=[]; wartenAufZiehen=false; G=neueAufnahme(); korrAus(); meldungWeg();
+  if(SPIEL.start) SPIEL.start();
+  $('setup').classList.remove('an'); $('stat').hidden=true; speichern(); einstSpeichern(); zeigen(); nameWechsel(); sage('Game on!');
+  botNaechste=Date.now()+botPause(SPIEL.neueRunde?2300:1200); if(SPIEL.neueRunde) SPIEL.neueRunde() }
+$('sLos').onclick=()=>{ if($('sLos').disabled) return; audio(); spielStarten() };
+
+// ---------- Bots werfen selbst ----------
+setInterval(()=>{ if(!spielLaeuft||spielVorbei||$('setup').classList.contains('an')||!$('stat').hidden||$('einst').classList.contains('an')||bmBelegt()||$('korrDlg').classList.contains('an')) return;
+  const vd=document.getElementById('verlDlg'); if(vd&&vd.classList.contains('an')) return;
+  const p=P(); if(!p||!p.bot||Date.now()<botNaechste) return; const s=spiel();
+  if(gesperrt){ ergebnisFertig(); return }
+  if(s.fertig||s.aufnahme.length>=aufnLimit()){ aufnahmeEnde(true); return }
+  const z=SPIEL.botZiel(p), pt=botWurf(z,p.stufe), f=feldAusMm(pt.x,pt.y); f.x=pt.x; f.y=pt.y;
+  botWirft=true; try{ dart(f) }finally{ botWirft=false } botNaechste=Date.now()+botPause(spiel().fertig?1500:900) },200);
+
+// Vorschau für Screenshots: ?demo=setup, spiel, ende, statistik. Speichert nichts.
+{ const demo=new URLSearchParams(location.search).get('demo');
+  if(demo){ speichern=function(){}; einstSpeichern=function(){};
+    D={ mit:[0,1], profile:[neuesProfil('Alex'),neuesProfil('Lena')] };
+    DEMO.vor(demo);
+    if(demo==='setup'){ runde=[]; zeigen(); setupZeigen() }
+    else { spielStarten(); endeTimer.forEach(clearTimeout); endeTimer=[]; meldungWeg();
+      const wurf=()=>{ const p=P(), z=SPIEL.botZiel(p), pt=botWurf(z,p.bot?p.stufe:DEMO.stufe), f=feldAusMm(pt.x,pt.y); f.x=pt.x; f.y=pt.y; dart(f) };
+      botWirft=true;
+      try{ if(demo==='statistik'){ let n=0; while(!spielVorbei&&n++<3000) wurf() }
+        else { const n=DEMO.darts(demo); for(let i=0;i<n&&!spielVorbei;i++) wurf(); if(DEMO.danach) DEMO.danach(demo) } }finally{ botWirft=false }
+      botNaechste=Date.now()+3600000;
+      if(demo==='statistik'){ endeTimer.forEach(clearTimeout); endeTimer=[]; meldungWeg(); sitzung().start=Date.now()-24*60000; statistikZeigen() }
+      else if(demo==='spiel'){ endeTimer.forEach(clearTimeout); endeTimer=[]; meldungWeg(); zeigen() } } }
+  else { runde=D.mit.map(i=>D.profile[i]); zeigen(); setupZeigen() } }
+boardPruefen();
+
+// ---------- Verlassen absichern: Logo-Klick fragt nach, Neuladen/Schließen zeigt die Browser-Abfrage ----------
+(function(){
+  let frei=false;
+  const aktiv=()=>{ const s=document.getElementById('setup'), st=document.getElementById('stat'); return !frei&&!!s&&!s.classList.contains('an')&&(!st||st.hidden) };
+  window.addEventListener('beforeunload',e=>{ if(aktiv()){ e.preventDefault(); e.returnValue='' } });
+  const dlg=document.createElement('div'); dlg.className='schleier'; dlg.id='verlDlg';
+  dlg.innerHTML='<div class="dialog klein" role="dialog" aria-labelledby="verlTitel"><div class="titel kurz"><h2 id="verlTitel">'+Sprache.t('<span>Spiel</span> verlassen?')+'</h2></div>'+
+    '<div class="inhalt"><p class="v-text">'+Sprache.t('Das laufende Spiel wird beendet. Namen und Bestwerte bleiben gespeichert, der Spielstand dieser Runde geht verloren.')+'</p>'+
+    '<div class="v-knoepfe"><button type="button" id="verlNein">'+Sprache.t('WEITERSPIELEN')+'</button><button type="button" class="rot" id="verlJa">'+Sprache.t('VERLASSEN')+'</button></div></div></div>';
+  document.body.appendChild(dlg);
+  let ziel='./', aktion=null;
+  const zu=()=>{ dlg.classList.remove('an'); aktion=null };
+  window.verlassenFrage=cb=>{ aktion=cb||null; ziel=AUSWAHL; dlg.classList.add('an'); document.getElementById('verlNein').focus() };
+  window.verlassenFrei=()=>{ frei=true };
+  document.getElementById('verlNein').onclick=zu;
+  document.getElementById('verlJa').onclick=()=>{ frei=true; const a=aktion; dlg.classList.remove('an'); aktion=null; if(a){ frei=false; a() } else location.href=ziel };
+  dlg.addEventListener('click',e=>{ if(e.target===dlg) zu() });
+  document.addEventListener('keydown',e=>{ if(dlg.classList.contains('an')){ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); zu() } else if(e.key==='Enter'){ e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('verlJa').click() } } },true);
+  const logo=document.querySelector('.kopfleiste .logo');
+  if(logo) logo.addEventListener('click',e=>{ if(!aktiv()) return; e.preventDefault(); ziel=logo.getAttribute('href')||'./'; dlg.classList.add('an'); document.getElementById('verlNein').focus() });
+  // Absichtliches Verlassen über Statistik/Auswahl-Links nicht abfragen
+  document.addEventListener('click',e=>{ const a=e.target.closest('a[href]'); if(a&&a!==logo&&!a.target) frei=true },true);
+})();
+
+// Spielfläche einblenden, sobald das Spiel startet
+{ const los=document.getElementById('sLos'); if(los) los.addEventListener('click',()=>{ if(!los.disabled) document.documentElement.classList.remove('vorstart') }) }
+
+// Erkennung steuern mit Rückfrage und Warteanzeige (Kalibrieren, Neustart)
+(()=>{ const d=document.createElement('div'); d.className='schleier'; d.id='bmDlg';
+  d.innerHTML='<div class="dialog klein" role="dialog" aria-labelledby="bmTitel"><div class="titel kurz"><h2 id="bmTitel"></h2></div>'+
+    '<div class="inhalt"><div class="bm-warte" hidden><i></i></div><p class="v-text" id="bmText"></p>'+
+    '<div class="v-knoepfe" id="bmKnoepfe"><button type="button" id="bmNein">ABBRECHEN</button><button type="button" class="rot" id="bmJa"></button></div></div></div>';
+  document.body.appendChild(d);
+  const ka=document.createElement('div'); ka.className='kal-anzeige'; ka.id='kalAnzeige'; ka.hidden=true;
+  ka.innerHTML='<div class="kal-box" role="alert"><span class="kal-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></span><span class="kal-text">'+Sprache.t('KALIBRIERT – NICHT WERFEN')+'</span></div>';
+  document.body.appendChild(ka);
+  const q=id=>d.querySelector('#'+id), warteEl=d.querySelector('.bm-warte'); let laeuft=false, aktion=null, zuTimer=null, haltBis=0;
+  // Statuszeile oben rechts: solange eine Kalibrierung läuft (und kurz danach), überschreibt kein Kamera-Ereignis den Text
+  const stat=kam; kam=function(led,text){ if(laeuft||Date.now()<haltBis) return; stat(led,text) };
+  const AKT={
+    kal:{ titel:Sprache.t('<span>Kalibrieren</span>?'), text:Sprache.t('Bitte vorher alle Pfeile aus dem Board ziehen. Die Kameras werden neu ausgerichtet, das dauert einen Moment.'), knopf:Sprache.t('KALIBRIEREN'), warte:Sprache.t('<span>Kalibriert</span> ...'), schritte:[['POST','/api/config/calibration/auto?distortion=true']] },
+    neu:{ titel:Sprache.t('<span>Neu</span> starten?'), text:Sprache.t('Die Erkennung wird gestoppt und wieder gestartet. Das dauert ein paar Sekunden.'), knopf:Sprache.t('NEU STARTEN'), warte:Sprache.t('<span>Startet</span> neu ...'), schritte:[['PUT','/api/stop'],['PUT','/api/start']] } };
+  const zu=()=>{ if(laeuft) return; clearTimeout(zuTimer); d.classList.remove('an'); aktion=null };
+  const zeige=art=>{ aktion=AKT[art]; clearTimeout(zuTimer); q('bmTitel').innerHTML=aktion.titel; q('bmText').textContent=aktion.text;
+    q('bmJa').textContent=aktion.knopf; q('bmJa').hidden=false; q('bmNein').textContent='ABBRECHEN'; q('bmKnoepfe').hidden=false; warteEl.hidden=true;
+    d.classList.add('an'); q('bmNein').focus() };
+  const warte=ms=>new Promise(r=>setTimeout(r,ms));
+  // Abbruch nach KAL_HTTP_MS: Ein Neustart der externen Erkennung mitten im Lauf ließ fetch ohne Antwort hängen, laeuft blieb gesetzt und bmZustand übersprang jeden Wurf
+  // Zustandsabfragen 5 s; die Schritte (Kalibrier-POST antwortet erst nach „Calibration finished“, PUT stop/start) 60 s: fängt Hänger nach einem Erkennungs-Neustart ab, bricht eine echte Kalibrierung nicht ab
+  const KAL_HTTP_MS=5000, KAL_SCHRITT_MS=60000, hole=(opt,pfad,ms=KAL_HTTP_MS)=>{ const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms); return fetch('http://'+adresse()+pfad,{...opt,signal:ac.signal}).finally(()=>clearTimeout(t)) };
+  async function bereit(maxMs){ const ende=Date.now()+maxMs; while(Date.now()<ende){
+      try{ const z=await (await hole({cache:'no-store'},'/api/state')).json(); if(z&&z.running) return true }catch(e){} await warte(1000) } return false }
+  async function schritte(a){ laeuft=true; let ok=true;
+    try{ for(const [m,p] of a.schritte){ const r=await hole({method:m},p,KAL_SCHRITT_MS); if(!r.ok) throw new Error(r.status); await warte(700) } ok=await bereit(60000) }catch(e){ ok=false }
+    laeuft=false; return ok }
+  async function los(){ const a=aktion; if(!a||laeuft) return;
+    q('bmTitel').innerHTML=a.warte; q('bmText').textContent=Sprache.t('Bitte warten und nicht werfen.'); q('bmKnoepfe').hidden=true; warteEl.hidden=false; stat('halb',a.knopf+' ...');
+    const ok=await schritte(a); warteEl.hidden=true;
+    if(ok){ stat('an','BEREIT'); q('bmTitel').innerHTML=Sprache.t('<span>Fertig</span>.'); q('bmText').textContent=Sprache.t('Die Erkennung ist wieder bereit.'); zuTimer=setTimeout(zu,1300) }
+    else{ stat('aus',Sprache.t('{text} FEHLGESCHLAGEN',{text:a.knopf})); q('bmTitel').innerHTML=Sprache.t('<span>Hat nicht</span> geklappt.');
+      q('bmText').textContent=Sprache.t('Die Erkennung hat nicht rechtzeitig geantwortet. Bitte nochmal versuchen oder in der externen Erkennung nachsehen.');
+      q('bmKnoepfe').hidden=false; q('bmJa').hidden=true; q('bmNein').textContent='SCHLIESSEN'; q('bmNein').focus() } }
+  // Ruheprüfung vor jeder Auto-Kalibrierung (Beobachtung: Kalibrierung bei steckenden Pfeilen, Hand im Bild oder nach einem Reset, danach hing der Takeout):
+  // Kalibriert wird erst, wenn die Erkennung KAL_RUHE_MS am Stück im Zustand „Throw“ ohne Würfe ist, höchstens KAL_RUHE_MAX_MS lang. Sonst bleibt die Kalibrierung aus.
+  const KAL_RUHE_MS=3000, KAL_RUHE_MAX_MS=10000, KAL_TAKT_MS=500, KAL_LESEN_MS=2000;
+  async function boardZustand(){ const ac=new AbortController(), t=setTimeout(()=>ac.abort(),KAL_LESEN_MS);
+    try{ return await (await fetch('http://'+adresse()+'/api/state',{cache:'no-store',signal:ac.signal})).json() }catch(e){ return null } finally{ clearTimeout(t) } }
+  // Liefert 'ruhig', 'unruhig' (Wurf, Takeout hängt, nicht erreichbar) oder 'reset'. Kalibriert wird nur nach einem echten Takeout: Ein Reset
+  // (Watchdog, ZURÜCKSETZEN) lässt Pfeile stecken oder eine Hand im Bild; sein Ereignis steht schon im ersten Zustand, dann bleibt alles still.
+  async function ruhig(){ const ende=Date.now()+KAL_RUHE_MAX_MS; let seit=null, erst=true;
+    for(;;){ const z=await boardZustand(); if(!z) return 'unruhig';
+      if(erst){ erst=false; if(/reset/i.test(z.event||'')) return 'reset'; stat('halb',Sprache.t('KALIBRIERT GLEICH ...')) }
+      if(bmAnzahl(z)>0) return 'unruhig';
+      if(/^throw$/i.test(z.status||'')){ if(seit===null) seit=Date.now(); if(Date.now()-seit>=KAL_RUHE_MS) return 'ruhig' } else seit=null;
+      if(Date.now()>=ende) return 'unruhig';
+      await warte(KAL_TAKT_MS) } }
+  // Fällt ein Wurf während der Ruheprüfung, lässt bmZustand ihn offen (die Seite ist belegt). Nach dem Lauf Zustand neu lesen und verarbeiten, sonst ginge der Dart verloren.
+  // Wurde kalibriert, steht numThrows bei 0: nichts wird doppelt gezählt; ein Stand unter kamWuerfe läuft wie sonst über bmGezogen (ohne Merker, also ohne neue Kalibrierung).
+  const nachholen=async()=>{ if(bmBelegt()) return; const z=await boardZustand(); if(z&&!bmBelegt()) bmZustand(z) };
+  // Automatische Kalibrierung: kein Dialog, nur die Statuszeile oben rechts. Liefert das Ende des Laufs, null wenn schon etwas läuft.
+  // Einziger Aufrufer ist kalBeiZiehen, also nur direkt nach dem Ziehen der Pfeile. Nicht bei SPIEL STARTEN (Beobachtung: Kalibrierung 26 s nach
+  // „Takeout finished“ am Spielstart brachte Phantom-Takeouts mit Würfe 0 und ca. 45 s ohne Erkennung; die vier Läufe direkt nach dem Ziehen liefen sauber).
+  // Die Ruheprüfung belegt die Seite wie die Kalibrierung selbst (laeuft), damit sich Ablauf und Bot-Sperre nicht ändern.
+  // Banner „KALIBRIERT – NICHT WERFEN“: steht von Beginn der Ruheprüfung bis zum Ende der Kalibrierschritte, auch bei ausgelassen und fehlgeschlagen (finally). Kein Dialog, keine Knöpfe; Stil in assets/vollbild.css.
+  const autoKal=()=>{ if(laeuft||d.classList.contains('an')) return null;
+    laeuft=true; ka.hidden=false;
+    return (async()=>{ try{ const r=await ruhig().catch(()=>'unruhig'); laeuft=false;
+      if(r==='reset') return;
+      if(r==='unruhig'){ haltBis=Date.now()+2500; stat('halb',Sprache.t('KALIBRIEREN AUSGELASSEN')); return }
+      stat('halb',Sprache.t('KALIBRIERT ...')); const ok=await schritte(AKT.kal);
+      haltBis=Date.now()+2500; // das Ergebnis bleibt stehen, auch wenn nachholen() gleich den Board-Zustand meldet
+      if(ok) stat('an','BEREIT'); else stat('aus',Sprache.t('KALIBRIEREN FEHLGESCHLAGEN')) } finally{ laeuft=false; ka.hidden=true } })() };
+  window.autoKalibrieren=autoKal;
+  // Dialog offen oder Kalibrierung läuft: Kamera-Würfe zählen nicht, Bots werfen nicht
+  window.bmBelegt=()=>laeuft||d.classList.contains('an');
+  // Nach jedem Leg und nach Korrektur kalibrieren, sobald die Pfeile gezogen sind (Takeout); nie sofort und nie bei SPIEL STARTEN
+  // Automatische Kalibrierung aus: Sie setzte am Board alle drei Kameras auf Standardpunkte, danach endloses „Pfeile ziehen“.
+  // Der Ablauf bleibt erhalten und getestet; einschalten nur über window.AUTO_KAL=true. Kalibrieren geht weiter von Hand im Menü.
+  let kalNachZiehen=false; window.kalVormerken=()=>{ if(window.AUTO_KAL===true) kalNachZiehen=true };
+  // Beim Ziehen: Ist vorgemerkt und das Board bereit, startet die Ruheprüfung und danach die Kalibrierung. Die Zieh-Verarbeitung der Seite (weiter) läuft erst an ihrem Ende,
+  // und nur wenn zustand() unverändert ist (der Spieler hat nicht selbst bestätigt oder getippt, sonst liefe sie doppelt). Der Merker ist danach immer gelöscht.
+  window.kalBeiZiehen=(weiter,zustand)=>{ const lauf=kalNachZiehen&&boardDa===true&&kameraAktiv()?autoKal():null; kalNachZiehen=false;
+    const fertig=()=>{ if(weiter) weiter(); kalNachZiehen=false };
+    if(!lauf){ fertig(); return }
+    const vorher=zustand?zustand():[];
+    lauf.then(()=>{ const jetzt=zustand?zustand():[]; if(jetzt.length===vorher.length&&jetzt.every((x,i)=>x===vorher[i])) fertig(); else kalNachZiehen=false; nachholen() }) };
+  q('bmNein').onclick=zu; q('bmJa').onclick=los; d.addEventListener('click',e=>{ if(e.target===d) zu() });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&d.classList.contains('an')){ e.stopPropagation(); zu() } },true);
+  const kal=document.getElementById('bmKal'), neu=document.getElementById('bmNeu');
+  if(kal) kal.onclick=()=>{ einstZu(); zeige('kal') };
+  if(neu) neu.onclick=()=>{ einstZu(); zeige('neu') };
+})();
+// Checkout-Leiste nur zeigen, wenn es für die übrigen Darts einen Checkout-Weg gibt
+{ const co=document.getElementById('co'), weg=co&&co.closest('.weg');
+  if(weg){ const pruef=()=>{ weg.classList.toggle('leer',!co.querySelector('span')) };   // Textvergleiche auf „DOPPEL TREFFEN“/„NÄCHSTE AUFNAHME“ entfallen: beide Texte stehen auf diesen Seiten nie in der Leiste (nur x01), und übersetzter Text bliebe unvergleichbar
+    new MutationObserver(pruef).observe(co,{childList:true,subtree:true,characterData:true}); pruef() } }
+
+// Score-Band mit KORRIGIEREN und OK: auch bei normalen Aufnahmen korrigieren, solange die Pfeile stecken
+{ const orig=meldung;
+  meldung=function(art,titel,text,ms){ orig.apply(this,arguments);
+    if((art==='aufn'||art==='maxi')&&ms===0){ const b=document.getElementById('ergBand'); if(!b||b.querySelector('.aufn-frage')) return;
+      b.insertAdjacentHTML('beforeend','<div class="frage aufn-frage"><button type="button" class="a-korr">'+Sprache.t('KORRIGIEREN')+'</button><button type="button" class="ja a-ok">'+Sprache.t('OK')+'</button></div>');
+      b.querySelector('.a-korr').onclick=e=>{ e.stopPropagation(); meldungWeg();
+        const slots=[...document.querySelectorAll('#wuerfe .wurf')], voll=slots.filter(w=>{ const x=w.querySelector('b'); return x&&x.textContent.trim() });
+        if(voll.length) voll[voll.length-1].click() };
+      b.querySelector('.a-ok').onclick=e=>{ e.stopPropagation(); const n=document.getElementById('btnNext'); if(n) n.click(); else meldungWeg() } } } }
+// Lautstärke: Symbol antippen schaltet stumm und wieder auf den vorherigen Wert
+{ const r=document.getElementById('eLaut'), regler=r&&r.closest('.regler'), ico=regler&&regler.querySelector('svg');
+  if(ico){ let vorher=+E().laut||100; ico.setAttribute('role','button'); ico.setAttribute('tabindex','0'); ico.setAttribute('aria-label',Sprache.t('Ton aus oder an'));
+    const pfadAn=ico.innerHTML, pfadAus='<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>';
+    const zeichne=()=>{ const aus=!+E().laut; regler.classList.toggle('stumm',aus); ico.innerHTML=aus?pfadAus:pfadAn };
+    const orig=lautAnzeige; lautAnzeige=function(){ orig.apply(this,arguments); zeichne() };
+    const umschalten=()=>{ if(+E().laut>0){ vorher=+E().laut; E().laut=0 } else E().laut=vorher||100;
+      try{ localStorage.setItem('tj121.laut',E().laut) }catch(x){} lautAnzeige(); if(+E().laut){ try{ audio(); plock() }catch(x){} } };
+    ico.addEventListener('click',umschalten); ico.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); umschalten() } });
+    zeichne() } }
+
+// anzahl als Regler 10 bis 300 in 10er-Schritten
+{ const r=document.getElementById('sAnzahlR'), w=document.getElementById('sAnzahlW'), x=document.getElementById('sAnzahlX'), xk=x&&x.querySelector('button');
+  const merken=()=>{ try{ if(typeof einstSpeichern==='function') einstSpeichern(); else if(typeof einstMerken==='function') einstMerken() }catch(e){} };
+  const sync=()=>{ const v=+E().anzahl, aus=!!xk&&String(E().anzahl)==='', z=aus?(+r.value||10):v;
+    r.value=z; r.style.setProperty('--wert',((z-10)/(300-10)*100)+'%'); w.textContent=z; r.closest('.regler').classList.toggle('aus',aus); if(xk) xk.classList.toggle('an',aus) };
+  r.addEventListener('input',()=>{ E().anzahl=+r.value; sync() }); r.addEventListener('change',()=>{ E().anzahl=+r.value; merken(); setupZeigen() });
+  if(xk) xk.onclick=()=>{ E().anzahl=String(E().anzahl)===''?(+r.value||10):+''; merken(); setupZeigen() };
+  const orig=setupZeigen; setupZeigen=function(){ const y=orig.apply(this,arguments); sync(); return y }; sync() }
+// ---------- Konto: letzte Einstellungen merken, Spiel ins Profil ----------
+(()=>{ if(!window.Konto) return;
+  Konto.einstellungenAnbinden(SPEICHER.slice(2),EINST,()=>{ if($('setup')&&$('setup').classList.contains('an')) setupZeigen() });
+  // Link zum Profil in den Einstellungen (nur mit Server)
+  if(Konto.aktiv&&$('eRaus')&&!$('eProfil')){ const ab=document.createElement('div'); ab.className='abschnitt';
+    ab.innerHTML='<div class="lbl">'+Sprache.t('KONTO')+'</div><div class="aktionen"><a id="eProfil" href="/profil"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>'+Sprache.t('MEIN PROFIL')+'</span><small>'+Sprache.t('STATISTIK UND VERLAUF')+'</small></a></div>';
+    $('eRaus').parentNode.insertBefore(ab,$('eRaus'));
+    $('eProfil').onclick=e=>{ e.preventDefault(); einstZu(); const geh=()=>{ window.verlassenFrei&&verlassenFrei(); location.href='/profil' };
+      if($('setup')&&$('setup').classList.contains('an')||!window.verlassenFrage) geh(); else verlassenFrage(geh) } }
+  Konto.statKacheln(wer=>sitzung().wuerfe.filter(w=>!wer||w.wer===wer),{doppel:false});
+  const alt=statistikZeigen; statistikZeigen=function(){ try{
+    const st=sitzung(), team=runde.length?runde:[P()], erst=gegeneinander()&&spielVorbei?team.slice().sort((a,b)=>SPIEL.vergleich(pStat(a),pStat(b)))[0]:null;
+    Konto.melde({ spiel:SPEICHER.slice(2), modus:String(E().modus||'').toUpperCase(), einstellungen:EINST, start:st.start, schluessel:st.start, runde:team, wuerfe:st.wuerfe.filter(w=>!w.leer),
+      punkte:SPEICHER!=='tjhalveit', aufnahmen:()=>(st.aufn||[]).map(a=>({ wer:a.wer, summe:a.summe, darts:a.darts||3, bust:false })),
+      ergebnis:(p)=>{ const y=pStat(p); return { score:y.pkt, sieg:erst===p } } });
+    }catch(e){} return alt.apply(this,arguments) };
+})();
+</script>
+</body>
+</html>
