@@ -1,0 +1,337 @@
+[
+  {
+    "id": "killer-start",
+    "rules": ["K-01"],
+    "note": "three seats, default options",
+    "options": {"players":3,"draws":[20,1,5],"lives":3,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,1,5],"lives":[3,3,3],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+
+    ]
+  },
+  {
+    "id": "killer-lives-one",
+    "rules": ["K-01","K-03","K-05"],
+    "note": "one life: one hit on the own number makes a killer; a number nobody owns has no effect",
+    "options": {"players":2,"draws":[20,10],"lives":1,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"lives":[1,1],"hits":[0,0],"killer":[false,false]},
+    "steps": [
+      {"do":"S20","expect":{"hits":[1,0],"killer":[true,false]}},
+      {"do":"T7","expect":{}}
+    ]
+  },
+  {
+    "id": "killer-lives-ten",
+    "rules": ["K-01","K-03"],
+    "note": "ten lives: hits are collected up to 10",
+    "options": {"players":2,"draws":[20,10],"lives":10,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"lives":[10,10],"hits":[0,0],"killer":[false,false],"turn":0},
+    "steps": [
+      {"do":"T20","expect":{"hits":[3,0]}},
+      {"do":"T20","expect":{"hits":[6,0]}},
+      {"do":"T20","expect":{"hits":[9,0]}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":0}},
+      {"do":"S20","expect":{"hits":[10,0],"killer":[true,false]}}
+    ]
+  },
+  {
+    "id": "killer-no-effect",
+    "rules": ["K-02","K-08"],
+    "note": "bull and miss are thrown darts and nothing else; the fourth dart is rejected",
+    "options": {"players":2,"draws":[20,10],"lives":3,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"lives":[3,3],"hits":[0,0],"killer":[false,false],"out":[false,false],"visit":[]},
+    "steps": [
+      {"do":"SB","expect":{"visit":[{"n":25,"m":1}]}},
+      {"do":"DB","expect":{"visit":[{"n":25,"m":1},{"n":25,"m":2}]}},
+      {"do":"M","expect":{"visit":[{"n":25,"m":1},{"n":25,"m":2},{"n":0,"m":0}]}},
+      {"do":"S1","rejected":true}
+    ]
+  },
+  {
+    "id": "killer-collect",
+    "rules": ["K-03","K-04","K-05","K-06","K-07","K-08","K-11"],
+    "note": "collect: hits grow and are capped; the killing dart has no other effect; a killer loses lives on its own number; the last seat out ends the game",
+    "options": {"players":2,"draws":[20,10],"lives":3,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10],"lives":[3,3],"hits":[0,0],"killer":[false,false],"out":[false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"S10","expect":{"visit":[{"n":10,"m":1}]}},
+      {"do":"D20","expect":{"hits":[2,0],"visit":[{"n":10,"m":1},{"n":20,"m":2}]}},
+      {"do":"D20","expect":{"hits":[3,0],"killer":[true,false],"visit":[{"n":10,"m":1},{"n":20,"m":2},{"n":20,"m":2}]}},
+      {"do":"S20","rejected":true},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"next","expect":{"turn":0}},
+      {"do":"S20","expect":{"lives":[2,3],"visit":[{"n":20,"m":1}]}},
+      {"do":"D10","expect":{"lives":[2,1],"visit":[{"n":20,"m":1},{"n":10,"m":2}]}},
+      {"do":"S10","expect":{"lives":[2,0],"out":[false,true],"over":true,"winner":0,"visit":[{"n":20,"m":1},{"n":10,"m":2},{"n":10,"m":1}]}}
+    ]
+  },
+  {
+    "id": "killer-double-mode",
+    "rules": ["K-03","K-05","K-06"],
+    "note": "mode double: only a double counts, for the own number, for others and for the killer itself",
+    "options": {"players":2,"draws":[20,10],"lives":3,"mode":"double","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10],"lives":[3,3],"hits":[0,0],"killer":[false,false],"out":[false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"S20","expect":{"visit":[{"n":20,"m":1}]}},
+      {"do":"T20","expect":{"visit":[{"n":20,"m":1},{"n":20,"m":3}]}},
+      {"do":"D20","expect":{"killer":[true,false],"visit":[{"n":20,"m":1},{"n":20,"m":3},{"n":20,"m":2}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"next","expect":{"turn":0}},
+      {"do":"S10","expect":{"visit":[{"n":10,"m":1}]}},
+      {"do":"T10","expect":{"visit":[{"n":10,"m":1},{"n":10,"m":3}]}},
+      {"do":"D10","expect":{"lives":[3,2],"visit":[{"n":10,"m":1},{"n":10,"m":3},{"n":10,"m":2}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"next","expect":{"turn":0}},
+      {"do":"S20","expect":{"visit":[{"n":20,"m":1}]}},
+      {"do":"T20","expect":{"visit":[{"n":20,"m":1},{"n":20,"m":3}]}},
+      {"do":"D20","expect":{"lives":[2,2],"visit":[{"n":20,"m":1},{"n":20,"m":3},{"n":20,"m":2}]}}
+    ]
+  },
+  {
+    "id": "killer-collect-losses",
+    "rules": ["K-05","K-06","K-07","K-09","K-10"],
+    "note": "collect with three seats: lives by ring, lives never below 0, a seat that is out is skipped",
+    "options": {"players":3,"draws":[20,10,5],"lives":4,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10,5],"lives":[4,4,4],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"T20","expect":{"hits":[3,0,0],"visit":[{"n":20,"m":3}]}},
+      {"do":"S20","expect":{"hits":[4,0,0],"killer":[true,false,false],"visit":[{"n":20,"m":3},{"n":20,"m":1}]}},
+      {"do":"T10","expect":{"lives":[4,1,4],"visit":[{"n":20,"m":3},{"n":20,"m":1},{"n":10,"m":3}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"D10","expect":{"hits":[4,2,0],"visit":[{"n":10,"m":2}]}},
+      {"do":"S5","expect":{"visit":[{"n":10,"m":2},{"n":5,"m":1}]}},
+      {"do":"M","expect":{"visit":[{"n":10,"m":2},{"n":5,"m":1},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":2,"visit":[]}},
+      {"do":"next","expect":{"turn":0}},
+      {"do":"D10","expect":{"lives":[4,0,4],"out":[false,true,false],"visit":[{"n":10,"m":2}]}},
+      {"do":"D5","expect":{"lives":[4,0,2],"visit":[{"n":10,"m":2},{"n":5,"m":2}]}},
+      {"do":"T20","expect":{"lives":[1,0,2],"visit":[{"n":10,"m":2},{"n":5,"m":2},{"n":20,"m":3}]}},
+      {"do":"next","expect":{"turn":2,"visit":[]}},
+      {"do":"next","expect":{"turn":0}}
+    ]
+  },
+  {
+    "id": "killer-own-number-off",
+    "rules": ["K-06"],
+    "note": "own number off: a killer hitting its own number changes nothing",
+    "options": {"players":2,"draws":[20,10],"lives":2,"mode":"collect","ownNumber":0,"numbers":"random"},
+    "start": {"lives":[2,2],"hits":[0,0],"killer":[false,false]},
+    "steps": [
+      {"do":"D20","expect":{"hits":[2,0],"killer":[true,false]}},
+      {"do":"S20","expect":{}},
+      {"do":"T20","expect":{}}
+    ]
+  },
+  {
+    "id": "killer-lives-floor",
+    "rules": ["K-05","K-11"],
+    "note": "lives never go below 0: a treble on 2 lives; own number ends the game for the thrower",
+    "options": {"players":2,"draws":[20,10],"lives":2,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"lives":[2,2],"out":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"D20","expect":{}},
+      {"do":"T10","expect":{"lives":[2,0],"out":[false,true],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "killer-floor-own",
+    "rules": ["K-06","K-11","K-12"],
+    "note": "a killer puts itself out with its own treble; the other seat wins",
+    "options": {"players":2,"draws":[20,10],"lives":2,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"lives":[2,2],"out":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"D20","expect":{}},
+      {"do":"T20","expect":{"lives":[0,2],"out":[true,false],"over":true,"winner":1}}
+    ]
+  },
+  {
+    "id": "killer-own-out-visit",
+    "rules": ["K-07","K-08","K-09","K-10","K-12"],
+    "note": "the thrower puts itself out: the visit is over, the game goes on",
+    "options": {"players":3,"draws":[20,10,5],"lives":1,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10,5],"lives":[1,1,1],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"S20","expect":{"hits":[1,0,0],"killer":[true,false,false],"visit":[{"n":20,"m":1}]}},
+      {"do":"S20","expect":{"lives":[0,1,1],"out":[true,false,false],"visit":[{"n":20,"m":1},{"n":20,"m":1}]}},
+      {"do":"S1","rejected":true},
+      {"do":"next","expect":{"turn":1,"visit":[]}}
+    ]
+  },
+  {
+    "id": "killer-own-kills-last",
+    "rules": ["K-11","K-12","K-14"],
+    "note": "own number ends the game in the middle of a visit; undo changes nothing afterwards",
+    "options": {"players":2,"draws":[20,10],"lives":1,"mode":"collect","ownNumber":1,"numbers":"throw"},
+    "start": {"number":[20,10],"lives":[1,1],"hits":[0,0],"killer":[false,false],"out":[false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"S20","expect":{"hits":[1,0],"killer":[true,false],"visit":[{"n":20,"m":1}]}},
+      {"do":"S20","expect":{"lives":[0,1],"out":[true,false],"over":true,"winner":1,"visit":[{"n":20,"m":1},{"n":20,"m":1}]}},
+      {"do":"M","rejected":true},
+      {"do":"next","expect":{}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "killer-win-midvisit",
+    "rules": ["K-11"],
+    "note": "the last other seat falls in the middle of a visit; later input does not count",
+    "options": {"players":3,"draws":[20,10,5],"lives":1,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10,5],"lives":[1,1,1],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"S20","expect":{"hits":[1,0,0],"killer":[true,false,false],"visit":[{"n":20,"m":1}]}},
+      {"do":"M","expect":{"visit":[{"n":20,"m":1},{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":20,"m":1},{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"next","expect":{"turn":0}},
+      {"do":"S10","expect":{"lives":[1,0,1],"out":[false,true,false],"visit":[{"n":10,"m":1}]}},
+      {"do":"S5","expect":{"lives":[1,0,0],"out":[false,true,true],"over":true,"winner":0,"visit":[{"n":10,"m":1},{"n":5,"m":1}]}},
+      {"do":"M","rejected":true},
+      {"do":"next","expect":{}}
+    ]
+  },
+  {
+    "id": "killer-order-skip",
+    "rules": ["K-07","K-10"],
+    "note": "the turn skips a seat that is out, also after the wrap; its number has no effect",
+    "options": {"players":3,"draws":[20,10,5],"lives":1,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10,5],"lives":[1,1,1],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{"turn":1}},
+      {"do":"S10","expect":{"hits":[0,1,0],"killer":[false,true,false],"visit":[{"n":10,"m":1}]}},
+      {"do":"S20","expect":{"lives":[0,1,1],"out":[true,false,false],"visit":[{"n":10,"m":1},{"n":20,"m":1}]}},
+      {"do":"M","expect":{"visit":[{"n":10,"m":1},{"n":20,"m":1},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":2,"visit":[]}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"S20","expect":{"visit":[{"n":20,"m":1}]}},
+      {"do":"next","expect":{"turn":2,"visit":[]}},
+      {"do":"next","expect":{"turn":1}}
+    ]
+  },
+  {
+    "id": "killer-eight-seats",
+    "rules": ["K-01","K-10"],
+    "note": "eight seats: the turn wraps from seat 7 to seat 0",
+    "options": {"players":8,"draws":[1,2,3,4,5,6,7,8],"lives":3,"mode":"collect","ownNumber":1,"numbers":"choose"},
+    "start": {"turn":0,"lives":[3,3,3,3,3,3,3,3]},
+    "steps": [
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"next","expect":{"turn":3}},
+      {"do":"next","expect":{"turn":4}},
+      {"do":"next","expect":{"turn":5}},
+      {"do":"next","expect":{"turn":6}},
+      {"do":"next","expect":{"turn":7}},
+      {"do":"next","expect":{"turn":0}}
+    ]
+  },
+  {
+    "id": "killer-fix-kill",
+    "rules": ["K-14","K-15"],
+    "note": "a fix takes a kill away; undo of the next dart and of the fix bring everything back",
+    "options": {"players":3,"draws":[20,10,5],"lives":1,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10,5],"lives":[1,1,1],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"S20","expect":{"hits":[1,0,0],"killer":[true,false,false],"visit":[{"n":20,"m":1}]}},
+      {"do":"S10","expect":{"lives":[1,0,1],"out":[false,true,false],"over":false,"winner":null,"visit":[{"n":20,"m":1},{"n":10,"m":1}]}},
+      {"do":"fix 2 M","expect":{"lives":[1,1,1],"out":[false,false,false],"visit":[{"n":20,"m":1},{"n":0,"m":0}]}},
+      {"do":"S10","expect":{"lives":[1,0,1],"out":[false,true,false],"visit":[{"n":20,"m":1},{"n":0,"m":0},{"n":10,"m":1}]}},
+      {"do":"undo","expect":{"lives":[1,1,1],"out":[false,false,false],"visit":[{"n":20,"m":1},{"n":0,"m":0}]}},
+      {"do":"undo","expect":{"lives":[1,0,1],"out":[false,true,false],"visit":[{"n":20,"m":1},{"n":10,"m":1}]}}
+    ]
+  },
+  {
+    "id": "killer-fix-chain",
+    "rules": ["K-03","K-05","K-15"],
+    "note": "a fix of the first dart changes how the later darts are judged; fix outside the visit changes nothing",
+    "options": {"players":3,"draws":[20,10,5],"lives":3,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10,5],"lives":[3,3,3],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"S10","expect":{"visit":[{"n":0,"m":0},{"n":10,"m":1}]}},
+      {"do":"fix 1 T20","expect":{"hits":[3,0,0],"killer":[true,false,false],"lives":[3,2,3],"visit":[{"n":20,"m":3},{"n":10,"m":1}]}},
+      {"do":"fix 3 M","expect":{}},
+      {"do":"fix 0 M","expect":{}},
+      {"do":"fix 1 M","expect":{"hits":[0,0,0],"killer":[false,false,false],"lives":[3,3,3],"visit":[{"n":0,"m":0},{"n":10,"m":1}]}}
+    ]
+  },
+  {
+    "id": "killer-fix-drop",
+    "rules": ["K-08","K-14","K-15"],
+    "note": "a fix that puts the thrower out ends the visit; the later dart does not count but stays in the visit until next; while the thrower is out undo changes nothing",
+    "options": {"players":3,"draws":[20,10,5],"lives":1,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10,5],"lives":[1,1,1],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"S20","expect":{"hits":[1,0,0],"killer":[true,false,false],"visit":[{"n":20,"m":1}]}},
+      {"do":"M","expect":{"visit":[{"n":20,"m":1},{"n":0,"m":0}]}},
+      {"do":"S10","expect":{"lives":[1,0,1],"out":[false,true,false],"visit":[{"n":20,"m":1},{"n":0,"m":0},{"n":10,"m":1}]}},
+      {"do":"fix 2 S20","expect":{"lives":[0,1,1],"out":[true,false,false],"visit":[{"n":20,"m":1},{"n":20,"m":1},{"n":10,"m":1}]}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "killer-undo-basic",
+    "rules": ["K-14"],
+    "note": "undo with nothing to take back and after next changes nothing",
+    "options": {"players":2,"draws":[20,10],"lives":3,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10],"lives":[3,3],"hits":[0,0],"killer":[false,false],"out":[false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"undo","expect":{}},
+      {"do":"D20","expect":{"hits":[2,0],"visit":[{"n":20,"m":2}]}},
+      {"do":"undo","expect":{"hits":[0,0],"visit":[]}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "killer-reject",
+    "rules": ["K-13"],
+    "note": "inputs that are no dart are rejected",
+    "options": {"players":2,"draws":[20,10],"lives":3,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"hits":[0,0],"visit":[]},
+    "steps": [
+      {"do":"T25","rejected":true},
+      {"do":"S0","rejected":true},
+      {"do":"D21","rejected":true},
+      {"do":"D20","expect":{"hits":[2,0],"visit":[{"n":20,"m":2}]}},
+      {"do":"fix 1 D21","rejected":true},
+      {"do":"fix 1 T25","rejected":true}
+    ]
+  },
+  {
+    "id": "killer-next-fill",
+    "rules": ["K-09","K-10"],
+    "note": "next with 0, 1, 2 and 3 darts passes the turn; the missing darts are misses",
+    "options": {"players":3,"draws":[20,10,5],"lives":3,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"lives":[3,3,3],"hits":[0,0,0],"killer":[false,false,false],"turn":0,"visit":[]},
+    "steps": [
+      {"do":"next","expect":{"turn":1}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":2,"visit":[]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":0,"visit":[]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0},{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}}
+    ]
+  },
+  {
+    "id": "killer-fix-open-twice",
+    "rules": ["K-08","K-15"],
+    "note": "a fix that puts the thrower out keeps the later dart in the visit until ok; a second fix of the same dart takes it back, ok keeps the held dart in the visit",
+    "options": {"players":3,"draws":[20,10,5],"lives":1,"mode":"collect","ownNumber":1,"numbers":"random"},
+    "start": {"number":[20,10,5],"lives":[1,1,1],"hits":[0,0,0],"killer":[false,false,false],"out":[false,false,false],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"S20","expect":{"hits":[1,0,0],"killer":[true,false,false],"visit":[{"n":20,"m":1}]}},
+      {"do":"M","expect":{"visit":[{"n":20,"m":1},{"n":0,"m":0}]}},
+      {"do":"S10","expect":{"lives":[1,0,1],"out":[false,true,false],"visit":[{"n":20,"m":1},{"n":0,"m":0},{"n":10,"m":1}]}},
+      {"do":"fixopen 2 S20","expect":{"lives":[0,1,1],"out":[true,false,false],"visit":[{"n":20,"m":1},{"n":20,"m":1},{"n":10,"m":1}],"over":false,"winner":null}},
+      {"do":"fixopen 2 M","expect":{"lives":[1,0,1],"out":[false,true,false],"visit":[{"n":20,"m":1},{"n":0,"m":0},{"n":10,"m":1}],"over":false,"winner":null}},
+      {"do":"fixopen 2 S20","expect":{"lives":[0,1,1],"out":[true,false,false],"visit":[{"n":20,"m":1},{"n":20,"m":1},{"n":10,"m":1}],"over":false,"winner":null}},
+      {"do":"ok","expect":{"lives":[0,1,1],"out":[true,false,false],"visit":[{"n":20,"m":1},{"n":20,"m":1},{"n":10,"m":1}],"over":false,"winner":null}}
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+# Files that a page refers to but that are not in the repository (yet). One file per line.
+# A new gap turns tests/links.test.mjs red; once the file is there, delete the entry.

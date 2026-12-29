@@ -1,0 +1,556 @@
+/* Full screen: no page scrolls as a whole. What does not fit shrinks or scrolls in its own area.
+   Loaded on every page AFTER the inline style so that these rules win. */
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+.app{height:100vh;height:100dvh;min-height:0}
+.app>main{min-height:0}
+.app>footer{flex:none}
+
+/* ---------- Account pages (profile, admin): the header stays, the content scrolls inside ---------- */
+.app>main:not(.feld):not(:has(>.liste)){overflow-y:auto;overscroll-behavior:contain}
+
+/* ---------- Menu pages (start, categories): header and heading stay, only the list scrolls inside ---------- */
+.app>main:has(>.liste){display:flex;flex-direction:column;overflow:hidden;padding-top:clamp(16px,3dvh,56px);padding-bottom:clamp(4px,2dvh,40px)}
+.app>main:has(>.liste)>:not(.liste){flex:none}
+/* Spacing so the scrollbar does not stick to the buttons */
+main>.liste{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:clamp(10px,1.4vw,20px)}
+/* The footer already has the divider; the last list entry needs no second one above it (double line above OPENDARTS). From 700 px height the footer is visible, below that not. */
+@media (min-height:701px){.app>main>.liste>:last-child{border-bottom:0}}
+main:has(>.liste) h1{font-size:clamp(30px,min(8vw,7.5dvh),96px)}
+main:has(>.liste) .band-g{margin-top:clamp(6px,1.8dvh,28px)}
+main:has(>.liste) .band-r{margin-bottom:clamp(8px,2.4dvh,48px)}
+main:has(>.liste) .zurueck{margin:0 0 clamp(0px,1dvh,14px)}
+.kat{padding:clamp(8px,2.1dvh,30px) 0}
+.kat .ktitel{font-size:clamp(28px,min(5.4vw,5.6dvh),68px)}
+.kat .kspiele{margin-top:clamp(2px,.7dvh,10px)}
+.spiel,.spiel.bald,div.spiel{padding:clamp(6px,1.8dvh,24px) 0}
+.app>footer{padding:clamp(4px,1.4dvh,18px) 24px}
+@media (max-height:700px){
+  .app>footer{display:none}
+  main:has(>.liste) .band-g{display:none}
+  .spiel .stand{margin-top:4px}
+  .kat{padding:6px 0}
+  .kat .kspiele{font-size:16px;margin-top:2px}
+}
+@media (max-height:800px){.spiel .info p{display:none}}
+@media (max-height:820px){main:has(>.liste) .band-r{display:none}}
+@media (max-height:900px) and (max-width:640px){main:has(>.liste) .band-r{display:none}}
+.spiel .nr{font-size:clamp(34px,6dvh,64px)!important}
+/* Narrow: the button row moves into the row as an arrow */
+@media (max-width:640px){
+  .kat{grid-template-columns:44px minmax(0,1fr) auto;gap:12px}
+  .kat .pfeil{grid-column:auto;font-size:0;gap:0}
+  .kat:focus-visible .pfeil{transform:none}
+  @media (hover:hover) and (pointer:fine){.kat:hover .pfeil{transform:none}}
+  .spiel,.spiel.bald,div.spiel{grid-template-columns:84px minmax(0,1fr) auto!important;gap:12px}
+  .spiel .los{grid-column:auto;font-size:0;gap:0;min-height:44px;padding:0 12px}
+  .spiel .info p{display:none}
+  .spiel .nr{font-size:40px!important}
+  .spiel .nr.klein{font-size:28px!important;min-width:0}
+  .spiel .info b{font-size:24px}
+  .spiel .stand span+span{margin-left:8px;padding-left:8px}
+}
+/* Phone landscape: list in two columns so it fits without scrolling */
+@media (max-height:520px) and (min-width:600px){
+  /* Spacing to the header and air below the heading, otherwise "Checkout-Training." sticks to both lines */
+  .app>main:has(>.liste){padding-top:20px;padding-bottom:6px}
+  main:has(>.liste) h1{font-size:clamp(28px,9dvh,40px);margin-bottom:12px}
+  main>.liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-content:start}
+  /* Flat screen: the block sits in the middle instead of sticking to the top and leaving emptiness at the bottom */
+  .app>main:has(>.liste){justify-content:center}
+  main>.liste{flex:0 1 auto}
+  .kat{padding:8px 0;gap:12px;grid-template-columns:44px minmax(0,1fr) auto}
+  .kat .ktitel{font-size:26px}
+  .kat .kspiele{font-size:15px;margin-top:2px}
+  .spiel,.spiel.bald,div.spiel{grid-template-columns:84px minmax(0,1fr) auto!important;padding:6px 0}
+  .spiel .nr{font-size:36px!important}
+  .spiel .nr.klein{font-size:26px!important}
+  .spiel .info b{font-size:22px}
+}
+
+/* ---------- Login: the card stays in view, otherwise only it scrolls ---------- */
+body>main{height:100vh;height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-items:flex-start;padding:clamp(6px,2dvh,32px) 16px}
+body>main>.karte{margin:auto 0}
+body>main:has(>.karte) h1{font-size:clamp(34px,min(11vw,8dvh),72px)}
+body>main:has(>.karte) label{padding-top:clamp(6px,1.6dvh,18px)}
+body>main:has(>.karte) input{min-height:clamp(40px,6dvh,52px)}
+body>main:has(>.karte) input.codefeld{min-height:clamp(52px,9dvh,76px)}
+body>main:has(>.karte) form button:not(.schalter):not(.umschalter){min-height:clamp(44px,7dvh,58px);margin-top:clamp(8px,2dvh,18px)}
+body>main:has(>.karte) .meldung{min-height:18px;margin-top:clamp(2px,1.2dvh,16px)}
+body>main:has(>.karte) button.schalter{margin-top:clamp(2px,1.4dvh,16px)}
+body>main:has(>.karte) button.umschalter{margin-top:clamp(4px,1.6dvh,22px)}
+/* Low: logo next to the heading instead of above it */
+@media (max-height:860px){
+  body>main>.karte{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center}
+  body>main>.karte>.logo{grid-row:1;width:clamp(52px,9dvh,80px);height:clamp(52px,9dvh,80px);margin:0}
+  body>main>.karte>h1{grid-row:1;grid-column:2}
+  body>main>.karte>.band-g{grid-column:1 / -1;margin:clamp(6px,1.4dvh,14px) 0 clamp(6px,1.6dvh,16px) -6px;font-size:18px;letter-spacing:3px}
+  body>main>.karte>form{grid-column:1 / -1}
+  body>main>.karte>.fuss{display:none}
+}
+/* Phone landscape: header on the left, form on the right */
+@media (max-height:520px) and (min-width:600px){
+  body>main{padding:4px 16px}
+  body>main:has(>.karte) label{padding-top:4px}
+  body>main:has(>.karte) .meldung{min-height:14px;margin-top:2px;font-size:13px}
+  body>main:has(>.karte) .meldung:empty{min-height:0}
+  body>main:has(>.karte) form button:not(.schalter):not(.umschalter){margin-top:4px}
+  body>main:has(>.karte) button.schalter{margin-top:0}
+  body>main:has(>.karte) button.umschalter{margin-top:0}
+  body>main:has(>.karte) .nebenlinks a{min-height:40px}
+  body>main>.karte{max-width:780px;grid-template-columns:minmax(0,250px) minmax(0,1fr);column-gap:40px;grid-template-rows:auto auto auto 1fr;align-items:start}
+  body>main>.karte>.logo{grid-column:1;grid-row:1;width:56px;height:56px;margin-bottom:8px}
+  body>main>.karte>h1{grid-column:1;grid-row:2}
+  body>main>.karte>.band-g{grid-column:1;grid-row:3;margin-left:-6px}
+  body>main>.karte>form{grid-column:2;grid-row:1 / -1;align-self:center}
+}
+
+/* ---------- Game pages: everything on one screen ---------- */
+/* Shared: the panel shrinks with the height, the board takes the rest and stays round and complete */
+main.feld{min-height:0}
+main.feld>.links{min-height:0}
+main.feld .tafel,main.feld .leiste{flex:none}
+main.feld>.buehne{min-height:0;justify-content:center}
+/* Stack and wide screen: the stage measures itself, the board is the largest square in it.
+   The 4:3 block of the pages (board via --hoehe, lists below) stays untouched. */
+@media (max-width:900px),(max-aspect-ratio:4/5),(min-aspect-ratio:1501/1000){
+  svg#board{max-width:100%;height:100%;width:auto;aspect-ratio:1}
+  @supports (height:1cqh){
+    main.feld>.buehne{container-type:size}
+    main.feld svg#board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:none;margin:0}
+  }
+  /* Panel, buttons and key figures scale with the height */
+  .kopfleiste{height:clamp(52px,8dvh,100px)}
+  .logo{width:clamp(40px,6.4dvh,80px);height:clamp(40px,6.4dvh,80px)}
+  .verein{font-size:clamp(17px,min(3.4dvh,5.2vw),30px)}
+  .tafel .oben{padding-top:clamp(6px,1.6dvh,24px)}
+  .name{font-size:clamp(20px,3.4dvh,30px)}
+  .unter{font-size:clamp(13px,1.9dvh,17px)}
+  .kennzahl small{font-size:clamp(11px,1.6dvh,15px)}
+  .kennzahl b{font-size:clamp(22px,3.6dvh,34px)}
+  :is(.ziel,.k-zahl) small{font-size:clamp(12px,1.7dvh,16px)}
+  :is(.ziel,.k-zahl) b{font-size:clamp(26px,5dvh,52px);padding-bottom:clamp(2px,1dvh,24px)}
+  .tafel .stand .rest{font-size:clamp(54px,12.5dvh,200px)}
+  .pfeile{padding-bottom:clamp(3px,1dvh,16px)}
+  .pfeile i{height:clamp(12px,2.2dvh,22px)}
+  .pfeile .zaehler{font-size:clamp(20px,3dvh,28px)}
+  .wurf{height:clamp(40px,7.6dvh,92px)}
+  .wurf b{font-size:clamp(26px,4.4dvh,46px)}
+  .wurf small{font-size:clamp(11px,1.8dvh,17px);min-height:0}
+  .wurf.dran::after{bottom:clamp(3px,.8dvh,10px)}
+  .weg{min-height:clamp(32px,5.6dvh,64px)}
+  .weg>small{font-size:clamp(12px,1.8dvh,17px)}
+  .weg .co{font-size:clamp(18px,3dvh,30px)}
+  .leiste button{min-height:clamp(44px,6.4dvh,60px);font-size:clamp(17px,min(2.8dvh,5.4vw),24px);letter-spacing:clamp(.5px,.2vw,2px)}
+  .wert{padding:clamp(4px,1.2dvh,16px) var(--s2) clamp(4px,1.2dvh,16px) 0}
+  .wert small{font-size:clamp(11px,1.7dvh,16px)}
+  .wert b{font-size:clamp(22px,3.6dvh,38px)}
+}
+
+/* Portrait (phone, tablet): header, panel, buttons, board, below that at most one small extra line */
+@media (max-width:900px),(max-aspect-ratio:4/5){
+  main.feld{display:flex;flex-direction:column;align-items:stretch;gap:clamp(4px,1dvh,12px);padding:clamp(4px,1dvh,12px) var(--s2) clamp(6px,1.4dvh,16px)}
+  main.feld>.links{display:contents}
+  .links>.tafel{order:1}
+  .links>.leiste{order:2}
+  main.feld>.buehne{order:3;flex:1 1 0}
+  .links>:is(.werte,.rangliste,.kl-liste,.pl-liste,.ck-tafel){order:4;flex:0 1 auto;min-height:0;max-height:clamp(72px,24dvh,280px);overflow-y:auto;overscroll-behavior:contain}
+  .links>.verlauf{display:none}
+  .leiste kbd{display:none}
+  .tafel .oben>div:first-child{min-width:0}
+  .tafel .unter{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main.feld:has(.kl-liste,.pl-liste,.ck-tafel,.rangliste:not([hidden])) .links>.werte{display:none}
+  .links>.ck-tafel{max-height:clamp(72px,19dvh,240px)}
+  main.feld:has(.ck-tafel) .tafel .stand .rest{font-size:clamp(40px,8.5dvh,120px)}
+  .tafel-deko{display:none}
+  .tafel .oben{flex-direction:row;align-items:center}
+  .kennzahl:first-child{padding-left:var(--s2)}
+  .leiste{grid-template-columns:1fr 1fr 1.6fr}
+  .leiste .pri{grid-column:auto;border-top:0;border-left:1px solid var(--linie2)}
+  .werte{grid-template-columns:repeat(4,minmax(max-content,1fr))}
+  .werte .wert:nth-child(3){border-left:1px solid var(--linie);padding-left:var(--s2)}
+  .werte .wert:nth-child(n+3){border-top:0}
+  .wert{padding-right:var(--s1)}
+  .wert+.wert{padding-left:var(--s1)}
+  .werte .wert:nth-child(3){padding-left:var(--s1)}
+}
+/* Cricket portrait: the board was too small (251 px = 64 % of the width at 390x844, 517 px = 50 % on the iPad Pro 1024x1366).
+   Phone: round and points as a flat row, throw fields and target flatter, mark panel somewhat lower.
+   Tablet: mark panel next to the panel instead of below the board, the board gets the full width. */
+@media (max-width:699px) and (max-aspect-ratio:4/5){
+  main.feld:has(.ck-tafel) .tafel .stand{align-items:baseline;padding-bottom:clamp(2px,.6dvh,8px)}
+  main.feld:has(.ck-tafel) .tafel .stand .rest{font-size:clamp(34px,5.6dvh,64px);line-height:1}
+  main.feld:has(.ck-tafel) .tafel .k-zahl b{font-size:clamp(22px,3.6dvh,36px);padding-bottom:0}
+  main.feld:has(.ck-tafel) .wurf{height:clamp(36px,6dvh,72px)}
+  main.feld:has(.ck-tafel) .weg{min-height:clamp(30px,4.6dvh,56px)}
+  .links>.ck-tafel{max-height:clamp(72px,16dvh,200px)}
+}
+@media (min-width:700px) and (max-aspect-ratio:4/5){
+  main.feld:has(>.links>.ck-tafel){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-items:stretch}
+  main.feld:has(>.links>.ck-tafel)>.links>.tafel{grid-column:1;grid-row:1}
+  main.feld:has(>.links>.ck-tafel)>.links>.ck-tafel{grid-column:2;grid-row:1;align-self:start;max-height:clamp(200px,34dvh,420px)}
+  main.feld:has(>.links>.ck-tafel)>.links>.leiste{grid-column:1 / -1;grid-row:2}
+  main.feld:has(>.links>.ck-tafel)>.buehne{grid-column:1 / -1;grid-row:3}
+}
+/* Phone portrait: the dart display duplicates the three throw fields, so it goes in favour of the board */
+@media (max-width:900px) and (max-height:900px) and (max-aspect-ratio:4/5){
+  .pfeile{display:none}
+}
+/* Narrow: key figures as 2x2, label on the left, value on the right */
+@media (max-width:560px){
+  .werte{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .werte .wert:nth-child(3){border-left:0;padding-left:0}
+  .werte .wert:nth-child(n+3){border-top:1px solid var(--linie)}
+  .werte .wert{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s1);padding-top:2px;padding-bottom:2px}
+  /* The label may wrap and shrink so the value never leaves its cell (360 px: "90+ · 130+ · 170+" with "0 · 0 · 0") */
+  .werte .wert small{font-size:12px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .werte .wert b{font-size:22px;flex:none;white-space:nowrap}
+}
+
+/* Solo game: the player list stays empty, so its heading (SPIELER) goes away as well */
+.pl-liste:has(>#plZeilen:empty)>.pl-kopf{display:none}
+
+/* Compact list rows (player lists, ranking, cricket and baseball panel) where there is little room */
+@media (max-width:900px),(max-aspect-ratio:4/5),(max-height:520px){
+  .kl-kopf,.pl-kopf{padding:4px 0 2px;font-size:13px}
+  .kl-zeile,.pl-zeile{padding:3px 0 3px 14px;gap:var(--s1)}
+  .kl-zahl{font-size:24px}
+  .kl-name,.pl-name{font-size:18px}
+  .pl-wert{font-size:21px}
+  .rl-kopf,.rl-zeile{padding:3px 8px 3px 14px;gap:var(--s1)}
+  .rl-zeile{font-size:18px}
+  .rl-zeile b{font-size:17px}
+  .bb-zeile>*{padding:3px 4px;font-size:18px}
+  .ck-c{min-height:30px}
+  .ck-k .ck-c{min-height:46px;padding:4px 6px}
+  .ck-l{font-size:20px}
+  .ck-p{font-size:26px}
+}
+
+/* Wide screen (laptop, monitor, kiosk): panel and buttons on the left, the board on the right over the full height */
+@media (min-width:901px) and (min-aspect-ratio:1501/1000){
+  main.feld{align-items:stretch;grid-template-rows:minmax(0,1fr);gap:clamp(8px,2dvh,32px);padding:clamp(8px,1.8dvh,32px) var(--s3)}
+  main.feld>.links{gap:clamp(6px,1.4dvh,24px)}
+  .links>:is(.verlauf,.kl-liste,.pl-liste,.rangliste,.ck-tafel){flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .links>.werte{flex:none}
+}
+@media (min-width:901px) and (min-aspect-ratio:1501/1000) and (max-height:760px){
+  .links>.verlauf{display:none}
+}
+
+/* Phone landscape: very flat header, panel and buttons on the left, the board on the right over the full height */
+@media (max-height:520px) and (min-aspect-ratio:3/2){
+  .kopfleiste{height:44px;gap:12px;padding:0 12px 4px}
+  .logo{width:34px;height:34px;padding:2px}
+  .verein{font-size:17px}
+  .modus{font-size:16px}
+  #btnEinst{font-size:0}
+  /* Flat screen (browser zoom on a PC): status stays readable, otherwise only the dot is left */
+  .status{font-size:13px;letter-spacing:1px}
+  #btnEinst,.status{min-height:44px;min-width:44px}
+  main.feld{display:grid;grid-template-columns:minmax(0,1fr) min(calc(100dvh - 44px - 12px),52vw);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:8px;padding:4px 8px 6px}
+  main.feld>.links{display:flex;flex-direction:column;gap:4px;min-height:0}
+  main.feld>.buehne{order:0;flex:none}
+  .links>.tafel,.links>.leiste{order:0}
+  .links>:is(.werte,.verlauf){display:none}
+  .links>:is(.rangliste,.kl-liste,.pl-liste,.ck-tafel){order:0;flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+  .tafel .oben{padding-top:4px}
+  .name{font-size:20px}
+  .unter{font-size:13px}
+  .kennzahl small{font-size:11px}
+  .kennzahl b{font-size:22px}
+  :is(.ziel,.k-zahl){display:flex;align-items:baseline;gap:6px;padding-bottom:4px}
+  :is(.ziel,.k-zahl) small{font-size:11px}
+  :is(.ziel,.k-zahl) b{font-size:24px;padding-bottom:0}
+  .tafel .stand .rest{font-size:clamp(46px,14dvh,76px)}
+  .weg>small{display:none}
+  /* Dart boxes stay, only flat: without them the count is missing at 9 darts per round */
+  .pfeile{padding:0 12px 2px 22px;gap:3px}
+  .pfeile i{height:12px;width:6px}
+  .pfeile .zaehler{font-size:18px;margin-left:8px}
+  .pfeile .zaehler small{font-size:11px}
+  .wurf{height:36px}
+  .wurf b{font-size:24px}
+  .wurf small{display:none}
+  .wurf.dran::after{bottom:3px}
+  .weg{min-height:0}
+  .weg .co{font-size:18px}
+  .leiste{grid-template-columns:1fr 1fr 1.6fr}
+  .leiste button{min-height:44px;font-size:16px;letter-spacing:.5px}
+}
+
+/* Setup before the start: "Spiel starten" stays reachable at the bottom edge when scrolling in the dialog */
+.dialog .inhalt>.los{position:sticky;bottom:0;z-index:2}
+/* Footer bar above the button: options that scroll underneath end at a divider instead of sticking to the button.
+   Height 16 px stays at the distance var(--s3) above the button, scrolled all the way down it covers nothing. */
+/* Player number is display only, removing goes via × */
+span.mitknopf{display:grid;place-items:center}
+/* "Spiel verlassen" does not stick to the bottom but stands like a normal menu item at the end of the settings */
+#einst .inhalt>.los.raus{position:static}
+#setup .inhalt>.los::after{content:'';position:absolute;left:0;right:0;bottom:100%;height:16px;background:var(--flaeche);border-top:1px solid var(--linie);box-shadow:0 -10px 12px var(--flaeche);pointer-events:none}
+/* The footer already has the divider; the section directly before it needs no second one (otherwise a double line when nothing scrolls underneath) */
+#setup .inhalt>.abschnitt:has(+.los){border-bottom:0}
+
+/* ---------- Layout-Feinschliff (layout polish): same rule for all game pages ---------- */
+/* Click areas at least 40 x 40 px (bot strength −/+, remove bot, + BOT, settings) */
+.sp-cp button,.sp-st button,.sp-weg,.bot-weg,.ich-weg,.frueh{min-width:44px;min-height:44px}   /* touch targets 44 x 44 (OB standard); the page rules size the visible glyph */
+.sp-st b{min-width:36px}
+.neu-zeile button{min-width:44px}
+/* Only the gear (text hidden): hit area extends into the spacing, the row stays the same width */
+@media (max-width:560px){#btnEinst{min-width:44px;margin-inline:-12px}}
+/* Tablet and desktop: 44 px wide hit area, icon stays put. 4 px into the gap to the status (keeps >= 8 px to it), 20 px into the header padding on the right */
+@media (min-width:561px){#btnEinst{box-sizing:border-box;min-width:44px;justify-content:center;padding-inline:4px 20px;margin-inline:-4px -20px}}
+
+/* Fixed bot: name and strength may wrap, the row grows with them (no overlap with the buttons below) */
+.sp-name.fest{height:auto;min-height:44px}
+
+/* Header (tablet portrait): camera status gets its text, the name label gives up space */
+@media (min-width:561px) and (max-width:900px){
+  .kopfleiste{gap:16px}
+  .verein{font-size:26px}
+  .status{flex:0 1 auto;max-width:none}   /* shrinks only when a long message would push the header out, after the mode block */
+  .app .modus-block{flex-shrink:10000}
+}
+
+/* Header with navigation (profile, admin): the navigation wraps, the header grows with it */
+.kopfleiste:has(>.kopf-rechts){height:auto;min-height:clamp(52px,8dvh,100px);padding-top:4px}
+
+/* Phone: texts wrap instead of being cut off */
+@media (max-width:560px){
+  .tafel .unter{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+  div.sp-zeile.mit .bot-name,.sp-zeile.bot .bot-name{font-size:20px;line-height:1.1;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
+  .ergebnis .frage button{min-width:140px;padding:0 var(--s2);font-size:20px}
+  .ergebnis .frage{flex-wrap:wrap}
+  /* Comparison table: name on top, key figures below */
+  .rg-zeile.vergleich{grid-template-columns:32px repeat(5,minmax(0,1fr));column-gap:var(--s1);row-gap:2px;font-size:17px}
+  .rg-zeile.vergleich>.pl{grid-row:1 / 3}
+  .rg-zeile.vergleich>b{grid-column:2 / -1}
+  .rg-zeile.vergleich>span:not(.pl){text-align:left}
+  .rg-zeile.vergleich>span:last-child{display:block}
+}
+/* Cricket: wrap bot names in narrow fields */
+@media (max-width:560px),(max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px){
+  .ck-n{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;line-height:1.2}
+}
+
+/* Result band: the subtitle sits below the slant of the heading */
+.ergebnis .band small{margin-top:calc(var(--s1) + 8px)}
+
+/* Points jump (−19): sits between "LEG" and the remainder instead of over the remainder and legs */
+.stand:has(>.ziel)>.delta{position:relative;right:auto;top:auto;order:1;flex:none;width:0;display:flex;justify-content:center;white-space:nowrap}
+.stand:has(>.ziel)>.rest{order:2}
+
+/* 4:3 low (1024 x 768): four key figures in one row instead of 2 x 2 so the page fits without scrolling. Six figures keep their 3 x 2 grid. */
+@media (max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px) and (max-height:800px){
+  .werte:not(:has(>.wert:nth-child(6))){grid-template-columns:repeat(4,minmax(max-content,1fr))}
+  .werte:not(:has(>.wert:nth-child(6))) .wert:nth-child(3){border-left:1px solid var(--linie);padding-left:var(--s2)}
+  .werte:not(:has(>.wert:nth-child(6))) .wert:nth-child(n+3){border-top:0}
+  .werte .wert{padding-top:3px;padding-bottom:3px}
+  .werte .wert small{font-size:13px;letter-spacing:.8px}
+}
+
+/* Menu (game list): only the list scrolls, nothing is cut off hard at the frame of the area */
+.app>main:has(>.liste){overflow:visible}
+/* Menu pages in the installed web app on the iPad: below the status bar like start.css and konto.css */
+@media (min-width:768px) and (min-height:600px){html.web-app body:has(>.app>main>.liste){padding-top:max(env(safe-area-inset-top),64px)}html.web-app body>.app:has(>main>.liste){height:calc(100dvh - max(env(safe-area-inset-top),64px))}}
+
+/* Number groups and short labels ("4 / 10", "CHECKOUT-QUOTE", "28 / 30 DARTS") never wrap */
+.kennzahl small,.kennzahl b,.wert small,.wert b,.pfeile .zaehler{white-space:nowrap}
+.pfeile .zaehler{flex:none}
+
+/* Bot row in the phone setup: the name "BOT 50+" stays on one line, the spacing gives up the room */
+@media (max-width:560px){
+  div.sp-zeile.bot{grid-template-columns:44px minmax(max-content,1fr) auto auto;gap:var(--s1)}
+  div.sp-zeile.mit .bot-name,div.sp-zeile.bot .bot-name{white-space:nowrap;overflow-wrap:normal}
+}
+
+/* Killer: strength stepper almost as tall as the number buttons of the rows above (44 px) */
+.sp-st button{min-height:44px}
+.sp-st b{font-size:20px;line-height:44px}
+
+/* Statistics on a phone: the single column may shrink below the width of its content (a chart of fixed width pushed the heatmap out of the view in Doppelrunde) */
+@media (max-width:900px){.st-raster{grid-template-columns:minmax(0,1fr)}}
+
+/* Statistics headline number: space above the number so the bar of the "Ø" does not touch the label */
+.st-hero small+b{margin-top:.1em}
+
+/* Number cards of the statistics: a value and its unit ("100 %") stay on one line, the column takes the width it needs */
+.st-zahl b{white-space:nowrap}
+
+/* Vertical separators in wrapping rows: the line is drawn left of the entry, in the room the predecessor leaves (right padding).
+   If an entry starts a row, the line lies outside the box and is clipped, and the entry stands flush with the first one.
+   So a "|" never stands alone at the start of a row. */
+.reihe span{position:relative;padding:0 24px 0 0}
+.reihe span+span{border-left:0;padding-left:0}   /* every entry starts flush, also the first one of a wrapped row */
+.reihe span+span::before{content:"";position:absolute;left:-12px;top:0;bottom:0;width:1px;background:var(--linie2)}   /* the bar sits in the room of the predecessor and is clipped at a row start */
+.app .weg .co{clip-path:inset(-8px 0 -8px .5px)}
+.app .weg .co span{padding-right:var(--s2)}
+.app .weg .co span+span{border-left:0;margin-left:0;box-shadow:-2px 0 0 rgba(255,255,255,.75)}
+/* Target rows (Halve-It, T20): the bar sits in the room left of the entry and the entry has no padding of its own, so an entry that starts a row
+   lies flush with the first one and its bar is clipped. */
+.app .weg .co:is(.ziele,.wertung) span{position:relative;padding-right:22px}
+.app .weg .co:is(.ziele,.wertung) span+span{margin-left:0;padding-left:0;box-shadow:none}
+.app .weg .co:is(.ziele,.wertung) span+span::before{content:"";position:absolute;left:-12px;top:12%;bottom:12%;width:2px;background:rgba(255,255,255,.75)}
+.app .tafel-stand{clip-path:inset(-8px 0 -8px .5px)}
+.app .tafel-stand .ts+.ts{border-left:0;box-shadow:-1px 0 0 rgba(0,0,0,.16)}
+.kat .kspiele{clip-path:inset(-8px 0 -8px .5px)}
+.kat .kspiele span{padding-right:14px}
+.kat .kspiele span+span{border-left:0;margin-left:0;box-shadow:-1px 0 0 var(--linie2)}
+
+/* Footer above the notice band "NICHT ANGEMELDET" instead of below it */
+body:has(>#kontoBand) .app>footer{margin-bottom:80px}
+
+/* Phone and tablet: the dot grid there lies behind headings and lists and makes them unreadable */
+@media (max-width:1199px),(max-height:600px){ .deko .raster{display:none} }
+
+/* Game groups on the start page: wrapped rows start flush, the separator sits in the gap */
+.kat .kspiele{column-gap:28px}
+.kat .kspiele span,.kat .kspiele span+span{position:relative;margin:0;padding:0;border:0;box-shadow:none}
+.kat .kspiele span+span::before{content:"";position:absolute;left:-14px;top:15%;bottom:15%;width:1px;background:var(--linie2)}
+
+/* Profile header on the phone: navigation in two clean columns instead of wrapping in the middle of the header */
+@media (max-width:560px){
+  .kopf-rechts:has(>:nth-child(3)){display:grid;grid-template-columns:repeat(2,auto);justify-content:end;font-size:14px;letter-spacing:1px}
+  .kopf-rechts:has(>:nth-child(3))>*{padding:0 8px;min-height:34px}
+}
+
+/* Phone landscape: result band (BUST, HALBIERT) fits into the low height */
+@media (max-height:520px){
+  .ergebnis .band{padding:10px 0}
+  .ergebnis .band:has(.b-logo){padding-top:40px}
+  .ergebnis .b-logo{width:68px;height:68px;top:-34px;margin-left:-34px;padding:4px}
+  .ergebnis .band b{font-size:clamp(40px,12dvh,72px)}
+  .ergebnis .band small{font-size:16px;margin-top:6px}
+  .ergebnis .frage button{min-height:40px}
+}
+
+/* Phone: the subtitle in the result band (e.g. after the leg) wraps inside the screen instead of being cut off on the right */
+.ergebnis .band small{max-width:100vw;margin-left:auto;margin-right:auto;padding:0 16px;box-sizing:border-box}
+/* Online status ("ONLINE · VERBUNDEN") stays on one line */
+#onlStatus{white-space:nowrap}
+/* A refused move shows the sentence of the server there: in a row of its own, so that it neither runs over the buttons nor gets cut off.
+   The header has a fixed height elsewhere, hence !important */
+.kopfleiste:has(#onlStatus.lang){flex-wrap:wrap;height:auto!important;padding-bottom:10px!important}
+#onlStatus.lang{order:1;flex:0 0 100%;min-width:0;margin:0;justify-content:center;text-align:center;white-space:normal;line-height:1.15;letter-spacing:.5px}
+#onlStatus.lang i{flex:none}
+.kopfleiste:has(#onlStatus.lang) .modus-block{flex:1 1 0}   /* the mode block gives way, so that status and buttons stay in the first row */
+/* Phone: next to the logo there is no room for the text, it pushed the gear off the screen. Connected: the green dot alone, like the detection.
+   Connection lost: the text in a row of its own, like a refused move */
+@media (max-width:560px){
+  #onlStatus{margin-right:0}
+  #onlStatus.ok span{display:none}
+  .kopfleiste:has(#onlStatus.offline){flex-wrap:wrap;height:auto!important;padding-bottom:10px!important}
+  #onlStatus.offline{order:1;flex:0 0 100%;justify-content:center}
+}
+
+/* Detection buttons in the header next to the gear: only with the camera switched on, greyed out without detection */
+.kopf-bm{display:flex;align-items:center;gap:var(--s1)}
+.kopf-bm[hidden]{display:none}
+.kopf-bm .textknopf{min-width:44px;justify-content:center}
+body.ohneboard .kopf-bm .textknopf{color:var(--grau2);pointer-events:none}
+/* Phone: no detection buttons, the room belongs to status and gear */
+@media (max-width:560px){.kopf-bm{display:none}}
+/* No detection ever reached on this device (erkennung.js): calm grey lamp, and no buttons that would act on a detection */
+.status.by-hand i,.status.by-hand i.halb,.status.by-hand i.aus{background:var(--grau)}
+.status.by-hand~.kopf-bm{display:none}
+/* Tablet portrait: since the detection buttons the header overflowed (768 px: +83 px without detection).
+   The gear shows only the icon, the status only the lamp as on the phone */
+@media (max-width:900px){#btnEinst span{display:none}}
+@media (max-width:760px){.status span{display:none}}
+/* Status display (lamp + text) clips via overflow:hidden; the glow of the green lamp (8 px) was cut off on the left. 8 px padding with the same counter-offset: position stays, shadow stays visible */
+.status{padding-left:8px;margin-left:-8px}
+/* The same above and below, so the glow is not cut off where the box is only as high as its text */
+.status{padding-block:8px;margin-block:-8px}
+/* Tablet widths: the header is full, so the lamp reaches 4 px into the gap before it instead of cutting the status text */
+@media (min-width:561px) and (max-width:1100px){.app .status{margin-left:-12px}}
+/* Correction cell: hint and struck-through number one below the other, sizes by the cell height. Previously the hint sat fixed
+   at the top and covered the number at 900x480 and on the phone */
+.wurf{container-type:size}
+.wurf.korr{gap:2px}
+.wurf.korr::before{position:static;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,16cqh,12px)}
+.wurf.korr b{margin-top:0;font-size:clamp(14px,42cqh,30px)}
+@media (max-width:560px){.wurf.korr::before{content:var(--korr-text-kurz,"NEU TIPPEN")}}
+
+/* Training data display in the header (green dot): visible only if a player consented and the board is connected.
+   Measured on all 15 game pages (header with connected board, status BEREIT and PFEILE ZIEHEN): the text DATEN needs up to 1060 px width (random) and otherwise truncates the status display;
+   the separator and the spacing next to it cost the status display its room between 900 and 1100 px. Below that the dot stays alone, with tighter spacing. */
+.td-d1{display:flex;align-items:center;gap:10px;font-family:var(--zahl);font-size:19px;letter-spacing:2px;color:var(--weiss);white-space:nowrap}.td-d1[hidden],.trenner[hidden]{display:none}
+.td-d1 i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--gruen-hell);box-shadow:0 0 0 3px rgba(58,209,106,.25)}
+.td-d1.blink i{animation:tdblink .9s var(--kurve)}@keyframes tdblink{0%{box-shadow:0 0 0 0 rgba(58,209,106,.85)}100%{box-shadow:0 0 0 12px rgba(58,209,106,0)}}
+@media (prefers-reduced-motion:reduce){.td-d1.blink i{background:var(--weiss)}}
+@media (max-width:1100px){.td-d1 span,#kopfTdTr{display:none}.td-d1{margin-inline:-12px}}
+/* The "DATEN" dot and its separator stay hidden at every screen size; the markup stays because trainingsdaten.js controls it.
+   The lamp of the detection status next to it is shown (colours: .status i.an/.halb/.aus in the pages). */
+#kopfTd,#kopfTdTr{display:none}
+
+
+/* ---------- Mobile layout fixes ---------- */
+/* Result band (BUST, 180, checkout question) up to 1100 px wide or 520 px high: only over the board stage, never over the tally,
+   AUFNAHME FERTIG / MISS / ZURÜCK or the settings button. assets/band-platz.js sets --erg-oben and --erg-links.
+   The band texts size themselves to the layer (container units) instead of the screen. Ausbullen bands (.aus) keep their own place. */
+@media (max-width:1100px),(max-height:520px){
+  .ergebnis:not(.aus){top:var(--erg-oben,0px);left:var(--erg-links,0px);bottom:var(--erg-unten,0px);container-type:size}
+  .ergebnis:not(.aus) .band b{max-width:calc(100cqw - 24px)}
+  .ergebnis:not(.aus) .band small{max-width:100cqw}
+  /* room above the band for the logo disc that hangs over its top edge (80 px tablet, 52 px phone, 34 px phone landscape) */
+  .ergebnis:not(.aus){padding-top:84px}
+}
+@media (max-width:700px){.ergebnis:not(.aus){padding-top:56px}}
+@media (max-height:520px){
+  .ergebnis:not(.aus){padding-top:38px}
+  /* phone landscape: the layer is only the board column wide, so the two buttons share its width and are 44 px high */
+  .ergebnis:not(.aus) .frage{flex-wrap:wrap;gap:var(--s1);max-width:calc(100cqw - 24px);margin-left:auto;margin-right:auto}
+  .ergebnis:not(.aus) .frage button{min-width:min(200px,calc(50cqw - 20px));min-height:44px;padding:0 12px;font-size:18px;letter-spacing:1px}
+}
+/* Score band with KORRIGIEREN and OK (.leicht, darts still in the board) on wide screens too: the layer stays over the board stage like on tablets,
+   so its buttons never cover AUFNAHME FERTIG, MISS or ZURÜCK in the left column (iPad landscape 1180 x 820, desktop). Same rules as the block above. */
+@media (min-width:1101px) and (min-height:521px) and (max-height:900px){
+  .ergebnis.leicht:not(.aus){top:var(--erg-oben,0px);left:var(--erg-links,0px);bottom:var(--erg-unten,0px);container-type:size;padding-top:84px}
+  .ergebnis.leicht:not(.aus) .band b{max-width:calc(100cqw - 24px)}
+  .ergebnis.leicht:not(.aus) .band small{max-width:100cqw}
+}
+/* Narrow phones: checkout path, Halve-It targets and 100-darts quote wrap to three lines inside the 84 px strip instead of being cut off */
+@media (max-width:560px){
+  .app .weg:not(:has(.co.fort)){padding-top:4px;padding-bottom:4px}   /* the progress list (Bob's 27, Doppelrunde) keeps its own height */
+  .app .weg:not(:has(.co.fort))>small{font-size:14px;letter-spacing:1px}
+  .app .weg .co:not(.fort){max-height:76px;font-size:20px;line-height:1.25}   /* line box at least as high as the glyph box, so no row counts as cut off */
+  .app .weg .co.ziele{font-size:18px}   /* eight targets with their points (Halve-It) need three lines at 360 px */
+  .app .weg .co.ziele small{font-size:13px;margin-left:3px}
+  .app .weg .co:not(.fort) span{padding-right:var(--s1)}
+  .app .weg .co:not(.fort) span+span{margin-left:var(--s1);padding-left:var(--s1)}
+  .app .weg .co:is(.ziele,.wertung) span{padding-right:18px}
+  .app .weg .co:is(.ziele,.wertung) span+span{margin-left:0;padding-left:0}   /* beats the generic spacing above: the entry starts flush */
+  .app .weg .co:is(.ziele,.wertung) span+span::before{left:-10px}
+}
+/* Halve-It: a word as the target (BULL) is smaller than a number, so it stays inside the tally */
+.tafel .stand .rest.lang{font-size:clamp(40px,min(7.5dvh,17vw),110px)}
+/* Phone landscape: the checkout strip is one line high, otherwise the ranking under the buttons shrinks to a header row and its players sit below the screen edge */
+@media (max-height:520px) and (min-aspect-ratio:3/2){
+  .app .weg:not(:has(.co.fort)){height:34px;padding-top:0;padding-bottom:0}
+  .app .weg .co:not(.fort){max-height:32px;font-size:20px;line-height:1.2}
+  .app .weg .co.ziele{font-size:20px}
+  .tafel .oben{padding-top:0}
+  .tafel .stand .rest{font-size:clamp(44px,12.5dvh,76px)}
+  .rl-kopf{padding-top:0;padding-bottom:0}
+  .rl-zeile{padding-top:0;padding-bottom:0}
+  main.feld .rl-zeile span.l,main.feld .rl-zeile span.r,main.feld .rl-zeile span.s{font-size:24px!important}   /* beats the !important 34 px of opendarts.css */
+  .wurf{height:26px}
+}
+/* Cricket on low landscape screens (iPad landscape, 1024x768, laptop): the rows share the free height, so 20 to BULL are all visible without scrolling */
+@media (min-width:901px) and (min-height:521px) and (max-height:900px){
+  .app .links>.ck-tafel{display:flex;flex-direction:column}
+  .app .ck-tafel .ck-z{flex:0 1 36px;min-height:20px}
+  .app .ck-tafel .ck-z.ck-k{flex:none}
+  .app .ck-tafel .ck-c{min-height:0}
+}
+@media (min-width:901px) and (min-height:521px) and (max-height:860px){
+  .app .ck-tafel .ck-k .ck-c{min-height:48px;padding:5px 6px 2px}
+  .app .ck-tafel:not(.eng) .ck-n{font-size:15px}   /* the narrow table keeps its own smaller size, otherwise names break inside a word */
+  .app .ck-tafel .ck-p{font-size:26px}
+  .app .ck-tafel .ck-l{font-size:20px}
+  .app .ck-tafel .mk{width:20px;height:20px}
+}
+
+/* Statistics tables on phones: the column heads get a smaller size so that neighbouring heads keep a gap ("PUNKTE" next to "SINGLE") */
+@media (max-width:560px){
+  .st-tabelle .z.k{font-size:13px;letter-spacing:1px}
+}

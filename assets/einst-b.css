@@ -1,0 +1,260 @@
+/* UI standard fixes for the game setup screen. Lives in einst-b.css, which only the 15 game pages load, so the account, start and demo pages keep their own styles; every rule keeps the look and only repairs a measurable defect. */
+/* The start button keeps 16 px to the side edge. */
+.los{padding-left:16px;padding-right:16px}
+/* Text-only buttons ("+ NEW PLAYER", "+ BOT") get 8 px side padding; the negative margin keeps the text where it was, the boxes stay 8 px apart (gap 24 px). */
+.textknopf.neu{padding-left:8px;padding-right:8px;margin-left:-8px;margin-right:-8px}
+/* A wrapped switch label keeps 8 px to the top, bottom and right edge of its button; the negative margin keeps the switch where it was. */
+.schalter{padding:8px;margin-left:-8px}
+/* Pages with the divider between both text buttons: line 2 px further right, text unchanged (12 + 1 + 12 px around the line, 16 px gap to the first box). */
+.knopfreihe .textknopf+.textknopf{margin-left:16px;padding-left:12px;padding-right:12px;margin-right:-12px}
+/* White number on the player badge was 4.12:1 on --rot; same darker red as the selected segment (5.6:1). */
+.sp-zeile.mit .mitknopf{background:#c81f26;border-color:#c81f26}
+/* Name field without the browser default padding (1/2 px, off the 4 px grid); the margin keeps the text in place. The underline is the field boundary and reaches 3:1. */
+input.sp-name{padding:0 4px;margin-left:-2px}
+input.sp-name:not(.eigen,#_){border-bottom-color:var(--grau2)!important}
+@media (hover:hover) and (pointer:fine){input.sp-name:not(.eigen,#_):hover{border-bottom-color:var(--grau)!important}}
+/* Slider without the UA margin of 2 px (gap to the value was 18 px, off the grid); number fields without the UA padding of 1/2 px. */
+.regler input[type=range]:not(#_){margin:0}
+.stepper input:not(#_){padding:0}
+/* The header logo keeps its 28 px picture; padding and negative margin make the touch target 44 px. */
+a.logo{box-sizing:border-box;width:44px!important;height:44px!important;padding:8px!important;margin:-8px}
+/* In the installed web app the setup dialog starts 64 px from the top (as start.css and konto.css do for their pages). The playing screen keeps its full height for the board. */
+html.web-app .schleier:not(#_){padding-top:max(env(safe-area-inset-top),64px)}
+html.web-app .dialog:not(#_),html.web-app #einst .dialog:not(#_){max-height:calc(100dvh - 80px)}
+/* Scrollbar 8 px, thumb in the line colour, track transparent. */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--linie2);border:1px solid transparent;background-clip:padding-box}
+/* Pressed state scales to 0.97 or less; segments keep their transform and sink in with an inner shadow instead. */
+:is(button,a[href],[role=button],[role=tab],[role=switch],summary,.kat,.spiel,.wurf):not(:disabled,[aria-disabled=true],.aus,.segmente button,#_):not(#__):active{transform:scale(.97)}
+.segmente button:not(:disabled,#_):not(#__):active{box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+/* One focus ring (white, 2 px) for buttons, number fields, sliders and the name field. */
+/* Segment buttons keep 8 px above and below the label. */
+.segmente button{padding-top:8px;padding-bottom:8px}
+.stepper input:focus-visible:not(#_),.regler input:focus-visible:not(#_),input.sp-name:focus-visible:not(#_){outline:2px solid var(--fokus);outline-offset:-3px}
+/* Reduced motion and reduced transparency also beat the later !important transitions of the pages. */
+@media (prefers-reduced-motion:reduce){:is(*,*::before,*::after):not(#_){transition:none!important;animation:none!important}}
+@media (prefers-reduced-transparency:reduce){.schleier{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.92)}}
+.tafel::before{transform-origin:left center}
+/* Settings dialog with a sidebar.
+   Applies to #einst on all game pages; assets/einst-b.js sets the class einst-b and assigns the sections to the tabs.
+   All rules sit under #einst.einst-b so they safely override the page styles (inline style, vollbild.css, caller-wahl.js, erkennung.js). */
+#einst.einst-b{
+  --schwarz:#0c0d0f;--weiss:#f3f2ee;--rot:#e3242b;--rot-hell:#ff6b70;--flaeche:#14161a;--linie:#262a30;--linie2:#3b3e45;--grau:#b4b3ad;--grau2:#85847e;
+  --neig:none;--eb-rand:clamp(16px,3.2vw,40px);--aussen:clamp(0px,2.4vh,24px) clamp(0px,2vw,32px);
+  --kurve-ein:var(--kurve);
+  padding:var(--aussen);background:radial-gradient(120% 70% at 50% -10%,#1a1d22 0,#0c0d0f 60%) fixed,#0c0d0f;-webkit-backdrop-filter:none;backdrop-filter:none;
+  align-items:stretch;justify-content:center;font-variant-numeric:tabular-nums}
+#einst.einst-b *{box-sizing:border-box}
+#einst.einst-b .dialog{display:flex;flex-direction:column;width:100%;max-width:1320px;height:100%;max-height:none;margin:0 auto;padding:0;overflow:hidden;min-height:0;
+  background:var(--flaeche);border:1px solid var(--linie2);animation:none}
+#einst.einst-b .inhalt{display:none}
+#einst.einst-b button:focus-visible,#einst.einst-b input:focus-visible,#einst.einst-b a:focus-visible,#einst.einst-b [tabindex]:focus-visible{outline:2px solid var(--fokus);outline-offset:var(--fokus-abstand)}
+#einst.einst-b .eb-tabs [role=tab]:focus-visible{outline-offset:calc(-1*var(--fokus-abstand))}
+
+/* Head */
+#einst.einst-b .dialog>.titel{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:var(--s2);padding:clamp(12px,2vh,20px) var(--eb-rand);
+  background:var(--schwarz);border-bottom:1px solid var(--linie);overflow:visible}
+#einst.einst-b .eb-logo{flex:none;width:40px;height:40px}
+#einst.einst-b .dialog>.titel h2{margin:0;letter-spacing:.01em;font:400 clamp(34px,4.4vw,46px)/1 var(--hl);text-transform:uppercase;transform:none;text-wrap:wrap}
+#einst.einst-b .dialog>.titel h2 span{color:var(--rot)}
+#einst.einst-b .dialog>.titel .zu{margin-left:auto;flex:none;width:56px;height:56px;display:grid;place-items:center;padding:0;background:none;
+  font:400 32px/1 var(--text);color:var(--grau);border:1px solid var(--linie2);cursor:pointer;transition:color .15s var(--kurve-ein),background-color .15s var(--kurve-ein),transform .12s var(--kurve-ein)}
+#einst.einst-b .dialog>.titel .zu:active{transform:scale(.96)}
+
+/* Body: sidebar and stage */
+#einst.einst-b .eb-rumpf{flex:1;min-height:0;display:grid;grid-template-columns:clamp(280px,26vw,320px) minmax(0,1fr)}
+#einst.einst-b .eb-nav{position:relative;display:flex;flex-direction:column;background:var(--schwarz);border-right:1px solid var(--linie);padding:var(--s2) 0}
+#einst.einst-b .eb-tabs{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+#einst.einst-b .eb-tabs [role=tab]{position:relative;z-index:1;display:flex;align-items:center;gap:16px;flex:0 1 clamp(76px,16vh,150px);padding:0 var(--s3);margin:0;
+  background:none;border:0;border-radius:0;cursor:pointer;font:400 30px/1 var(--hl);letter-spacing:1px;text-transform:uppercase;color:var(--grau);transition:none!important;text-align:left;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent}
+#einst.einst-b .eb-tabs [role=tab][hidden]{display:none}
+#einst.einst-b .eb-tabs [role=tab] svg{flex:none;color:var(--grau2)}
+#einst.einst-b .eb-tabs [role=tab][aria-selected=true]{color:var(--weiss)}@media (hover:hover) and (pointer:fine){#einst.einst-b .eb-tabs [role=tab]:hover{color:var(--weiss)}}
+#einst.einst-b .eb-tabs [role=tab][aria-selected=true] svg{color:var(--rot)}
+#einst.einst-b .eb-ind{position:absolute;left:0;top:0;width:100%;height:100px;z-index:0;pointer-events:none;transform-origin:0 0;will-change:transform;
+  background:linear-gradient(90deg,var(--rot) 0 5px,#1c1f24 5px);transition:transform .34s var(--kurve)}
+#einst.einst-b .eb-buehne{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;background:var(--flaeche)}
+#einst.einst-b .eb-pane{grid-area:1/1;display:flex;flex-direction:column;padding:clamp(20px,3.4vh,40px) var(--eb-rand)}
+#einst.einst-b .eb-pane[hidden]{display:none}
+
+/* Sections: heading with red bar, content distributed in the middle */
+#einst.einst-b .eb-pane>.abschnitt{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.2vh,22px);--eb-gap:clamp(14px,2.2vh,22px);
+  padding:clamp(16px,2.4vh,28px) 0;border-bottom:1px solid var(--linie)}
+#einst.einst-b .eb-pane>.abschnitt:last-child{border-bottom:0}
+#einst.einst-b .eb-pane>.abschnitt>.lbl:first-child{margin:0;font:400 clamp(28px,3.2vw,34px)/1 var(--hl);letter-spacing:1px;text-transform:uppercase;color:var(--weiss)}
+#einst.einst-b .eb-pane>.abschnitt>.lbl:first-child::before{content:"";display:inline-block;width:8px;height:.8em;margin-right:14px;background:var(--rot);vertical-align:-.04em}
+#einst.einst-b .eb-pane>.abschnitt>.lbl:not(:first-child){margin:0;font:400 17px/1 var(--hl);letter-spacing:1.5px;color:var(--grau)}
+#einst.einst-b .eb-pane>.abschnitt>.fuss{margin:0}
+
+/* Slider */
+#einst.einst-b .regler{display:flex;align-items:center;gap:var(--s2);color:var(--weiss)}
+#einst.einst-b .regler>svg{flex:none;box-sizing:content-box;width:28px;height:28px;padding:8px;margin:-8px;color:var(--grau)}   /* Icon 28 px as in the template; the page turns it into the mute button, 44 px hit area stays */
+#einst.einst-b .regler b{min-width:64px;text-align:right;font:400 32px/1 var(--zahl);letter-spacing:1px}
+#einst.einst-b .regler input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:48px;background:transparent;cursor:pointer}
+#einst.einst-b .regler input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--rot) var(--wert),#33363c var(--wert))}
+#einst.einst-b .regler input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:34px;margin-top:-13px;background:var(--weiss);border:0;transform:none}
+#einst.einst-b .regler input::-moz-range-track{height:8px;background:#33363c}
+#einst.einst-b .regler input::-moz-range-progress{height:8px;background:var(--rot)}
+#einst.einst-b .regler input::-moz-range-thumb{width:20px;height:34px;background:var(--weiss);border:0;border-radius:0;transform:none}
+#einst.einst-b .regler .ende{flex:none;font:400 17px/1 var(--zahl);letter-spacing:1px;color:var(--grau)}
+#einst.einst-b .regler.tempo{gap:12px}
+#einst.einst-b .regler.tempo b{min-width:68px;font-size:32px}
+
+/* Caller voice (list from caller-wahl.js) */
+#einst.einst-b #callerWahl{--eb-gap:clamp(14px,2.2vh,22px)}
+#einst.einst-b #callerWahl>:empty{display:none}
+#einst.einst-b #callerWahl>div:nth-child(n+2){width:100%}   /* flush with the divider lines at every width */
+#einst.einst-b #callerWahl>div:nth-child(2){display:grid;gap:12px}
+#einst.einst-b #callerWahl>div:nth-child(n+3){margin-top:calc(12px - var(--eb-gap))!important}
+#einst.einst-b .caller-wahl .cw-gruppe{margin:0;font:400 17px/1 var(--zahl);letter-spacing:1.5px;color:var(--grau)}
+#einst.einst-b .caller-wahl .cw-liste{display:grid;gap:12px;border:0}
+#einst.einst-b .caller-wahl .cw-liste.lang{max-height:min(62dvh,420px);align-content:start}
+#einst.einst-b .caller-wahl .cw-zeile{display:flex;align-items:center;gap:16px;min-height:clamp(72px,8vh,96px);padding:12px 16px;border:1px solid var(--linie2);border-left:4px solid var(--linie2);background:var(--schwarz);box-shadow:none}
+#einst.einst-b .caller-wahl .cw-zeile+.cw-zeile{border-top:1px solid var(--linie2)}
+#einst.einst-b .caller-wahl .cw-zeile.an{background:var(--schwarz);border-left-color:var(--rot);box-shadow:none}
+#einst.einst-b .caller-wahl .cw-wahl{gap:16px}
+#einst.einst-b .caller-wahl .cw-punkt{width:24px;height:24px}
+#einst.einst-b .caller-wahl .cw-zeile.an .cw-punkt::after{width:12px;height:12px}
+#einst.einst-b .caller-wahl .cw-text{display:grid;gap:4px;text-align:left}
+#einst.einst-b .caller-wahl .cw-name{font:400 24px/1.05 var(--hl);letter-spacing:1px;text-transform:uppercase;color:var(--weiss)}
+#einst.einst-b .caller-wahl .cw-sub{margin:0;font:400 15px/1.3 var(--text);color:var(--grau)}
+#einst.einst-b .caller-wahl .cw-ikon{width:56px;height:56px;border:1px solid var(--linie2);color:var(--grau)}
+#einst.einst-b .caller-wahl .cw-ikon.loesch{color:var(--rot-hell)}
+#einst.einst-b .caller-wahl .cw-hoch{justify-content:flex-start;gap:16px;min-height:clamp(72px,8vh,96px);padding:12px 16px;border:1px solid var(--linie2);text-align:left}
+#einst.einst-b .caller-wahl .cw-hoch .ico{width:24px;height:24px;color:var(--rot)}
+#einst.einst-b .caller-wahl .cw-hoch span{display:grid;gap:4px;font:400 24px/1.05 var(--hl);letter-spacing:1px;text-transform:uppercase;color:var(--weiss)}
+#einst.einst-b .caller-wahl .cw-hoch small{margin:0;font:400 15px/1.3 var(--hl);letter-spacing:1px;color:var(--grau)}
+#einst.einst-b .caller-wahl .cw-frage{display:block;border-left:4px solid var(--rot);background:#1a0f10}
+#einst.einst-b .caller-wahl .cw-erg{background:var(--schwarz)}
+
+/* Selection groups: detection and language */
+#einst.einst-b .segmente{display:flex;flex-wrap:wrap;gap:1px;padding:1px;background:var(--linie2);border:0;overflow:visible}
+#einst.einst-b .segmente button{flex:1 1 auto;min-height:clamp(56px,6.6vh,84px);margin:0;padding:0 20px;background:var(--flaeche);border:0;border-radius:0;cursor:pointer;
+  font:400 24px/1 var(--hl);letter-spacing:1.2px;text-align:center;color:var(--grau);overflow-wrap:anywhere;
+  transition:color .15s var(--kurve-ein),background-color .15s var(--kurve-ein),transform .12s var(--kurve-ein)}
+#einst.einst-b .segmente button+button{border-left:0}
+#einst.einst-b .segmente button.an,#einst.einst-b .segmente button[aria-pressed=true]{background:#c81f26;color:var(--weiss)}
+#einst.einst-b .segmente button:active{transform:scale(.985)}
+#einst.einst-b #erkAbschnitt .segmente{display:flex}
+#einst.einst-b #erkAbschnitt .segmente button{min-height:clamp(56px,6.6vh,84px);padding:0 20px;font:400 24px/1 var(--hl);letter-spacing:1.2px;background:var(--flaeche);color:var(--grau);border:0}
+#einst.einst-b #erkAbschnitt .segmente button.an{background:#c81f26;color:var(--weiss)}
+#einst.einst-b .eb-pane .hinweis,#einst.einst-b #erkAbschnitt .erk-hinweis{margin:0;font:400 15px/1.55 var(--text);color:var(--grau)}
+#einst.einst-b .eb-felder{display:grid;gap:16px}
+#einst.einst-b .erk-feld{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);align-items:center;gap:8px 16px;margin:0}
+#einst.einst-b #erkAbschnitt label,#einst.einst-b .erk-feld label{font:400 20px/1.1 var(--hl);letter-spacing:1.2px;color:var(--weiss)}
+#einst.einst-b .erk-feld input,#einst.einst-b #erkAbschnitt input{height:clamp(52px,6vh,72px);min-height:0;min-width:0;width:100%;padding:0 16px;background:var(--schwarz);
+  border:1px solid var(--linie2);border-radius:0;color:var(--weiss);font:500 18px var(--text);letter-spacing:normal}
+#einst.einst-b .erk-feld input::placeholder{color:#8f8e88;opacity:1}
+#einst.einst-b .erk-feld input:focus-visible{outline:2px solid var(--fokus);outline-offset:var(--fokus-abstand)}
+
+/* Actions: tiles (detection) and single row (profile) */
+#einst.einst-b .aktionen.kachel{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:12px;border:0}
+#einst.einst-b .aktionen.einzel{flex:1;display:flex;flex-direction:column;max-height:180px;border:0}
+#einst.einst-b .aktionen .aktion{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:100%;min-height:clamp(72px,8vh,104px);margin:0;padding:12px 16px;
+  border:1px solid var(--linie2);border-radius:0;background:var(--schwarz);color:var(--weiss);text-align:left;text-decoration:none;cursor:pointer;
+  transition:background-color .15s var(--kurve-ein),transform .12s var(--kurve-ein)}
+#einst.einst-b .aktionen .aktion+.aktion{border-top:1px solid var(--linie2)}
+#einst.einst-b .aktionen.einzel>.aktion{flex:1}
+#einst.einst-b .aktion[hidden]{display:none}
+#einst.einst-b .aktion>.ico{flex:none;width:24px;height:24px;color:var(--rot)}
+#einst.einst-b .aktion .a-t{flex:1;min-width:0;display:grid;gap:4px;font-style:normal}
+#einst.einst-b .aktion .a-t>span{flex:none;font:400 22px/1.1 var(--hl);letter-spacing:1.2px;color:var(--weiss);overflow-wrap:anywhere}
+#einst.einst-b .aktion .a-t>small{font:400 15px/1.3 var(--hl);letter-spacing:1px;color:var(--grau)}
+#einst.einst-b .aktion .chev{flex:none;color:var(--grau2)}
+#einst.einst-b .aktionen.kachel .aktion{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:12px 16px;padding:clamp(16px,2.4vh,24px);align-content:stretch}
+#einst.einst-b .aktionen.kachel .aktion>.ico{grid-area:1/1;width:36px;height:36px}
+#einst.einst-b .aktionen.kachel .aktion .chev{grid-area:1/2}
+#einst.einst-b .aktionen.kachel .aktion .a-t{grid-area:2/1/3/3;align-self:end}
+#einst.einst-b .aktionen.kachel .aktion .a-t>span{font-size:clamp(24px,2.6vw,30px)}
+body.ohneboard #einst.einst-b .aktionen .braucht .a-t>span,body.ohneboard #einst.einst-b .aktionen .braucht .a-t>small{color:var(--grau2)}   /* as before: without a board grey and not clickable */
+
+/* Leave game: red text button left of the close button; shadow below, hover inset, pressed state */
+#einst.einst-b .dialog>.titel .eb-raus{--eb-raus-dunkel:#7e1217;flex:none;display:flex;align-items:center;justify-content:center;gap:12px;width:auto;min-height:0;height:56px;margin:0 0 0 auto;padding:0 24px;
+  border:0;border-radius:0;background:#c81f26;color:#fff;cursor:pointer;font:400 24px/1 var(--hl);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;
+  box-shadow:0 3px 0 var(--eb-raus-dunkel),0 8px 16px rgba(0,0,0,.45);
+  transition:transform .15s var(--kurve),box-shadow .15s var(--kurve),background-color .15s var(--kurve)}
+#einst.einst-b .dialog>.titel .eb-raus+.zu{margin-left:16px}
+#einst.einst-b .eb-raus span{display:inline;transform:none}
+#einst.einst-b .eb-raus svg{flex:none}
+#einst.einst-b .eb-raus-kurz{display:none!important}
+#einst.einst-b .dialog>.titel .eb-raus:active{background-color:#c81f26;transform:translateY(2px);box-shadow:0 1px 0 var(--eb-raus-dunkel),inset 0 2px 6px rgba(0,0,0,.35)}
+/* Confirmation of the page (#verlDlg): white on red keeps contrast >= 4.5:1 */
+#verlDlg .v-knoepfe .rot{background:#c81f26} @media (hover:hover) and (pointer:fine){#verlDlg .v-knoepfe .rot:hover{background:#d4222a}}
+
+@media (hover:hover) and (pointer:fine){
+  #einst.einst-b .dialog>.titel .zu:hover{color:var(--weiss)}
+  #einst.einst-b .segmente button:not(.an):not([aria-pressed=true]):hover{color:var(--weiss)}
+  #einst.einst-b .aktionen .aktion:hover,#einst.einst-b .caller-wahl .cw-hoch:hover{background:#1d2025}
+  #einst.einst-b .dialog>.titel .eb-raus:hover{background:#d4222a;transform:translateY(1px);box-shadow:0 2px 0 var(--eb-raus-dunkel),0 6px 12px rgba(0,0,0,.4)}
+}
+#einst.einst-b .aktionen .aktion:active{transform:scale(.985)}
+
+@media (max-width:640px){
+  #einst.einst-b .dialog{border-left:0;border-right:0}
+}
+@media (max-width:719px){
+  #einst.einst-b{padding:0}
+  #einst.einst-b .dialog>.titel{gap:8px;padding:12px 16px}
+  #einst.einst-b .eb-logo{display:none}
+  #einst.einst-b .dialog>.titel h2{font-size:24px}
+  #einst.einst-b .dialog>.titel .zu{width:48px;height:48px}
+  #einst.einst-b .dialog>.titel .eb-raus{height:48px;padding:0 16px;gap:8px;font-size:17px}
+  #einst.einst-b .dialog>.titel .eb-raus+.zu{margin-left:8px}
+  #einst.einst-b .eb-raus-voll{display:none!important} #einst.einst-b .eb-raus-kurz{display:inline!important}
+  #einst.einst-b .eb-raus svg{width:20px;height:20px}
+  #verlDlg .v-knoepfe button{font-size:18px;letter-spacing:1px;padding:0 16px}   /* confirmation: text keeps 16 px to the button edge */
+  #einst.einst-b .eb-rumpf{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #einst.einst-b .eb-nav{padding:0;border-right:0;border-bottom:1px solid var(--linie2);overflow-x:auto;scrollbar-width:none}
+  #einst.einst-b .eb-nav::-webkit-scrollbar{display:none}
+  #einst.einst-b .eb-tabs{flex-direction:row;flex:none;width:max-content;min-width:100%;padding:0;gap:0}
+  #einst.einst-b .eb-tabs [role=tab]{flex:none;min-height:64px;padding:0 16px;gap:10px;font-size:25px}
+  #einst.einst-b .eb-tabs [role=tab] svg{width:24px;height:24px}
+  #einst.einst-b .eb-ind{left:0;top:auto;bottom:0;width:100px;height:4px;background:var(--rot)}
+  #einst.einst-b .eb-pane{padding:20px var(--s2)}
+  #einst.einst-b .aktionen.kachel{grid-template-columns:minmax(0,1fr)}
+  #einst.einst-b .erk-feld{grid-template-columns:minmax(0,1fr)}
+  #einst.einst-b .segmente button{flex:1 1 100%}
+  #einst.einst-b .sprachwahl button{flex:1 1 0;min-width:0;padding:0 16px;font-size:20px}   /* Language stays side by side as in the profile */
+}
+@media (max-width:400px){   /* narrow phones: text only and a smaller title keep everything >= 16 px from the edge */
+  #einst.einst-b .eb-raus svg{display:none}
+  #einst.einst-b .dialog>.titel h2{font-size:22px}
+}
+/* Narrow phones (portrait): the four tabs form a 2 x 2 grid, so every tab is inside the view and keeps 16 px side padding (390 px: STEUERN and KONTO were at x 371 to 658) */
+@media (max-width:659px){
+  #einst.einst-b .eb-nav{overflow-x:hidden}
+  #einst.einst-b .eb-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:56px;width:100%;min-width:0}
+  #einst.einst-b .eb-tabs [role=tab]{min-width:0;min-height:56px;padding:0 16px;gap:10px;font-size:22px;justify-content:flex-start}
+  #einst.einst-b .eb-ind{top:52px;bottom:auto}
+}
+/* Landscape phones: the tab column must fit under the head (4 x 76 px did not), the head and its close button stay put and only the content scrolls */
+@media (max-height:520px) and (min-width:660px){
+  #einst.einst-b .eb-rumpf{grid-template-rows:minmax(0,1fr)}
+  #einst.einst-b .eb-nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s1) 0}
+  #einst.einst-b .eb-tabs{flex:1 1 auto}
+  #einst.einst-b .eb-tabs [role=tab]{flex:1 1 56px;min-height:56px}
+}
+#einst.einst-b .dialog>.titel{position:sticky;top:0;z-index:3}
+@media (prefers-reduced-motion:reduce){#einst.einst-b *{transition:none!important;animation:none!important}}
+/* 320 px phones: title and leave button give up room, so the close button stays inside the view. */
+@media (max-width:359px){
+  #einst.einst-b .dialog>.titel h2{font-size:18px}
+  #einst.einst-b .dialog>.titel .eb-raus{letter-spacing:0}
+  #einst.einst-b .dialog>.titel .eb-raus+.zu{margin-left:0}
+  #einst.einst-b .dialog>.titel .zu{width:44px;height:48px}
+  #einst.einst-b .eb-tabs [role=tab]{padding:0 10px;gap:8px}
+  /* Statistics: a column must not grow with the bar chart or the inning table, or its headings leave the view. */
+  #stat .st-unten{grid-template-columns:minmax(0,1fr)}
+  #stat .st-balken{gap:1px}
+  #stat .st-balken :is(span,b){font-size:10px;letter-spacing:0}
+  #stat .bb-zeile{grid-template-columns:minmax(68px,1.8fr) repeat(var(--inn),minmax(0,1fr)) minmax(32px,1fr)}
+  #stat .bb-zeile>*{padding-left:1px;padding-right:1px;font-size:15px}
+  #stat .bb-zeile .n{padding-left:6px}
+  #stat .bb-zeile.kopf .n{font-size:13px;letter-spacing:0}
+}
+/* English "SOUND & BOTS" needs a 381 px view at the normal tab type; below that all four tabs are set a size smaller. */
+@media (max-width:380px){
+  html:lang(en) #einst.einst-b .eb-tabs [role=tab]{padding:0 10px;gap:8px;font-size:20px;letter-spacing:0}
+}

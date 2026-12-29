@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>121 Checkout · OpenDarts</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
+<script src="assets/sprache.js"></script>
+<script src="assets/sprache-en.js"></script>
+<script src="assets/korr-text.js"></script>
+<script src="assets/ladebild.js"></script>
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Archivo";src:url("assets/fonts/archivo-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --schwarz:#0c0d0f; --weiss:#f3f2ee; --rot:#e3242b; --gruen:#0f7a3e; --rot-hell:#ff6b70; --gruen-hell:#3ad16a;
+  --flaeche:#101215; --linie:#262626; --linie2:#3a3a3a; --grau:#b4b3ad; --grau2:#85847e;
+  --hl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif; --zahl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif; --text:"Archivo",system-ui,sans-serif;
+  --neig:skewX(-9.4deg); --s1:8px; --s2:16px; --s3:24px; --s4:32px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--schwarz);color:var(--weiss);font-family:var(--text);-webkit-tap-highlight-color:transparent;overflow-x:hidden;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100dvh}
+.neigung{display:inline-block;transform:var(--neig)}
+
+/* Background: barely visible board, dot grid, bands */
+.deko{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deko .ring{position:absolute;right:-12vmin;top:8vmin;width:95vmin;height:95vmin;opacity:.06}
+.deko .raster{position:absolute;width:168px;height:126px;background-size:14px 14px}
+.deko .raster.r{top:72px;right:var(--s2);background-image:radial-gradient(var(--rot) 2px,transparent 2.4px)}
+
+/* Header bar */
+.kopfleiste{position:relative;display:flex;align-items:center;gap:var(--s3);height:100px;padding:0 var(--s3) 4px;background:var(--schwarz)}
+.kopfleiste::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gruen) 0 40%,var(--rot) 40%)}
+.logo{display:flex;align-items:center;justify-content:center;height:80px;width:80px;padding:4px;border-radius:50%;background:var(--weiss);flex:none;box-shadow:0 6px 20px rgba(227,36,43,.25)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.verein{font-family:var(--hl);font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.verein span span{color:var(--rot)}
+.trenner{width:1px;align-self:stretch;margin:26px 0;background:var(--linie2)}
+.modus{font-family:var(--hl);font-size:26px;line-height:1;text-transform:uppercase;white-space:nowrap}
+.modus span span{color:var(--gruen-hell)}
+.platz{flex:1}
+.status{display:flex;align-items:center;gap:var(--s1);font-family:var(--zahl);font-size:18px;letter-spacing:1.5px;color:var(--grau);white-space:nowrap}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--grau2);flex:none}
+.status i.an{background:var(--gruen-hell);box-shadow:0 0 8px var(--gruen-hell)} .status i.halb{background:#f5b301} .status i.aus{background:var(--rot)}
+.textknopf{display:flex;align-items:center;gap:var(--s1);min-height:44px;text-decoration:none;font-family:var(--zahl);font-size:18px;letter-spacing:1.5px;color:var(--weiss)}
+@media (hover:hover) and (pointer:fine){.textknopf:hover{color:var(--rot-hell)}}
+.textknopf svg{flex:none}
+
+/* Settings window */
+.dialog.klein{width:min(560px,100%)}
+#einst .dialog{max-height:calc(100dvh - 32px)}
+.dialog .titel.kurz{padding:var(--s3);display:flex;align-items:center;justify-content:space-between}
+.regler{display:flex;align-items:center;gap:var(--s2);color:var(--weiss)}
+.regler b{min-width:52px;text-align:right;font-family:var(--zahl);font-weight:400;font-size:26px;letter-spacing:1px}
+.regler input{flex:1;-webkit-appearance:none;appearance:none;height:44px;background:transparent;cursor:pointer;--wert:100%}
+.regler input:focus{outline:none}
+.regler input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--rot) var(--wert),#333 var(--wert))}
+.regler input::-moz-range-track{height:8px;background:#333} .regler input::-moz-range-progress{height:8px;background:var(--rot)}
+.regler input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:30px;margin-top:-11px;background:var(--weiss);transform:var(--neig);border:0}
+.regler input::-moz-range-thumb{width:18px;height:30px;background:var(--weiss);border:0;border-radius:0;transform:var(--neig)}
+.regler input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(227,36,43,.6)}
+.dialog .zu{width:44px;height:44px;font-size:34px;line-height:1;color:var(--grau)} @media (hover:hover) and (pointer:fine){.dialog .zu:hover{color:var(--weiss)}}
+.aktionen{border:1px solid var(--linie2)}
+.aktionen .ico{flex:none;color:var(--rot)}
+.aktionen span{flex:1}
+.aktionen>*{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);width:100%;min-height:52px;padding:14px var(--s2);font-family:var(--zahl);font-size:20px;letter-spacing:1.5px;color:var(--weiss);text-decoration:none;text-align:left}
+.aktionen>*+*{border-top:1px solid var(--linie)}
+.aktionen small{font-size:14px;color:var(--grau);letter-spacing:1px}
+.stimmen button.an{background:#17191d;box-shadow:inset 4px 0 0 var(--rot)}
+.stimmen .leer{padding:12px var(--s2);font-family:var(--text);font-size:13px;line-height:1.45;color:var(--grau)}
+.aktionen .warnung{background:var(--rot)} .aktionen .warnung .ico{color:var(--weiss)} .aktionen .warnung small{color:var(--weiss)}
+body.ohneboard .aktionen .braucht{color:var(--grau2);pointer-events:none}
+.los.raus{background:none;border:2px solid var(--rot);color:var(--weiss)} @media (hover:hover) and (pointer:fine){.los.raus:hover{background:var(--rot)}}
+/* Playing area */
+.feld{flex:1;display:grid;grid-template-columns:minmax(400px,1fr) minmax(0,1fr);gap:var(--s3);padding:var(--s3);width:100%;max-width:1720px;margin:0 auto;align-items:start}
+.links{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+
+/* Scoreboard */
+.tafel{animation:einblenden .35s var(--kurve);position:relative;background:var(--weiss);color:var(--schwarz);clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+.tafel-deko{position:absolute;right:-90px;top:-70px;width:520px;height:520px;opacity:.07;pointer-events:none}
+.tafel>*:not(.tafel-deko){position:relative}
+.tafel::before{z-index:1;content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--rot)}
+.tafel .oben{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s2);padding:var(--s3) var(--s3) 0 calc(var(--s3) + 10px)}
+.name .wechsel,#pName.wechsel{animation:namewechsel .35s var(--kurve)}
+.tafel.wechsel::before{animation:balkenblitz .45s var(--kurve)}
+.naechster{display:inline-block;margin-left:14px;font-size:.62em;color:#a8a8a8;transform:var(--neig)}
+.naechster:empty{display:none}
+.name{font-family:var(--hl);font-size:30px;line-height:1.05;text-transform:uppercase}
+.unter{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:#555;margin-top:2px}
+.kennzahlen{display:flex;align-items:stretch}
+.kennzahl{padding:0 var(--s2);text-align:right}
+.kennzahl+.kennzahl{border-left:2px solid var(--schwarz)}
+.kennzahl:last-child{padding-right:0}
+.kennzahl small{display:block;font-family:var(--zahl);font-size:15px;letter-spacing:1.5px;color:#555}
+.kennzahl b{display:block;font-family:var(--zahl);font-size:34px;line-height:1;font-weight:400}
+.kennzahl.cp b{color:var(--gruen)}
+.stand{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);padding:0 var(--s3) 0 calc(var(--s3) + 10px)}
+.ziel small{display:block;font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:#555}
+.ziel b{display:block;font-family:var(--zahl);font-size:52px;line-height:1;font-weight:400;padding-bottom:var(--s3)}
+.rest{font-family:var(--hl);font-size:clamp(120px,18vh,220px);line-height:.95;transform:var(--neig);margin-right:6px}
+.stand{position:relative}
+.rest.wechsel{animation:restwechsel .32s var(--kurve)}
+.delta{position:absolute;right:var(--s3);top:-6px;font-family:var(--hl);font-size:44px;color:var(--rot);opacity:0;pointer-events:none;transform:var(--neig)}
+.delta.an{animation:delta .9s var(--kurve) forwards}
+.pfeile{display:flex;justify-content:flex-start;align-items:center;gap:5px;padding:0 var(--s3) var(--s2) calc(var(--s3) + 10px)}
+.pfeile i{width:8px;height:22px;background:var(--rot);transform:var(--neig);transition:background .2s var(--kurve)}
+.pfeile i.leer{background:#e2e2e2}
+.pfeile i.frisch{animation:balken .35s var(--kurve)}
+.pfeile i.auf{margin-left:10px}
+.pfeile .zaehler{font-family:var(--zahl);font-weight:400;font-size:28px;margin-left:14px;line-height:1}
+.pfeile .zaehler small{font-size:15px;letter-spacing:1px;color:#555}
+.wuerfe{display:grid;grid-template-columns:repeat(3,1fr);background:var(--rot);color:var(--weiss)}
+.wurf{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:92px}
+.wurf+.wurf{border-left:2px solid rgba(255,255,255,.85)}
+.wurf b{font-family:var(--zahl);font-weight:400;font-size:46px;line-height:1;letter-spacing:1px}
+.wurf small{font-family:var(--zahl);font-size:17px;letter-spacing:1px;opacity:.85;min-height:18px}
+.wurf.dran::after{content:"";position:absolute;left:30%;right:30%;bottom:10px;height:3px;background:var(--weiss)}
+.wurf.m b{opacity:.6}
+.wurf.neu b{animation:rein .25s var(--kurve)}
+.wurf{cursor:pointer}
+.wurf.korr{background:var(--weiss);color:var(--rot)}
+.wurf.korr::before{content:var(--korr-text,"AUF DER SCHEIBE TIPPEN");position:absolute;top:10px;left:4px;right:4px;text-align:center;font-family:var(--zahl);font-size:12px;letter-spacing:1.5px;line-height:1}
+.wurf.korr b{font-size:30px;margin-top:18px;opacity:.55;text-decoration:line-through}
+.wurf.korr small{display:none}
+/* Correction mode: no band over the board. Dart fields stay free and are highlighted as tappable, the hint sits in the checkout route row, the right button is labelled OK. */
+body.korrmodus .wurf:has(b:not(:empty)){box-shadow:inset 0 0 0 3px var(--weiss);animation:korrpuls 1.4s var(--kurve) infinite}
+body.korrmodus .wurf.korr{animation:none}
+@keyframes korrpuls{50%{box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}}
+body.korrmodus .weg,body.korrmodus .weg.leer{display:flex!important;visibility:visible;position:relative;background:var(--weiss);color:var(--rot)}
+body.korrmodus .weg>*{visibility:hidden}
+body.korrmodus .weg::after{content:var(--korr-hint,"DART ANTIPPEN ODER OK");position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 var(--s2);text-align:center;font-family:var(--zahl);font-size:20px;letter-spacing:2px;line-height:1.1}
+@media (prefers-reduced-motion:reduce){body.korrmodus .wurf:has(b:not(:empty)){animation:none}}
+body.korrektur svg#board{outline:3px solid var(--weiss);outline-offset:6px;border-radius:50%}
+.weg{display:flex;align-items:center;gap:var(--s2);height:64px;overflow:hidden;padding:var(--s1) calc(var(--s3) + 28px) var(--s1) calc(var(--s3) + 10px);background:var(--gruen);color:var(--weiss)}
+.weg>small{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;opacity:.9;white-space:nowrap}
+.weg .co{display:flex;align-items:center;flex-wrap:wrap;max-height:34px;overflow:hidden;font-family:var(--zahl);font-size:30px;letter-spacing:1.5px;line-height:1}
+.weg .co span{color:rgba(255,255,255,.5)}
+.weg .co span:first-of-type{color:var(--weiss)}
+.weg .co span+span{border-left:2px solid rgba(255,255,255,.75);margin-left:var(--s2);padding-left:var(--s2)}
+.weg .co i.oder{font-style:normal;font-family:var(--text);font-size:12px;font-weight:700;letter-spacing:.5px;opacity:.75;margin:0 10px 0 22px}
+.weg .co b{font-weight:400;font-size:.72em;color:rgba(255,255,255,.55)}
+.weg .co b+b{margin-left:10px}
+.weg .co em{font-style:normal;font-family:var(--text);font-size:13px;font-weight:700;letter-spacing:.5px;opacity:.9;margin-right:var(--s2)}
+
+/* Control bar */
+.leiste{display:grid;grid-template-columns:1fr 1fr 1.5fr;background:var(--flaeche);border:1px solid var(--linie)}
+.leiste button{display:flex;align-items:center;justify-content:center;gap:var(--s1);min-height:60px;font-family:var(--zahl);font-size:24px;letter-spacing:2px;text-transform:uppercase}
+.leiste button+button{border-left:1px solid var(--linie2)}
+.leiste button{transition:background .15s var(--kurve),transform .1s var(--kurve)}
+.leiste button:active{transform:scale(.97)}
+.leiste .pri{background:var(--rot)}
+.leiste kbd{font-family:var(--text);font-size:11px;font-weight:600;letter-spacing:.5px;opacity:.6}
+
+/* Values and history: text with separators */
+.werte{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
+.wert{padding:var(--s2) var(--s2) var(--s2) 0}
+.wert+.wert{border-left:1px solid var(--linie);padding-left:var(--s2)}
+.wert small{display:block;font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:var(--grau)}
+.wert b.tick{animation:tick .3s var(--kurve)}
+.wert b{display:block;font-family:var(--zahl);font-weight:400;font-size:38px;line-height:1.05}
+.verlauf .kopf{display:flex;justify-content:space-between;font-family:var(--zahl);font-size:16px;letter-spacing:1.5px;color:var(--grau);margin-bottom:var(--s1)}
+.reihe{display:flex;flex-wrap:wrap;row-gap:6px;font-family:var(--zahl);font-size:22px;letter-spacing:1px;line-height:1.1;height:58px;overflow:hidden;align-content:flex-start}
+.reihe span{padding:0 12px;border-left:1px solid var(--linie2)}
+.reihe span:first-child{padding-left:0;border-left:0}
+.reihe .ok{color:var(--gruen-hell)} .reihe .nein{color:var(--rot-hell)}
+.reihe small{font-size:15px;opacity:.75;margin-left:4px}
+.minipfeil{width:20px;height:7px;margin-left:3px;vertical-align:1px}
+.reihe .leer{color:var(--grau2);font-family:var(--text);font-size:14px}
+
+/* Board */
+.buehne{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+svg#board{width:100%;max-width:min(100%,calc(100dvh - 170px));height:auto;aspect-ratio:1;touch-action:manipulation;user-select:none}
+#board .feldx{cursor:crosshair}
+#board .feldx{transition:filter .12s var(--kurve)}
+@media (hover:hover) and (pointer:fine){#board .feldx:hover{filter:brightness(1.3)}}
+#board .zielfeld{fill:#fff;stroke:#fff;stroke-width:1.5;animation:zielblink 1s var(--kurve) infinite}
+#board .pin{fill:var(--weiss);stroke:var(--schwarz);stroke-width:.7}
+#board .pin.neu{animation:pin .25s var(--kurve) both}
+#board .pinzahl{font-family:var(--zahl);font-size:13px;fill:var(--weiss);paint-order:stroke;stroke:var(--schwarz);stroke-width:3px}
+#board .welle{fill:none;stroke:var(--weiss);stroke-width:1;animation:welle .5s var(--kurve) forwards}
+
+/* Settings */
+.schleier{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:var(--s2);background:rgba(0,0,0,.8);backdrop-filter:blur(4px)}
+.schleier.an{display:flex}
+.dialog{width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--flaeche);border:1px solid var(--linie2);animation:rein .25s var(--kurve)}
+.dialog .titel{position:relative;overflow:hidden;background:var(--schwarz);padding:var(--s3)}
+.dialog .titel h2{margin:0;font-family:var(--hl);font-weight:400;font-size:44px;line-height:1;text-transform:uppercase;transform:var(--neig);text-wrap:balance}
+.dialog .titel h2 span{color:var(--rot)} .dialog .titel h2 em{font-style:normal;color:var(--gruen-hell)}
+.dialog .titel .claim{position:absolute;left:var(--s3);width:max-content;max-width:calc(100% - 2 * var(--s3));padding-right:40px;bottom:14px;clip-path:polygon(22px 0,100% 0,calc(100% - 22px) 100%,0 100%);height:30px;background:var(--rot);transform:rotate(-4.1deg);transform-origin:left bottom;
+  font-family:var(--zahl);font-size:19px;line-height:30px;letter-spacing:4px;padding-left:40px;white-space:nowrap;overflow:hidden}
+.dialog .titel .logo{position:absolute;right:calc(var(--s3) + 52px);top:var(--s3);width:64px;height:64px}
+.dialog .setup-zu{position:absolute;right:var(--s2);top:var(--s2)}
+.dialog .inhalt{padding:var(--s3)}
+.abschnitt{padding:var(--s2) 0;border-bottom:1px solid var(--linie)}
+.abschnitt:first-child{padding-top:0}
+.abschnitt>.lbl{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau);margin-bottom:var(--s1)}
+.segmente{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--linie2)}
+.segmente button{min-height:52px;font-family:var(--zahl);font-size:26px;letter-spacing:1px;color:var(--grau)}
+.segmente button small{font-size:14px;margin-left:6px;opacity:.7}
+.segmente button+button{border-left:1px solid var(--linie2)}
+@media (hover:hover) and (pointer:fine){.segmente button:hover{color:var(--weiss)}}
+.segmente button.an{background:var(--rot);color:var(--weiss)}
+.segmente.text button{font-size:20px;letter-spacing:1.5px}
+.zeile{display:flex;align-items:center;gap:var(--s2)}
+.zeile select{flex:1;min-width:0;height:48px;background:var(--schwarz);color:var(--weiss);border:1px solid var(--linie2);font:600 15px var(--text);padding:0 12px}
+.stepper{display:flex;align-items:stretch;border:1px solid var(--linie2);width:max-content}
+.stepper button{width:56px;min-height:56px;font-family:var(--zahl);font-size:32px;color:var(--grau)}
+@media (hover:hover) and (pointer:fine){.stepper button:hover{color:var(--weiss)}}
+.stepper input{width:96px;border:0;border-left:1px solid var(--linie2);border-right:1px solid var(--linie2);background:var(--schwarz);color:var(--weiss);text-align:center;font-family:var(--hl);font-size:34px;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus{outline:2px solid var(--rot);outline-offset:-2px}
+.erklaerung{font-size:13px;line-height:1.5;color:var(--grau);margin-top:var(--s1)}
+.los{display:block;width:100%;min-height:64px;margin-top:var(--s3);background:var(--rot);font-family:var(--hl);font-size:30px;text-transform:uppercase}
+.los span{display:inline-block;transform:var(--neig)}
+.namen{display:flex;flex-wrap:wrap;align-items:center;margin-top:var(--s1)}
+.namen button{min-height:44px;padding:0 14px;font-family:var(--zahl);font-size:19px;letter-spacing:1.5px;color:var(--grau)}
+.namen button:first-child{padding-left:0}
+.namen button+button{border-left:1px solid var(--linie2)}
+.namen button.neu{color:var(--weiss)}@media (hover:hover) and (pointer:fine){.namen button:hover{color:var(--weiss)}}
+@media (hover:hover) and (pointer:fine){.namen button.neu:hover{color:var(--rot-hell)}}
+.schalter{display:flex;align-items:center;gap:12px;min-height:44px;font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau);text-align:left}
+.schalter i{position:relative;flex:none;width:44px;height:24px;background:var(--linie2);transition:background .2s var(--kurve)}
+.schalter i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:var(--weiss);transition:transform .2s var(--kurve)}
+.schalter[aria-checked="true"] i{background:var(--gruen)}
+.schalter[aria-checked="true"] i::after{transform:translateX(20px)}
+.schalter[aria-checked="true"]{color:var(--weiss)}
+.sp-liste{border-top:1px solid var(--linie)}
+.sp-liste.rein .sp-zeile{animation:einblenden .3s var(--kurve) both}
+.sp-zeile{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:var(--s2);padding:var(--s1) 0;border-bottom:1px solid var(--linie)}
+.mitknopf{width:44px;height:44px;border:2px solid var(--linie2);font-family:var(--hl);font-size:22px;color:var(--weiss)}
+.sp-zeile.mit .mitknopf{background:var(--rot);border-color:var(--rot)}
+.sp-zeile:not(.mit) .mitknopf{color:var(--grau);font:500 30px/1 var(--text)}
+.sp-name{min-width:0;height:44px;background:none;border:0;border-bottom:2px solid transparent;color:var(--grau);font-family:var(--hl);font-size:24px;text-transform:uppercase;outline:none;caret-color:var(--rot)}
+.sp-zeile.mit .sp-name{color:var(--weiss)}
+@media (hover:hover) and (pointer:fine){.sp-name:hover{border-bottom-color:var(--linie2)}} .sp-name:focus{border-bottom-color:var(--rot);color:var(--weiss)}
+.sp-name.eigen{cursor:default} .sp-name.eigen:focus{border-bottom-color:transparent}@media (hover:hover) and (pointer:fine){.sp-name.eigen:hover{border-bottom-color:transparent}}
+.sp-high{display:grid;grid-template-columns:auto auto auto;align-items:center;text-align:center}
+.sp-high small{grid-column:1 / -1;font-family:var(--zahl);font-size:13px;letter-spacing:1.5px;color:var(--grau)}
+.sp-high{grid-template-columns:auto;padding-left:var(--s2);border-left:1px solid var(--linie)}
+.sp-high b{font-family:var(--zahl);font-weight:400;font-size:28px}
+.ohne-cp :is(.kennzahl.cp,#abFail){display:none}
+.ich-weg{width:40px;height:44px;font-size:28px;color:var(--grau)} @media (hover:hover) and (pointer:fine){.ich-weg:hover{color:var(--rot-hell)}}
+.textknopf.neu{margin-top:var(--s1)}
+.schalter:disabled{opacity:.5;cursor:not-allowed}
+.los:disabled{opacity:.4;cursor:not-allowed}
+.fuss{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-top:var(--s2);font-size:13px;color:var(--grau)}
+
+/* Correction prompt */
+.k-nr{font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau)}
+.k-wechsel{display:flex;align-items:center;justify-content:center;gap:var(--s3);padding:var(--s2) 0 var(--s3)}
+.k-wechsel b{font-family:var(--hl);font-weight:400;font-size:64px;line-height:1;transform:var(--neig);text-transform:uppercase}
+.k-wechsel .alt{color:var(--grau2);text-decoration:line-through;text-decoration-thickness:4px}
+.k-wechsel .neu{color:var(--weiss);animation:knall .3s var(--kurve) both}
+.k-wechsel svg{color:var(--rot)}
+.k-knoepfe{display:grid;grid-template-columns:1fr 1.4fr;border:1px solid var(--linie2)}
+.k-knoepfe button{min-height:60px;font-family:var(--zahl);font-size:22px;letter-spacing:2px}
+.k-knoepfe button+button{border-left:1px solid var(--linie2)}
+.k-knoepfe .pri{background:var(--rot)}
+
+/* Statistics after the game */
+.statistik{position:fixed;inset:0;z-index:35;overflow:auto;background:var(--schwarz);padding:var(--s3) var(--s3) 0;animation:einblenden .3s var(--kurve)}
+.statistik[hidden]{display:none}
+.statistik>*{max-width:1500px;margin-left:auto;margin-right:auto}
+.st-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
+.st-kopf h2{margin:0;font-family:var(--hl);font-weight:400;font-size:clamp(44px,6vw,80px);line-height:1;text-transform:uppercase;transform:var(--neig)}
+.st-kopf h2 em{font-style:normal;color:var(--rot)}
+.st-unter{font-family:var(--zahl);font-size:20px;letter-spacing:2px;color:var(--grau)}
+.st-tabs{display:flex;gap:var(--s4);margin-top:var(--s2);border-bottom:1px solid var(--linie2)}
+.st-tabs button{position:relative;min-height:52px;font-family:var(--hl);font-size:24px;text-transform:uppercase;color:var(--grau2);transition:color .2s var(--kurve)}
+.st-tabs button span{display:inline-block;transform:var(--neig)}
+@media (hover:hover) and (pointer:fine){.st-tabs button:hover{color:var(--grau)}}
+.st-tabs button.an{color:var(--weiss)}
+.st-tabs button.an::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;background:var(--rot);animation:leiste .3s var(--kurve);transform-origin:left}
+.st-hero{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--linie);margin-top:var(--s2)}
+.st-hero>div{padding:var(--s2) var(--s3) var(--s3) 0;animation:hoch .4s var(--kurve) both}
+.st-hero>div+div{border-left:1px solid var(--linie);padding-left:var(--s3)}
+.st-hero small{display:block;font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau)}
+.st-hero b{display:block;font-family:var(--hl);font-weight:400;font-size:clamp(56px,7vw,104px);line-height:1;transform:var(--neig);transform-origin:left}
+.st-hero b.gruen{color:var(--gruen-hell)} .st-hero b.rot{color:var(--rot-hell)}
+.st-hero em{display:block;font-style:normal;font-family:var(--zahl);font-size:18px;letter-spacing:1.5px;color:var(--weiss);margin-top:6px}
+.st-raster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:var(--s4);margin-top:var(--s3)}
+.st-lbl{font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau);margin-bottom:var(--s1)}
+.heatbox{position:relative;width:100%;max-width:min(100%,calc(100dvh - 360px));min-width:280px;aspect-ratio:1;margin:0 auto}
+.heatbox svg,.heatbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.heatbox canvas{mix-blend-mode:screen;animation:einblenden .6s .1s var(--kurve) both}
+.st-legende{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--zahl);font-size:14px;letter-spacing:1.5px;color:var(--grau);margin-top:var(--s1)}
+.st-legende i{width:180px;height:8px;background:linear-gradient(90deg,#1446ff,#00d0ff,#2bff6a,#ffe600,#ff7a00,#ff1a1a)}
+.st-zahlen{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie);margin-bottom:var(--s3)}
+.st-zahl{padding:var(--s2) var(--s2) var(--s2) 0}
+.st-zahl:not(:nth-child(4n+1)){border-left:1px solid var(--linie);padding-left:var(--s2)}
+.st-zahl:nth-child(n+5){border-top:1px solid var(--linie)}
+.st-zahl small{display:block;font-family:var(--zahl);font-size:15px;letter-spacing:1.5px;color:var(--grau)}
+.st-zahl b{display:block;font-family:var(--zahl);font-weight:400;font-size:38px;line-height:1.05;animation:hoch .4s var(--kurve) both}
+.st-zahl.gruen b{color:var(--gruen-hell)} .st-zahl.rot b{color:var(--rot-hell)}
+#stKurveBox{margin-bottom:var(--s3);border-bottom:1px solid var(--linie)}
+#stKurveBox svg{width:100%;height:150px;display:block}
+.verteilung{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2);align-items:end;height:150px;padding-bottom:var(--s1)}
+.verteilung div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-family:var(--zahl);letter-spacing:1px}
+.verteilung i{width:100%;max-width:70px;background:var(--rot);transform-origin:bottom;animation:saeule .5s var(--kurve) both}
+.verteilung b{font-weight:400;font-size:22px;margin-bottom:4px} .verteilung span{font-size:14px;color:var(--grau);margin-top:6px}
+.st-liste>div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);padding:8px 0;border-bottom:1px solid var(--linie);font-family:var(--zahl);font-size:22px;letter-spacing:1px}
+.st-liste>div span{color:var(--grau);font-size:17px}
+.st-liste .balken{flex:1;height:6px;background:var(--linie);position:relative;align-self:center}
+.st-liste .balken i{position:absolute;inset:0 auto 0 0;background:var(--rot);transform-origin:left;animation:leiste .5s var(--kurve) both}
+.st-knoepfe{position:sticky;bottom:0;display:flex;margin-top:var(--s3);border:1px solid var(--linie);background:var(--schwarz)}
+.st-knoepfe>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:60px;font-family:var(--zahl);font-size:24px;letter-spacing:2px;color:var(--weiss);text-decoration:none}
+.st-knoepfe>*+*{border-left:1px solid var(--linie2)}
+@media (hover:hover) and (pointer:fine){.st-knoepfe>*:hover{background:#17191d}}
+.st-knoepfe .pri{background:var(--rot)}
+@keyframes saeule{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (max-width:900px){.st-raster,.st-hero{grid-template-columns:1fr}.st-hero>div+div{border-left:0;padding-left:0;border-top:1px solid var(--linie)}
+  .st-zahlen{grid-template-columns:repeat(2,1fr)}.st-zahl:not(:nth-child(4n+1)){border-left:0;padding-left:0}.st-zahl:nth-child(even){border-left:1px solid var(--linie);padding-left:var(--s2)}.st-zahl:nth-child(n+3){border-top:1px solid var(--linie)}
+  .st-knoepfe{flex-direction:column}.st-knoepfe>*+*{border-left:0;border-top:1px solid var(--linie2)}.st-tabs{gap:var(--s3);overflow-x:auto}}
+
+/* Result: slanted band across the screen */
+.ergebnis{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(0,0,0,.5);overflow:hidden}
+.ergebnis.an{display:flex;animation:abdunkeln .2s var(--kurve)}
+.ergebnis .band{position:relative;flex:none;width:150vw;padding:var(--s3) 0;text-align:center;transform:rotate(-4.1deg);animation:fegen .3s var(--kurve) both}
+.ergebnis .streifen{position:absolute;left:-10vw;right:-10vw;height:12px}
+.ergebnis .s1{top:-22px;animation:fegenRechts .34s .06s var(--kurve) both}
+.ergebnis .s2{bottom:-22px;animation:fegen .34s .12s var(--kurve) both}
+.ergebnis .band b{display:block;max-width:92vw;margin-left:auto;margin-right:auto;text-wrap:balance;font-family:var(--hl);font-weight:400;font-size:clamp(56px,10vw,128px);line-height:1;text-transform:uppercase;animation:knall .38s .1s var(--kurve) both}
+.ergebnis .band b span{display:inline-block;transform:var(--neig)}
+.ergebnis .band small{opacity:.72;display:block;margin-top:var(--s1);font-family:var(--zahl);font-size:clamp(20px,2.4vw,28px);letter-spacing:2px;animation:hoch .3s .24s var(--kurve) both}
+/* Logo in the band: centred at the top of the band, drops in from above (on a white circle) */
+.ergebnis .band:has(.b-logo){padding-top:88px}
+.ergebnis .b-logo{display:block;position:absolute;left:50%;top:-80px;width:156px;height:156px;margin-left:-78px;background:var(--weiss);border-radius:50%;padding:7px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:logoFall .45s .05s var(--kurve) both}
+.ergebnis .b-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.ergebnis .b-logo:nth-of-type(2){display:none}
+@keyframes logoFall{from{transform:translateY(-120px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:700px){.ergebnis .band:has(.b-logo){padding-top:60px}.ergebnis .b-logo{width:100px;height:100px;top:-52px;margin-left:-50px}}
+.ergebnis.leicht{background:transparent;pointer-events:none}
+.ergebnis .aufn,.ergebnis .korr{background:#17191d;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.ergebnis .maxi{background:var(--rot)}
+.ergebnis .band.aufn,.ergebnis .band.korr,.ergebnis .band.maxi{padding-top:88px}
+.ergebnis .aufn b,.ergebnis .korr b,.ergebnis .maxi b{font-size:clamp(64px,10vw,130px)}
+.ergebnis .aufn small,.ergebnis .korr small{color:var(--grau);opacity:1}
+.ergebnis .ok{background:var(--gruen)} .ergebnis .nein{background:var(--rot)} .ergebnis .bust{background:var(--weiss);color:var(--schwarz)}
+.ergebnis .bust small{color:#8a8a8a;opacity:1}
+.ergebnis .bust b{animation:knall .38s .1s var(--kurve) both,ruetteln .3s .48s var(--kurve)}
+.ergebnis .dran{background:var(--schwarz)}
+.ergebnis .dran b{font-size:clamp(44px,7vw,88px)}
+.ergebnis.haelt{pointer-events:auto;cursor:pointer}
+.ergebnis .frage{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s2);animation:hoch .3s .3s var(--kurve) both}
+.ergebnis .frage button{min-width:200px;min-height:56px;padding:0 var(--s3);border:2px solid currentColor;font-family:var(--zahl);font-size:24px;letter-spacing:2px;color:inherit}
+.ergebnis .frage .ja{background:var(--weiss);color:var(--schwarz);border-color:var(--weiss)}
+.ergebnis .bust .frage .ja{background:var(--schwarz);color:var(--weiss);border-color:var(--schwarz)}
+@media (hover:hover) and (pointer:fine){.ergebnis .frage button:hover{filter:brightness(.9)}}
+.ergebnis.raus .band{animation:wegfegen .26s var(--kurve) both}
+.ergebnis.raus{animation:aufhellen .26s var(--kurve) both}
+
+@keyframes restwechsel{0%{opacity:0;transform:var(--neig) translateY(26%) scale(.95)}55%{opacity:1}100%{opacity:1;transform:var(--neig)}}
+@keyframes delta{0%{opacity:0;transform:var(--neig) translateY(10px)}20%{opacity:1}100%{opacity:0;transform:var(--neig) translateY(-36px)}}
+@keyframes fegen{from{transform:rotate(-4.1deg) translateX(-110%)}to{transform:rotate(-4.1deg)}}
+@keyframes fegenRechts{from{transform:translateX(110%)}to{transform:none}}
+@keyframes wegfegen{to{transform:rotate(-4.1deg) translateX(110%);opacity:.6}}
+@keyframes knall{0%{opacity:0;transform:scale(1.7);filter:blur(6px)}70%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
+@keyframes hoch{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ruetteln{0%,100%{transform:none}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+@keyframes abdunkeln{from{background:rgba(0,0,0,0)}}
+@keyframes aufhellen{to{background:rgba(0,0,0,0)}}
+@keyframes einblenden{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes balken{0%{transform:var(--neig) scaleY(1)}40%{transform:var(--neig) scaleY(.4) translateY(6px)}100%{transform:var(--neig) scaleY(1)}}
+@keyframes leiste{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tick{0%{transform:none}40%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes namewechsel{0%{opacity:0;transform:var(--neig) translateX(-28px)}100%{opacity:1;transform:var(--neig)}}
+@keyframes balkenblitz{0%{transform:scaleX(1)}35%{transform:scaleX(2.6);background:var(--gruen)}100%{transform:scaleX(1)}}
+@keyframes zielblink{0%,100%{fill-opacity:.08;stroke-opacity:.5}50%{fill-opacity:.6;stroke-opacity:1}}
+@keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pin{from{r:10;opacity:0}to{r:3;opacity:1}}
+@keyframes welle{from{r:3;opacity:.9}to{r:20;opacity:0}}
+@keyframes band{from{transform:rotate(-4.1deg) translateX(-30vw);opacity:0}to{transform:rotate(-4.1deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 4:3 */
+@media (max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px){
+  .feld{gap:var(--s2);padding:var(--s2) var(--s3)}
+  .werte{grid-template-columns:repeat(2,1fr)}
+  .werte .wert:nth-child(3){border-left:0;padding-left:0}
+  .werte .wert:nth-child(n+3){border-top:1px solid var(--linie)}
+}
+/* Tablet portrait, phone */
+@media (max-width:900px),(max-aspect-ratio:4/5){
+  .feld{grid-template-columns:minmax(0,1fr);padding:var(--s2);gap:var(--s2)}
+  svg#board{max-width:640px;margin:0 auto}
+  .modus,.trenner.m{display:none}
+}
+@media (max-width:560px){
+  .kopfleiste{height:76px;padding:0 var(--s2) 4px;gap:12px}
+  .logo{width:58px;height:58px;padding:3px}
+  .verein{font-size:20px}
+  #btnEinst span,.status span{display:none}
+  .sp-zeile{grid-template-columns:44px minmax(0,1fr) auto}
+  .sp-zeile:has(.ich-weg){grid-template-columns:44px minmax(0,1fr) 40px} .ich-weg{grid-column:3;grid-row:1}
+  .sp-high{display:none}
+
+  .tafel .oben{flex-direction:column}
+  .kennzahl:first-child{padding-left:0}
+  .leiste{grid-template-columns:1fr 1fr}
+  .leiste .pri{grid-column:span 2;border-left:0;border-top:1px solid var(--linie2)}
+  .leiste kbd{display:none}
+  .werte{grid-template-columns:repeat(2,1fr)}
+  .werte .wert:nth-child(3){border-left:0;padding-left:0}
+  .werte .wert:nth-child(n+3){border-top:1px solid var(--linie)}
+  .wurf b{font-size:38px}
+  .weg{padding-right:var(--s3)}
+  .segmente button small{display:none}
+  .dialog .titel h2{font-size:36px}
+  .dialog .titel .logo{width:52px;height:52px}
+}
+/* Scrollbars in the page design */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#101215}
+::-webkit-scrollbar-thumb{background:#3a3a3a;border:2px solid #101215}
+@media (hover:hover) and (pointer:fine){::-webkit-scrollbar-thumb:hover{background:var(--rot)}}
+::-webkit-scrollbar-corner{background:#101215}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#3a3a3a #101215}}
+/* Buttons: press in slightly when clicked, the chosen value clicks into place */
+:is(.segmente button,.stepper button,.los,.leiste button,.mitknopf,.aktionen>*,.k-knoepfe button,.st-knoepfe>*,.namen button,.schalter,.frage button,.textknopf){transition:transform .12s var(--kurve),background-color .18s var(--kurve),color .18s var(--kurve),box-shadow .18s var(--kurve)}
+:is(.segmente button,.stepper button,.los,.leiste button,.mitknopf,.aktionen>*,.k-knoepfe button,.st-knoepfe>*,.namen button,.schalter,.frage button):active{transform:scale(.985)}
+.textknopf:active{transform:scale(.985)}
+.segmente button.an{animation:einrasten .18s var(--kurve)}
+@keyframes einrasten{from{filter:brightness(1.25)}to{filter:none}}
+button:focus{outline:none} button:focus-visible,a:focus-visible{outline:2px solid var(--weiss);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){:is(button,a){transition:none!important}}
+/* Leave prompt */
+#verlDlg .v-text{font-size:14px;line-height:1.5;color:var(--grau);margin:0 0 var(--s3)}
+#verlDlg .v-knoepfe{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linie2)}
+#verlDlg .v-knoepfe button{min-height:60px;font-family:var(--zahl);font-size:22px;letter-spacing:2px;transition:transform .12s var(--kurve),background-color .18s var(--kurve)}
+#verlDlg .v-knoepfe button+button{border-left:1px solid var(--linie2)}
+#verlDlg .v-knoepfe button:active{transform:scale(.985)}
+#verlDlg .v-knoepfe .rot{background:var(--rot)}
+.verein .gr{font-style:normal;color:var(--gruen-hell)}
+/* Old caller switches stay hidden; caller.js inserts the voice selection */
+.lbl:has(+ #eStimmen),#eStimmen,.fuss:has(#eCaller),#sCaller{display:none!important}
+/* Calm menus: no player statistics in the start window, no flash when switching */
+.sp-high{display:none!important}
+.segmente button.an{animation:none!important}
+.segmente button{transition:background-color .12s var(--kurve),color .12s var(--kurve)!important;transform:none!important}
+.segmente button:active{transform:none!important}
+/* Before the start only the start window shows over the page background; the playing area appears with "Spiel starten" */
+html.vorstart .feld{visibility:hidden;opacity:0}
+.feld{transition:opacity .35s var(--kurve)}
+
+/* Control detection: confirmation prompt and waiting indicator */
+#bmDlg .v-text{font-size:14px;line-height:1.5;color:var(--grau);margin:0 0 var(--s3)}
+#bmDlg .v-knoepfe{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linie2)}
+#bmDlg .v-knoepfe:has(button[hidden]){grid-template-columns:1fr}
+#bmDlg .v-knoepfe button{min-height:60px;font-family:var(--zahl);font-size:22px;letter-spacing:2px;transition:transform .12s var(--kurve),background-color .18s var(--kurve)}
+#bmDlg .v-knoepfe button+button{border-left:1px solid var(--linie2)}
+#bmDlg .v-knoepfe button:active{transform:scale(.985)}
+#bmDlg .v-knoepfe .rot{background:var(--rot)}
+#bmDlg [hidden]{display:none!important}
+#bmDlg .bm-warte{display:flex;justify-content:center;padding:var(--s2) 0 var(--s3)}
+#bmDlg .bm-warte i{display:block;width:76px;height:76px;border-radius:50%;
+  background:conic-gradient(var(--rot) 0 20%,transparent 0 25%,var(--gruen) 0 45%,transparent 0 50%,var(--rot) 0 70%,transparent 0 75%,var(--gruen) 0 95%,transparent 0);
+  -webkit-mask:radial-gradient(circle,transparent 55%,#0c0d0f 57%);mask:radial-gradient(circle,transparent 55%,#0c0d0f 57%);animation:bmDreh 1.1s linear infinite}
+@keyframes bmDreh{to{transform:rotate(360deg)}}
+#bmDlg .bm-warte:not([hidden])+.v-text{text-align:center}
+@media (prefers-reduced-motion:reduce){#bmDlg .bm-warte i{animation-duration:4s}}
+/* Checkout bar only when there is a checkout route */
+.weg.leer{visibility:hidden}   /* Space stays reserved: nothing below shifts when a checkout route appears */
+.st-knoepfe [hidden]{display:none}
+
+/* Score band: Correct and OK while the darts are still in the board */
+.ergebnis.leicht .aufn-frage{pointer-events:auto}
+.ergebnis .aufn-frage{margin-top:var(--s2)}
+/* Tap the volume icon = mute */
+.regler svg{cursor:pointer;box-sizing:content-box;padding:9px;margin:-9px;flex:none}
+.regler.stumm svg{color:var(--rot)}
+/* No double divider above the player heading */
+.rangliste{border-top:0!important}
+
+/* Darts per target: slider 3 to 30 in steps of three */
+.darts-regler{gap:var(--s2)}
+.darts-regler b{min-width:56px;font-size:30px}
+.darts-regler.aus{opacity:.35}
+#sDartsBis{margin-top:var(--s2)}
+/* 4:3 start */
+/* Header: status truncates instead of running out of the picture; buttons stay on one line */
+.status{min-width:0;overflow:hidden}
+.status span{overflow:hidden;text-overflow:ellipsis}
+.leiste button{white-space:nowrap;min-width:0}
+/* Decorative board in the panel causes no page scroll (phone) */
+.tafel{overflow:clip}
+/* 4:3 and 5:4: compact header, player list below the board, everything on one screen */
+@media (max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px){
+  .kopfleiste{height:80px;gap:var(--s2)}
+  .logo{width:64px;height:64px;padding:3px}
+  .verein{font-size:26px}
+  .modus{font-size:22px}
+  .status{max-width:230px}
+  .leiste kbd{display:none}
+  .leiste button{min-height:54px;font-size:21px;letter-spacing:1.5px}
+  .rest{font-size:clamp(92px,14vh,190px)}
+  .wurf{height:76px}
+  .wurf b{font-size:40px}
+  .weg{height:54px}
+  .tafel .oben{padding-top:var(--s2)}
+  .werte .wert{padding:var(--s1) var(--s2) var(--s1) 0}
+  .werte .wert:is(:nth-child(2),:nth-child(4)){padding-left:var(--s2)}
+  .werte .wert b{font-size:32px}
+  .feld{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:var(--s2) var(--s3);column-gap:var(--s3);
+    --spalte:calc((100vw - 3 * var(--s3)) / 2);--hoehe:calc(100dvh - 80px - 2 * var(--s2));--brett:min(var(--spalte),var(--hoehe))}
+  svg#board{max-width:min(100%,var(--hoehe))}
+  /* Standing chips in the panel are tighter from 5 players */
+  .tafel-stand:has(.ts ~ .ts ~ .ts ~ .ts ~ .ts) .ts{padding:3px 9px 4px;gap:5px}
+  .tafel-stand:has(.ts ~ .ts ~ .ts ~ .ts ~ .ts) .ts b{font-size:14px}
+  .tafel-stand:has(.ts ~ .ts ~ .ts ~ .ts ~ .ts) .ts i{font-size:18px}
+  /* Player lists on the left below the buttons; if the list is too long, only it scrolls, never the page */
+  .links{max-height:calc(100dvh - 80px - 2 * var(--s2))}
+  .links>:is(.kl-liste,.pl-liste,.rangliste:not([hidden]),.ck-tafel){min-height:0;overflow-y:auto;overflow-x:hidden}
+  .ck-tafel .ck-c{min-height:36px}
+  .ck-tafel.eng .ck-c{min-height:31px}
+  /* Compact rows from 5 players */
+  :is(#klZeilen,#plZeilen):has(.kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile) .kl-zeile{padding-top:3px;padding-bottom:3px}
+  :is(#klZeilen,#plZeilen):has(.kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile) .kl-zahl{font-size:24px}
+  :is(#klZeilen,#plZeilen):has(.kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile ~ .kl-zeile) .kl-name{font-size:18px}
+  #plZeilen:has(.pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile) .pl-zeile{padding-top:3px;padding-bottom:3px}
+  #plZeilen:has(.pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile) .pl-name{font-size:18px}
+  #plZeilen:has(.pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile ~ .pl-zeile) .pl-wert{font-size:21px}
+  #plZeilen:has(.bb-zeile ~ .bb-zeile ~ .bb-zeile ~ .bb-zeile ~ .bb-zeile ~ .bb-zeile) .bb-zeile>*{padding-top:3px;padding-bottom:3px;font-size:19px}
+  .rangliste:has(.rl-zeile ~ .rl-zeile ~ .rl-zeile ~ .rl-zeile ~ .rl-zeile) .rl-zeile{padding-top:3px;padding-bottom:3px;font-size:19px}
+  .rangliste:has(.rl-zeile ~ .rl-zeile ~ .rl-zeile ~ .rl-zeile ~ .rl-zeile) .rl-zeile b{font-size:17px}
+}
+/* 4:3 with little height (1024x768): drop the history, it is in the statistics at the end */
+@media (max-aspect-ratio:3/2) and (min-aspect-ratio:4/5) and (min-width:901px) and (max-height:820px){ .verlauf{display:none} }
+/* 4:3 end */
+/* Checkout route: fixed height for two lines on the phone, nothing is cut off mid-character */
+@media (max-width:560px){.weg{height:84px}.weg .co{max-height:70px;font-size:26px;line-height:1.15}}
+</style>
+<link rel="stylesheet" href="assets/vollbild.css">
+<script src="assets/konto.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/spieler-neu.js"></script><script src="assets/trenner.js"></script>
+<script src="assets/erkennung.js"></script>
+<script src="assets/trainingsdaten.js"></script>
+<script src="assets/spielstand.js"></script>
+<link rel="stylesheet" href="assets/opendarts.css">
+<link rel="stylesheet" href="assets/spiel-gemeinsam.css">
+<link rel="stylesheet" href="assets/efx.css">
+<link rel="stylesheet" href="assets/einst-b.css">
+<link rel="stylesheet" href="assets/eingabe-pad.css">
+<script src="assets/einst-b.js" defer></script>
+<script src="assets/band-platz.js" defer></script>
+<script src="assets/eingabe-pad.js" defer></script>
+<script src="assets/dialog-baustein.js" defer></script>
+</head>
+<body>
+<div class="deko" aria-hidden="true">
+  <svg class="ring" viewBox="-100 -100 200 200"><g fill="none" stroke="#fff" stroke-width=".6"><circle r="96"/><circle r="80"/><circle r="50"/><circle r="45"/><circle r="8"/><circle r="3"/>
+    <path d="M15.0 -94.8L-15.0 94.8M43.6 -85.5L-43.6 85.5M67.9 -67.9L-67.9 67.9M85.5 -43.6L-85.5 43.6M94.8 -15.0L-94.8 15.0M94.8 15.0L-94.8 -15.0M85.5 43.6L-85.5 -43.6M67.9 67.9L-67.9 -67.9M43.6 85.5L-43.6 -85.5M15.0 94.8L-15.0 -94.8"/></g></svg>
+  <div class="raster r"></div>
+</div>
+
+<div class="app">
+<!-- kopf:start (generated by scripts/kopf-fuss.mjs, do not edit) -->
+<header class="kopfleiste">
+  <a class="logo" href="/" data-auswahl title="Zur Spielauswahl"><img src="assets/OpenDarts-Logo.svg" alt="OpenDarts"></a>
+  <div class="verein"><span class="neigung"><b>Open</b><em class="gr">Darts</em></span></div>
+  <div class="trenner m"></div>
+  <div class="modus"><span class="neigung">121 <span>Checkout</span></span></div>
+  <div class="platz"></div>
+  <div class="td-d1" id="kopfTd" title="Trainingsdaten werden gespeichert" aria-label="Trainingsdaten werden gespeichert" role="img" hidden><i></i><span>DATEN</span></div>
+  <div class="trenner" id="kopfTdTr" hidden></div>
+  <div class="status" title="Kamera-Erkennung auf diesem PC"><i id="kamLed"></i><span id="kamTxt">KAMERA</span></div>
+  <div class="trenner"></div>
+  <div class="kopf-bm" id="kopfBm" hidden>
+    <button class="textknopf" id="kopfKal" title="Erkennung kalibrieren" aria-label="Erkennung kalibrieren"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+    <button class="textknopf" id="kopfReset" title="Erkennung zurücksetzen" aria-label="Erkennung zurücksetzen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg></button>
+  </div>
+  <button class="textknopf" id="btnEinst" title="Einstellungen">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>EINSTELLUNGEN</span>
+  </button>
+</header>
+<!-- kopf:end -->
+
+<main class="feld">
+  <section class="links">
+    <div class="tafel" id="tafel">
+      <svg class="tafel-deko" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#0c0d0f" stroke-width=".5"><circle r="96"/><circle r="80"/><circle r="72"/><circle r="50"/><circle r="45"/><circle r="8"/><circle r="3.5"/>
+        <path d="M15.0 -94.8L-15.0 94.8M43.6 -85.5L-43.6 85.5M67.9 -67.9L-67.9 67.9M85.5 -43.6L-85.5 43.6M94.8 -15.0L-94.8 15.0M94.8 15.0L-94.8 -15.0M85.5 43.6L-85.5 -43.6M67.9 67.9L-67.9 -67.9M43.6 85.5L-43.6 -85.5M15.0 94.8L-15.0 -94.8"/></g></svg>
+      <div class="oben">
+        <div><div class="name"><span class="neigung" id="pName" data-t-aus>Spieler</span><span class="naechster" id="pNext" data-t-aus></span></div><div class="unter" id="pSub">VERSUCH 1</div></div>
+        <div class="kennzahlen">
+          <div class="kennzahl cp"><small>CHECKPOINT</small><b id="cp">121</b></div>
+          <div class="kennzahl"><small>HIGHSCORE</small><b id="high">0</b></div>
+        </div>
+      </div>
+      <div class="stand">
+        <div class="ziel"><small>CHECKOUT</small><b id="ziel">121</b></div>
+        <div class="rest" id="rest">121</div><div class="delta" id="delta" aria-hidden="true"></div>
+      </div>
+      <div class="pfeile" id="pfeile"></div>
+      <div class="wuerfe" id="wuerfe">
+        <div class="wurf"><b></b><small></small></div><div class="wurf"><b></b><small></small></div><div class="wurf"><b></b><small></small></div>
+      </div>
+      <div class="weg"><small>CHECKOUT-WEG</small><div class="co" id="co"></div></div>
+    </div>
+
+    <div class="leiste">
+      <button id="btnMiss">Miss <kbd>M</kbd></button>
+      <button id="btnUndo">Zurück <kbd>RÜCKTASTE</kbd></button>
+      <button id="btnNext" class="pri">Aufnahme fertig <kbd>ENTER</kbd></button>
+    </div>
+
+    <div class="werte">
+      <div class="wert"><small>CHECK-QUOTE</small><b id="sQuote">0 %</b></div>
+      <div class="wert"><small>VERSUCHE</small><b id="sVers">0</b></div>
+      <div class="wert"><small>BESTE SERIE</small><b id="sSerie">0</b></div>
+      <div class="wert"><small>DARTS PRO CHECK</small><b id="sSchnitt">0</b></div>
+    </div>
+
+    <div class="verlauf">
+      <div class="kopf"><span id="verlaufWer">LETZTE VERSUCHE</span><span id="heute"></span></div>
+      <div class="reihe" id="hist"></div>
+    </div>
+  </section>
+
+  <section class="buehne">
+    <svg id="board" viewBox="-222 -222 444 444" aria-label="Dartscheibe"></svg>
+  </section>
+</main>
+</div>
+
+<div class="schleier an" id="setup" data-fang-eigen>
+  <div class="dialog" role="dialog" aria-labelledby="setupTitel">
+    <div class="titel">
+      <h2 id="setupTitel">121 <span>Check</span><em>out.</em></h2>
+      <button class="zu setup-zu" id="setupZu" aria-label="Schließen">×</button>
+    </div>
+    <div class="inhalt">
+      <div class="abschnitt">
+        <div class="lbl">SPIELER</div>
+        <div class="sp-liste" id="sListe"></div>
+        <button class="textknopf neu" id="sNeu">+ NEUER SPIELER</button>
+        <div class="erklaerung" id="sErkl"></div>
+      </div>
+      <div class="abschnitt">
+        <div class="lbl" id="dartsLbl">DARTS PRO RUNDE</div>
+        <div class="regler darts-regler"><input type="range" id="sDartsR" min="3" max="30" step="3" value="9" aria-label="Darts pro Runde"><b id="sDartsW">9</b></div>
+      </div>
+      <div class="abschnitt" id="abHoch" hidden>
+        <div class="lbl">DARTS PRO RUNDE AB 121</div>
+        <div class="regler darts-regler"><input type="range" id="sDartsHochR" min="3" max="30" step="3" value="9" aria-label="Darts pro Runde"><b id="sDartsHochW">9</b></div>
+      </div>
+      <div class="abschnitt" id="abFail">
+        <div class="lbl">NACH FEHLVERSUCH</div>
+        <div class="segmente text" id="sFail"><button data-v="minus">1 ZURÜCK</button><button data-v="cp">ZURÜCK ZUM CHECKPOINT</button></div>
+      </div>
+      <div class="abschnitt">
+        <div class="lbl">BEI CHECK</div>
+        <div class="segmente" id="sPlus"><button data-v="1">+1</button><button data-v="5">+5</button><button data-v="10">+10</button></div>
+      </div>
+      <button class="los" id="sLos"><span>SPIEL STARTEN</span></button>
+      <div class="fuss">
+        <button class="schalter" id="sKam" role="switch" aria-checked="true"><i></i><span>KAMERA-ERKENNUNG AUF DIESEM PC</span></button>
+        <button class="schalter" id="sCaller" role="switch" aria-checked="true"><i></i><span>CALLER</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="schleier" id="einst" data-fang-eigen>
+  <div class="dialog klein" role="dialog" aria-labelledby="einstTitel">
+    <div class="titel kurz"><h2 id="einstTitel"><span>Einstel</span>lungen.</h2><button class="zu" id="einstZu" aria-label="Schließen">×</button></div>
+    <div class="inhalt">
+      <div class="abschnitt">
+        <div class="lbl">LAUTSTÄRKE</div>
+        <div class="regler"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" id="eLaut" min="0" max="100" step="5" aria-label="Lautstärke"><b id="eLautW">100</b></div>
+        <div class="lbl" style="margin-top:var(--s2)">CALLER-STIMME, ENGLISCH</div>
+        <div class="aktionen stimmen" id="eStimmen"></div>
+        <div class="fuss"><button class="schalter" id="eCaller" role="switch" aria-checked="true"><i></i><span>CALLER</span></button></div>
+      </div>
+      <div class="abschnitt">
+        <div class="lbl">ERKENNUNG STEUERN</div>
+        <div class="aktionen" id="eAktionen">
+          <button id="bmKal" class="braucht"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>KALIBRIEREN</span><small>PFEILE VORHER ZIEHEN</small></button>
+          <button id="bmNeu" class="braucht"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>ERKENNUNG NEU STARTEN</span></button>
+          <button id="bmReset" class="braucht"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg><span>ZURÜCKSETZEN</span><small>WENN DIE PFEILE HÄNGEN</small></button>
+          <a id="bmOeffnen" href="http://localhost:3180/" target="_blank" rel="noopener"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>EXTERNE ERKENNUNG ÖFFNEN</span></a>
+        </div>
+      </div>
+      <button class="los raus" id="eRaus"><span>SPIEL VERLASSEN</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="schleier" id="korrDlg" data-fang-eigen>
+  <div class="dialog klein" role="dialog" aria-labelledby="korrTitel">
+    <div class="titel kurz"><h2 id="korrTitel"><span>Korrek</span>tur.</h2><span class="k-nr" id="kNr"></span></div>
+    <div class="inhalt">
+      <div class="k-wechsel"><b class="alt" id="kAlt"></b><svg width="40" height="24" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 12h32M26 4l8 8-8 8"/></svg><b class="neu" id="kNeu"></b></div>
+      <div class="k-knoepfe"><button id="kAb">ABBRECHEN</button><button id="kOk" class="pri">OK, ÜBERNEHMEN</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="statistik" id="stat" hidden>
+  <div class="st-kopf">
+    <h2><span>Spiel.</span> <em>Beendet.</em></h2>
+    <div class="st-unter" id="stUnter"></div>
+  </div>
+  <div class="st-tabs" id="stTabs" role="tablist"></div>
+  <div class="st-hero" id="stHero"></div>
+  <div class="st-raster">
+    <section class="st-karte">
+      <div class="st-lbl">HEATMAP</div>
+      <div class="heatbox"><svg id="heat" viewBox="-240 -240 480 480" aria-label="Heatmap"></svg><canvas id="heatC" width="480" height="480"></canvas></div>
+      <div class="st-legende"><span>SELTEN</span><i></i><span>OFT</span></div>
+    </section>
+    <section class="st-werte">
+      <div class="st-zahlen" id="stZahlen"></div>
+      <div class="st-lbl" id="stKurveLbl">RUNDEN IM VERLAUF</div>
+      <div id="stKurveBox"></div>
+      <div class="st-lbl">HÄUFIGSTE FELDER</div>
+      <div class="st-liste" id="stFelder"></div>
+    </section>
+  </div>
+  <div class="st-knoepfe">
+    <button id="stWeiter">WEITERSPIELEN</button>
+    <button id="stNeu">NEUES SPIEL</button>
+    <a href="/" data-auswahl class="pri">ZUR AUSWAHL</a>
+  </div>
+</div>
+
+<div class="ergebnis" id="erg"><div class="band" id="ergBand"></div></div>
+
+<script src="assets/caller.js"></script>
+<script src="assets/efx.js"></script>
+<script src="assets/seite-121.js"></script>
+</body>
+</html>

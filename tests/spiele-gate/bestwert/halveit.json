@@ -1,0 +1,155 @@
+[
+ {
+  "id": "halveit-best-higher",
+  "note": "stored best value higher than the result of the game (120): kept",
+  "options": {
+   "list": "standard",
+   "start": 0
+  },
+  "bestVorher": [
+   150
+  ],
+  "steps": [
+   "S20",
+   "M",
+   "M",
+   "next",
+   "S16",
+   "M",
+   "M",
+   "next",
+   "D1",
+   "M",
+   "M",
+   "next",
+   "S17",
+   "M",
+   "M",
+   "next",
+   "S18",
+   "M",
+   "M",
+   "next",
+   "T1",
+   "M",
+   "M",
+   "next",
+   "S19",
+   "M",
+   "M",
+   "next",
+   "25",
+   "M",
+   "M",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    150
+   ],
+   "neuerHighscore": false
+  }
+ },
+ {
+  "id": "halveit-best-lower",
+  "note": "stored best value lower than the result of the game (120): replaced",
+  "options": {
+   "list": "standard",
+   "start": 0
+  },
+  "bestVorher": [
+   100
+  ],
+  "steps": [
+   "S20",
+   "M",
+   "M",
+   "next",
+   "S16",
+   "M",
+   "M",
+   "next",
+   "D1",
+   "M",
+   "M",
+   "next",
+   "S17",
+   "M",
+   "M",
+   "next",
+   "S18",
+   "M",
+   "M",
+   "next",
+   "T1",
+   "M",
+   "M",
+   "next",
+   "S19",
+   "M",
+   "M",
+   "next",
+   "25",
+   "M",
+   "M",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    120
+   ],
+   "neuerHighscore": false
+  }
+ },
+ {
+  "id": "halveit-best-equal",
+  "note": "stored best value equal than the result of the game (120): kept",
+  "options": {
+   "list": "standard",
+   "start": 0
+  },
+  "bestVorher": [
+   120
+  ],
+  "steps": [
+   "S20",
+   "M",
+   "M",
+   "next",
+   "S16",
+   "M",
+   "M",
+   "next",
+   "D1",
+   "M",
+   "M",
+   "next",
+   "S17",
+   "M",
+   "M",
+   "next",
+   "S18",
+   "M",
+   "M",
+   "next",
+   "T1",
+   "M",
+   "M",
+   "next",
+   "S19",
+   "M",
+   "M",
+   "next",
+   "25",
+   "M",
+   "M",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    120
+   ],
+   "neuerHighscore": false
+  }
+ }
+]

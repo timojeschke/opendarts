@@ -1,0 +1,362 @@
+[
+  {
+    "id": "baseball-defaults",
+    "rules": ["I-01","I-02"],
+    "note": "no options: 9 innings, no bull run, extra on the bull, one seat",
+    "options": {},
+    "start": {"runs":[0],"inning":1,"target":1,"visit":[],"out":[false],"turn":0,"over":false,"winner":null},
+    "steps": [
+
+    ]
+  },
+  {
+    "id": "baseball-scoring",
+    "rules": ["I-03","I-05","I-07","I-08","I-12"],
+    "note": "runs by ring on the target; bull and other numbers score 0 with bull off; the fourth dart is rejected; the inning grows after the last seat",
+    "options": {"players":2,"innings":9,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0],"inning":1,"target":1,"visit":[],"turn":0,"out":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"runs":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"D1","expect":{"runs":[3,0],"visit":[{"n":1,"m":1},{"n":1,"m":2}]}},
+      {"do":"T1","expect":{"runs":[6,0],"visit":[{"n":1,"m":1},{"n":1,"m":2},{"n":1,"m":3}]}},
+      {"do":"S1","rejected":true},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"SB","expect":{"visit":[{"n":25,"m":1}]}},
+      {"do":"DB","expect":{"visit":[{"n":25,"m":1},{"n":25,"m":2}]}},
+      {"do":"M","expect":{"visit":[{"n":25,"m":1},{"n":25,"m":2},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":0,"inning":2,"target":2,"visit":[]}},
+      {"do":"D2","expect":{"runs":[8,0],"visit":[{"n":2,"m":2}]}},
+      {"do":"T3","expect":{"visit":[{"n":2,"m":2},{"n":3,"m":3}]}},
+      {"do":"S2","expect":{"runs":[9,0],"visit":[{"n":2,"m":2},{"n":3,"m":3},{"n":2,"m":1}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}}
+    ]
+  },
+  {
+    "id": "baseball-bull-option",
+    "rules": ["I-04"],
+    "note": "bull option: one run for the outer bull and for the bullseye when the target is a number",
+    "options": {"players":2,"innings":9,"bull":1,"extra":"bull"},
+    "start": {"runs":[0,0],"inning":1,"target":1,"visit":[]},
+    "steps": [
+      {"do":"SB","expect":{"runs":[1,0],"visit":[{"n":25,"m":1}]}},
+      {"do":"DB","expect":{"runs":[2,0],"visit":[{"n":25,"m":1},{"n":25,"m":2}]}},
+      {"do":"T1","expect":{"runs":[5,0],"visit":[{"n":25,"m":1},{"n":25,"m":2},{"n":1,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"DB","expect":{"runs":[5,1],"visit":[{"n":25,"m":2}]}},
+      {"do":"next","expect":{"inning":2,"target":2,"visit":[]}},
+      {"do":"SB","expect":{"runs":[6,1],"visit":[{"n":25,"m":1}]}}
+    ]
+  },
+  {
+    "id": "baseball-nine-innings",
+    "rules": ["I-01","I-07","I-08"],
+    "note": "one seat, nine innings: every visit closes an inning",
+    "options": {"players":1,"innings":9,"bull":0,"extra":"bull"},
+    "start": {"runs":[0],"inning":1,"target":1,"turn":0},
+    "steps": [
+      {"do":"next","expect":{"inning":2,"target":2,"turn":0}},
+      {"do":"next","expect":{"inning":3,"target":3,"turn":0}},
+      {"do":"next","expect":{"inning":4,"target":4,"turn":0}},
+      {"do":"next","expect":{"inning":5,"target":5,"turn":0}},
+      {"do":"next","expect":{"inning":6,"target":6,"turn":0}},
+      {"do":"next","expect":{"inning":7,"target":7,"turn":0}},
+      {"do":"next","expect":{"inning":8,"target":8,"turn":0}},
+      {"do":"next","expect":{"inning":9,"target":9,"turn":0}},
+      {"do":"T9","expect":{"runs":[3]}}
+    ]
+  },
+  {
+    "id": "baseball-three-innings",
+    "rules": ["I-01","I-08"],
+    "note": "three innings, two seats",
+    "options": {"players":2,"innings":3,"bull":0,"extra":"ten"},
+    "start": {"inning":1,"target":1,"turn":0},
+    "steps": [
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":0,"inning":2,"target":2}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":0,"inning":3,"target":3}},
+      {"do":"next","expect":{"turn":1}}
+    ]
+  },
+  {
+    "id": "baseball-eight-seats",
+    "rules": ["I-07","I-08"],
+    "note": "eight seats: the turn wraps and the inning grows after seat 7",
+    "options": {"players":8,"innings":9,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0,0,0,0,0,0,0],"inning":1,"target":1,"turn":0},
+    "steps": [
+      {"do":"next","expect":{"turn":1,"inning":1,"target":1}},
+      {"do":"next","expect":{"turn":2,"inning":1,"target":1}},
+      {"do":"next","expect":{"turn":3,"inning":1,"target":1}},
+      {"do":"next","expect":{"turn":4,"inning":1,"target":1}},
+      {"do":"next","expect":{"turn":5,"inning":1,"target":1}},
+      {"do":"next","expect":{"turn":6,"inning":1,"target":1}},
+      {"do":"next","expect":{"turn":7,"inning":1,"target":1}},
+      {"do":"next","expect":{"turn":0,"inning":2,"target":2}},
+      {"do":"next","expect":{"turn":1,"inning":2,"target":2}}
+    ]
+  },
+  {
+    "id": "baseball-next-fill",
+    "rules": ["I-06"],
+    "note": "next with 0, 1, 2 and 3 darts: missing darts are misses with no runs",
+    "options": {"players":3,"innings":9,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0,0],"turn":0,"visit":[]},
+    "steps": [
+      {"do":"next","expect":{"turn":1}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":2,"visit":[]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":0,"visit":[]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0},{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}}
+    ]
+  },
+  {
+    "id": "baseball-solo-end",
+    "rules": ["I-09","I-10","I-11"],
+    "note": "one seat, three innings: the game ends after the last inning without a winner; later input is ignored",
+    "options": {"players":1,"innings":3,"bull":0,"extra":"bull"},
+    "start": {"runs":[0],"over":false,"winner":null,"visit":[]},
+    "steps": [
+      {"do":"S1","expect":{"runs":[1],"visit":[{"n":1,"m":1}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"D2","expect":{"runs":[3],"visit":[{"n":2,"m":2}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"T3","expect":{"runs":[6],"visit":[{"n":3,"m":3}]}},
+      {"do":"next","expect":{"over":true,"visit":[]}},
+      {"do":"S1","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "baseball-extra-bull",
+    "rules": ["I-01","I-09"],
+    "note": "a tie after the last inning starts an extra inning on the bull; a tie again starts the next one",
+    "options": {"players":2,"innings":3,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0],"out":[false,false],"over":false,"winner":null,"inning":1,"target":1,"turn":0},
+    "steps": [
+      {"do":"S1","expect":{"runs":[1,0]}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"S1","expect":{"runs":[1,1]}},
+      {"do":"next","expect":{"turn":0,"inning":2,"target":2}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":0,"inning":3,"target":3}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":0,"inning":4,"target":25}},
+      {"do":"SB","expect":{"runs":[2,1]}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"SB","expect":{"runs":[2,2]}},
+      {"do":"next","expect":{"turn":0,"inning":5,"target":25}}
+    ]
+  },
+  {
+    "id": "baseball-extra-bull-end",
+    "rules": ["I-03","I-09","I-10"],
+    "note": "the bullseye scores 2 on the bull target even with bull on; one leader ends the game",
+    "options": {"players":2,"innings":3,"bull":1,"extra":"bull"},
+    "start": {"runs":[0,0],"out":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"runs":[1,0]}},
+      {"do":"next","expect":{}},
+      {"do":"S1","expect":{"runs":[1,1]}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"SB","expect":{"runs":[2,1]}},
+      {"do":"next","expect":{}},
+      {"do":"SB","expect":{"runs":[2,2]}},
+      {"do":"next","expect":{}},
+      {"do":"M","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"DB","expect":{"runs":[2,4]}},
+      {"do":"next","expect":{"over":true,"winner":1}},
+      {"do":"DB","expect":{}},
+      {"do":"next","expect":{}}
+    ]
+  },
+  {
+    "id": "baseball-extra-ten",
+    "rules": ["I-01","I-03","I-04"],
+    "note": "extra inning on 10: runs by ring, the bull option still gives one run",
+    "options": {"players":2,"innings":3,"bull":1,"extra":"ten"},
+    "start": {"runs":[0,0],"out":[false,false],"over":false,"winner":null,"inning":1,"target":1,"turn":0},
+    "steps": [
+      {"do":"S1","expect":{"runs":[1,0]}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"S1","expect":{"runs":[1,1]}},
+      {"do":"next","expect":{"turn":0,"inning":2,"target":2}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":0,"inning":3,"target":3}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":0,"inning":4,"target":10}},
+      {"do":"SB","expect":{"runs":[2,1]}},
+      {"do":"D10","expect":{"runs":[4,1]}},
+      {"do":"T10","expect":{"runs":[7,1]}},
+      {"do":"next","expect":{"turn":1}}
+    ]
+  },
+  {
+    "id": "baseball-extra-ten-end",
+    "rules": ["I-09","I-10"],
+    "note": "extra inning on 10 ends with one leader",
+    "options": {"players":2,"innings":3,"bull":1,"extra":"ten"},
+    "start": {"runs":[0,0],"out":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"runs":[1,0]}},
+      {"do":"next","expect":{}},
+      {"do":"S1","expect":{"runs":[1,1]}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"SB","expect":{"runs":[2,1]}},
+      {"do":"next","expect":{}},
+      {"do":"T10","expect":{"runs":[2,4]}},
+      {"do":"next","expect":{"over":true,"winner":1}}
+    ]
+  },
+  {
+    "id": "baseball-elim-first",
+    "rules": ["I-07","I-09"],
+    "note": "seat 0 is not a leader and falls out; the extra inning starts with seat 1",
+    "options": {"players":3,"innings":3,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0,0],"out":[false,false,false],"inning":1,"target":1,"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{"turn":1}},
+      {"do":"S1","expect":{"runs":[0,1,0]}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"S1","expect":{"runs":[0,1,1]}},
+      {"do":"next","expect":{"turn":0,"inning":2,"target":2}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"next","expect":{"turn":0,"inning":3,"target":3}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"next","expect":{"out":[true,false,false],"turn":1,"inning":4,"target":25}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"next","expect":{"turn":1,"inning":5,"target":25}}
+    ]
+  },
+  {
+    "id": "baseball-elim-first-end",
+    "rules": ["I-09","I-10"],
+    "note": "the last leader remains: the game ends and that seat wins; the runs of the others stay",
+    "options": {"players":3,"innings":3,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0,0],"out":[false,false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{}},
+      {"do":"S1","expect":{"runs":[0,1,0]}},
+      {"do":"next","expect":{}},
+      {"do":"S1","expect":{"runs":[0,1,1]}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{"out":[true,false,false]}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"M","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"SB","expect":{"runs":[0,1,2]}},
+      {"do":"next","expect":{"over":true,"winner":2}}
+    ]
+  },
+  {
+    "id": "baseball-elim-middle",
+    "rules": ["I-07","I-09"],
+    "note": "seat 1 falls out: the turn skips it, also at the wrap",
+    "options": {"players":3,"innings":3,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0,0],"out":[false,false,false],"inning":1,"target":1,"turn":0},
+    "steps": [
+      {"do":"S1","expect":{"runs":[1,0,0]}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"S1","expect":{"runs":[1,0,1]}},
+      {"do":"next","expect":{"turn":0,"inning":2,"target":2}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"next","expect":{"turn":0,"inning":3,"target":3}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"next","expect":{"out":[false,true,false],"turn":0,"inning":4,"target":25}},
+      {"do":"next","expect":{"turn":2}},
+      {"do":"next","expect":{"turn":0,"inning":5,"target":25}}
+    ]
+  },
+  {
+    "id": "baseball-elim-chain",
+    "rules": ["I-09","I-10"],
+    "note": "all seats tied at 0 stay in; later one seat falls out; the last two decide",
+    "options": {"players":3,"innings":3,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0,0],"out":[false,false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"SB","expect":{"runs":[1,0,0]}},
+      {"do":"next","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"SB","expect":{"runs":[1,0,1]}},
+      {"do":"next","expect":{"out":[false,true,false]}},
+      {"do":"M","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"DB","expect":{"runs":[1,0,3]}},
+      {"do":"next","expect":{"over":true,"winner":2}}
+    ]
+  },
+  {
+    "id": "baseball-undo-fix",
+    "rules": ["I-13","I-14"],
+    "note": "undo and fix recompute the runs; nothing to take back and after next is ignored; fix outside the visit is ignored",
+    "options": {"players":2,"innings":9,"bull":1,"extra":"bull"},
+    "start": {"runs":[0,0],"visit":[],"turn":0,"inning":1},
+    "steps": [
+      {"do":"S1","expect":{"runs":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"D1","expect":{"runs":[3,0],"visit":[{"n":1,"m":1},{"n":1,"m":2}]}},
+      {"do":"undo","expect":{"runs":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"fix 1 T1","expect":{"runs":[3,0],"visit":[{"n":1,"m":3}]}},
+      {"do":"fix 2 M","expect":{}},
+      {"do":"fix 0 M","expect":{}},
+      {"do":"fix 1 DB","expect":{"runs":[1,0],"visit":[{"n":25,"m":2}]}},
+      {"do":"undo","expect":{"runs":[3,0],"visit":[{"n":1,"m":3}]}},
+      {"do":"undo","expect":{"runs":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"undo","expect":{"runs":[0,0],"visit":[]}},
+      {"do":"undo","expect":{}},
+      {"do":"T1","expect":{"runs":[3,0],"visit":[{"n":1,"m":3}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "baseball-reject",
+    "rules": ["I-12"],
+    "note": "inputs that are no dart are rejected",
+    "options": {"players":2,"innings":9,"bull":0,"extra":"bull"},
+    "start": {"runs":[0,0],"visit":[]},
+    "steps": [
+      {"do":"T25","rejected":true},
+      {"do":"S0","rejected":true},
+      {"do":"D21","rejected":true},
+      {"do":"S1","expect":{"runs":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"fix 1 D21","rejected":true},
+      {"do":"fix 1 T25","rejected":true}
+    ]
+  }
+]

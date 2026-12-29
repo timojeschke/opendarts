@@ -1,0 +1,3 @@
+# Markup texts, attributes and Sprache.t texts without an entry in assets/sprache-en.js yet. One text per line, sorted.
+# Whoever translates texts deletes the lines (or rebuilds the list: node tests/sprache-quelle.mjs --luecken).
+# tests/sprache.test.mjs turns red when an entry has been translated in the meantime or is no longer in the source.

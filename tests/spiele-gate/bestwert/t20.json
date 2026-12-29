@@ -1,0 +1,122 @@
+[
+ {
+  "id": "t20-best-higher",
+  "note": "stored best value higher than the result of the game (45): kept",
+  "options": {
+   "target": "T20",
+   "visits": 5,
+   "minus": 0
+  },
+  "bestVorher": [
+   60
+  ],
+  "steps": [
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    60
+   ],
+   "neuerHighscore": false
+  }
+ },
+ {
+  "id": "t20-best-lower",
+  "note": "stored best value lower than the result of the game (45): replaced",
+  "options": {
+   "target": "T20",
+   "visits": 5,
+   "minus": 0
+  },
+  "bestVorher": [
+   30
+  ],
+  "steps": [
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    45
+   ],
+   "neuerHighscore": false
+  }
+ },
+ {
+  "id": "t20-best-equal",
+  "note": "stored best value equal than the result of the game (45): kept",
+  "options": {
+   "target": "T20",
+   "visits": 5,
+   "minus": 0
+  },
+  "bestVorher": [
+   45
+  ],
+  "steps": [
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    45
+   ],
+   "neuerHighscore": false
+  }
+ }
+]

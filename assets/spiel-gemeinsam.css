@@ -1,0 +1,129 @@
+/* Shared UI states and motion for all pages (loaded directly after opendarts.css).
+   Templates: Buttons B "lift", Dialogs B "from below", Loading A "placeholder", Empty/Error A "card".
+   The game pages carry copies of their button and dialog rules inline; the 3-ID specificity prefix (--) makes these rules win without !important.
+   Tokens (--ease, --dauer-*, --schatten-*) live in opendarts.css. */
+
+/* ---------- Buttons B: soft shadow, hover lifts 2 px, a darker fill fades in, pressed drops back ---------- */
+/* LIFT: stand-alone buttons. JOIN: buttons in a row with 1 px dividers (segments, dialog rows, bars): no lift, so the dividers stay intact. */
+:not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf),
+:not(#_):not(#__):not(#___):is(.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button){
+  --fuell:#262a30;
+  position:relative;isolation:isolate;
+  transition:transform var(--dauer-hover) var(--ease),box-shadow var(--dauer-hover) var(--ease),background-color var(--dauer-hover) var(--ease),color var(--dauer-hover) var(--ease),border-color var(--dauer-hover) var(--ease),opacity var(--dauer-hover) var(--ease)}
+:not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf,.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button)::before{content:"";font-size:0;position:absolute;inset:0;z-index:-1;background:var(--fuell);opacity:0;
+  transition:opacity var(--dauer-hover) var(--ease),background-color var(--dauer-hover) var(--ease)}
+/* The start button of a dialog keeps sticking to the bottom edge (vollbild.css); position:relative above would undo it */
+.dialog:not(#_):not(#__):not(#___) .inhalt>.los:not(.raus){position:sticky}
+/* Variants: primary red (darker red fades in), secondary (light fill, dark text), small and neutral (grey fill) */
+:not(#_):not(#__):not(#___):is(.los,.knopf.rot,.knopf.gefahr,.einst-b .eb-raus,button.rot,.pri,.leiste .pri,.k-knoepfe .pri,.st-knoepfe .pri,.dialog .knoepfe .rot,.v-knoepfe .rot,.o-knoepfe .rot,#tdfSchleier .knoepfe .rot,.sn-reihe .rot,.segmente button.an,main>.karte form>button:not(.schalter):not(.umschalter)){--fuell:#b5191f}
+:not(#_):not(#__):not(#___):is(.los,.knopf.rot,main>.karte form>button:not(.schalter):not(.umschalter)){box-shadow:var(--schatten-knopf-rot)}
+:not(#_):not(#__):not(#___):is(.knopf:not(.rot):not(.klein),.aktionen>*:not(.rot)){--fuell:#f3f2ee;box-shadow:var(--schatten-knopf)}
+:not(#_):not(#__):not(#___).los.raus{--fuell:var(--rot);box-shadow:none}
+@media (hover:hover) and (pointer:fine){
+  :not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf):not(:disabled):not([aria-disabled=true]):hover{
+    transform:translateY(-2px)}
+  /* the lifted sticky button must not uncover the options scrolling underneath */
+  .dialog:not(#_):not(#__):not(#___) .inhalt>.los:not(.raus):not(:disabled):hover{box-shadow:0 4px 0 var(--flaeche),var(--schatten-knopf-rot)}
+  /* one more id than the ::before base rule, whose list includes #tdfSchleier; without it the fill never shows */
+  :not(#_):not(#__):not(#___):not(#____):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf):not(:disabled):not([aria-disabled=true]):hover::before{opacity:1}
+  :not(#_):not(#__):not(#___):is(.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button):not(:disabled):not([aria-disabled=true]):hover{
+    transform:none;color:var(--weiss)}
+  :not(#_):not(#__):not(#___):is(.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button):not(:disabled):not([aria-disabled=true]):hover::before{opacity:1}
+  :not(#_):not(#__):not(#___):is(.knopf:not(.rot):not(.klein):not(.gefahr),.aktionen>*:not(.rot)):not(:disabled):not([aria-disabled=true]):hover{color:#0c0d0f}
+}
+:not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf,
+  .segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button):not(:disabled):not([aria-disabled=true]):active{
+  transform:scale(.97);box-shadow:none;transition-duration:var(--dauer-druck)}
+:not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf,.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button):not(:disabled):not([aria-disabled=true]):active::before{opacity:1;transition-duration:var(--dauer-druck)}
+:not(#_):not(#__):not(#___):is(.knopf:not(.rot):not(.klein):not(.gefahr),.aktionen>*:not(.rot)):not(:disabled):active{color:#0c0d0f}
+/* One disabled look: dimmed, no shadow, no lift, no fill */
+:not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button,main>.karte form>button):is(:disabled,[aria-disabled=true]):not(.laedt){
+  opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+
+/* ---------- Dialogs B: bottom sheet on phones, centred and sliding up 40 px with a fade on tablet and board; close reverses ---------- */
+:is(.schleier,[data-dialog]):not(#_):not(#__):not(#___){display:flex;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity var(--dauer-zu) var(--ease),visibility 0s linear var(--dauer-zu)}
+:is(.schleier,[data-dialog]).an:not(#_):not(#__):not(#___){opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--dauer-wechsel) var(--ease),visibility 0s}
+:is(.schleier,[data-dialog]):not(#_):not(#__):not(#___) :is(.dialog,[data-dialog-box]){animation:none;opacity:0;transform:translateY(40px);
+  transition:opacity var(--dauer-zu) var(--ease),transform var(--dauer-zu) var(--ease)}
+:is(.schleier,[data-dialog]).an:not(#_):not(#__):not(#___) :is(.dialog,[data-dialog-box]){transition:opacity var(--dauer-wechsel) var(--ease),transform var(--dauer-wechsel) var(--ease)}
+:is(.schleier,[data-dialog]).an:not(#_):not(#__):not(#___) :is(.dialog,[data-dialog-box]){opacity:1;transform:none}
+@media (max-width:599px){
+  :is(.schleier,[data-dialog]):not(#_):not(#__):not(#___){align-items:flex-end;padding:0}
+  :is(.schleier,[data-dialog]):not(#_):not(#__):not(#___) :is(.dialog,[data-dialog-box]):not(.einst-b .dialog){max-width:none;width:100%;max-height:90dvh;
+    border-bottom:0;padding-bottom:env(safe-area-inset-bottom);transform:translateY(100%)}
+  :is(.schleier,[data-dialog]).an:not(#_):not(#__):not(#___) :is(.dialog,[data-dialog-box]):not(.einst-b .dialog){transform:none}
+}
+.dialog:not(#_):not(#__){box-shadow:var(--schatten-dialog)}
+body.dialog-offen{overflow:hidden}
+@media (prefers-reduced-transparency:reduce){:is(.schleier,[data-dialog]):not(#_){-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.92)}}
+@media (prefers-reduced-motion:reduce){
+  :is(.schleier,[data-dialog]):not(#_):not(#__):not(#___),:is(.schleier,[data-dialog]):not(#_):not(#__):not(#___) :is(.dialog,[data-dialog-box]){transition:none;transform:none}
+}
+
+/* ---------- Loading A: placeholder blocks in final geometry with a shimmer; real headings stay visible ---------- */
+.sk{display:block;background:linear-gradient(100deg,var(--skelett) 30%,var(--skelett-licht) 50%,var(--skelett) 70%) 0 0/250% 100%;
+  animation:skelett-glanz 1.4s linear infinite;border:0}
+.sk-zeile{height:56px;margin:0}
+.sk-kachel{height:96px}
+.sk-gruppe{display:grid;gap:10px;align-content:start}   /* tight stack like template Loading A: 56 px rows, 10 px apart */
+.sk-reihe{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:599px){.sk-reihe{grid-template-columns:repeat(2,1fr)}}
+@keyframes skelett-glanz{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none;background:var(--skelett)}}
+
+/* ---------- Empty and error states A: bordered card with icon, headline, sentence and a red button ---------- */
+.leer-karte{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:40px 24px;color:var(--weiss,#fff);margin-top:16px;
+  border:1px solid #2e3137;background:#101215}
+.leer-karte svg{width:56px;height:56px;color:var(--rand,#3b3e45);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.leer-karte.fehler svg{color:var(--rot-hell,#f0393f)}
+.leer-karte h3{margin:0;font-family:var(--hl);font-weight:400;font-size:34px;line-height:1;text-transform:uppercase}
+.leer-karte p{margin:0;max-width:40ch;color:var(--grau);font-size:16px;line-height:1.5}
+.leer-karte .knopf{margin-top:8px;min-height:48px;padding:0 24px}
+
+/* ---------- Busy button: spinner instead of a text swap, so the button keeps its size ---------- */
+button.laedt{position:relative;color:transparent!important;pointer-events:none}
+button.laedt::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid rgba(255,255,255,.35);
+  border-top-color:var(--weiss,#fff);border-radius:50%;animation:dreh .8s linear infinite}
+@keyframes dreh{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){button.laedt::after{animation-duration:2.4s}}
+/* Reduced motion: buttons neither lift nor press, the fill appears without sliding */
+@media (prefers-reduced-motion:reduce){
+  :not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf,.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button){transform:none!important;transition:none!important}
+  :not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf,.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button):active{transform:none!important}
+  :not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf,.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button)::before{transition:none!important}
+}
+@media (prefers-reduced-motion:reduce) and (hover:hover) and (pointer:fine){
+  :not(#_):not(#__):not(#___):is(.los,.knopf,.aktionen>*,.online-zeile button,.einst-b .eb-raus,main>.karte form>button:not(.schalter):not(.umschalter),.leer-karte .knopf,.segmente button,.stepper button,.leiste button,.k-knoepfe button,.st-knoepfe>*,.v-knoepfe button,.dialog .knoepfe button,.o-knoepfe button,#tdfSchleier .knoepfe button,.sn-reihe button):hover{transform:none!important}
+}
+
+/* Red buttons: white text on --rot keeps 4.5:1; the base hover colour is replaced by the sliding fill, so the surface stays --rot */
+:not(#_):not(#__):not(#___):is(.knopf.rot,a.knopf.rot,.leer-karte .knopf){color:#fff}
+@media (hover:hover) and (pointer:fine){
+  :not(#_):not(#__):not(#___):is(.knopf.rot,.los,button.rot,.leer-karte .knopf):not(:disabled):hover{background-color:var(--rot);color:#fff}
+}
+
+/* ---------- Question on opening a page with a stored game (built in spielstand.js) ---------- */
+html.spiel-frage #setup{visibility:hidden!important}   /* the shared .schleier.an rule above would keep it visible */
+.wf-text{margin:0 0 var(--s2);color:var(--grau);font-size:15px;line-height:1.5}
+.wf-stand{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--linie2);margin-bottom:var(--s3)}
+.wf-stand div{padding:14px 16px;border-left:1px solid var(--linie2)}
+.wf-stand div:first-child{border-left:0}
+.wf-stand small{display:block;font:700 14px/1.2 var(--hl);letter-spacing:.08em;color:var(--grau)}
+.wf-stand b{display:block;margin-top:6px;font:400 34px/1 var(--hl);color:var(--weiss)}
+#wfDlg .los{margin-top:0}
+.wf-leise,#bmDlg .v-knoepfe #bmNein{display:block;width:100%;min-height:56px;margin-top:12px;border:1px solid var(--linie2);background:none;color:var(--weiss);font:400 24px/1 var(--hl);letter-spacing:0}
+@media (max-width:480px){.wf-stand div{padding:12px 10px}.wf-stand small{font-size:12px}}
+@media (max-height:520px) and (orientation:landscape){   /* phone on its side: both answers next to each other, nothing to scroll */
+  #wfDlg .titel{padding-top:14px;padding-bottom:14px}
+  #wfDlg .inhalt{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s2);padding-top:14px;padding-bottom:16px}
+  #wfDlg :is(.wf-text,.wf-stand){grid-column:1/-1}
+  #wfDlg .wf-stand{margin-bottom:var(--s2)}
+  #wfDlg .wf-leise{margin-top:0;min-height:64px}
+}
+
+/* ---------- Calibration question: the main answer large on top, the quiet one below, like the question above ---------- */
+#bmDlg .v-knoepfe{display:flex;flex-direction:column;border:0}
+#bmDlg .v-knoepfe #bmJa{order:-1;min-height:64px;border:0;font:800 30px/1 var(--hl);letter-spacing:0;text-transform:uppercase}
+#bmDlg .v-knoepfe button[hidden]{display:none}
+#bmDlg .v-knoepfe:has(#bmJa[hidden]) #bmNein{margin-top:0}

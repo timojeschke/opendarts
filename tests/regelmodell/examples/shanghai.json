@@ -1,0 +1,491 @@
+[
+  {
+    "id": "shanghai-defaults",
+    "rules": ["G-01","G-02"],
+    "note": "no options: 7 rounds, Shanghai wins, one seat",
+    "options": {},
+    "start": {"points":[0],"round":1,"target":1,"visit":[],"shanghai":[false],"turn":0,"over":false,"winner":null},
+    "steps": [
+
+    ]
+  },
+  {
+    "id": "shanghai-eight-seats",
+    "rules": ["G-01","G-08"],
+    "note": "20 rounds, eight seats: the round counter grows after seat 7",
+    "options": {"players":8,"rounds":20,"shanghaiWins":1},
+    "start": {"points":[0,0,0,0,0,0,0,0],"round":1,"target":1,"turn":0},
+    "steps": [
+      {"do":"next","expect":{"turn":1,"round":1,"target":1}},
+      {"do":"next","expect":{"turn":2,"round":1,"target":1}},
+      {"do":"next","expect":{"turn":3,"round":1,"target":1}},
+      {"do":"next","expect":{"turn":4,"round":1,"target":1}},
+      {"do":"next","expect":{"turn":5,"round":1,"target":1}},
+      {"do":"next","expect":{"turn":6,"round":1,"target":1}},
+      {"do":"next","expect":{"turn":7,"round":1,"target":1}},
+      {"do":"next","expect":{"turn":0,"round":2,"target":2}},
+      {"do":"next","expect":{"turn":1,"round":2,"target":2}},
+      {"do":"next","expect":{"turn":2,"round":2,"target":2}},
+      {"do":"next","expect":{"turn":3,"round":2,"target":2}},
+      {"do":"next","expect":{"turn":4,"round":2,"target":2}},
+      {"do":"next","expect":{"turn":5,"round":2,"target":2}},
+      {"do":"next","expect":{"turn":6,"round":2,"target":2}},
+      {"do":"next","expect":{"turn":7,"round":2,"target":2}},
+      {"do":"next","expect":{"turn":0,"round":3,"target":3}}
+    ]
+  },
+  {
+    "id": "shanghai-scoring",
+    "rules": ["G-03","G-04","G-07","G-08","G-12"],
+    "note": "only the target number scores; next with 3, 0, 1 and 2 darts; the fourth dart is rejected",
+    "options": {"players":2,"rounds":7,"shanghaiWins":0},
+    "start": {"points":[0,0],"round":1,"target":1,"visit":[],"turn":0},
+    "steps": [
+      {"do":"S1","expect":{"points":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"D1","expect":{"points":[3,0],"visit":[{"n":1,"m":1},{"n":1,"m":2}]}},
+      {"do":"T1","expect":{"points":[6,0],"visit":[{"n":1,"m":1},{"n":1,"m":2},{"n":1,"m":3}]}},
+      {"do":"S1","rejected":true},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"D5","expect":{"visit":[{"n":5,"m":2}]}},
+      {"do":"SB","expect":{"visit":[{"n":5,"m":2},{"n":25,"m":1}]}},
+      {"do":"M","expect":{"visit":[{"n":5,"m":2},{"n":25,"m":1},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":0,"round":2,"target":2,"visit":[]}},
+      {"do":"next","expect":{"turn":1}},
+      {"do":"next","expect":{"turn":0,"round":3,"target":3}},
+      {"do":"S3","expect":{"points":[9,0],"visit":[{"n":3,"m":1}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"S3","expect":{"points":[9,3],"visit":[{"n":3,"m":1}]}},
+      {"do":"S2","expect":{"visit":[{"n":3,"m":1},{"n":2,"m":1}]}},
+      {"do":"next","expect":{"turn":0,"round":4,"target":4,"visit":[]}}
+    ]
+  },
+  {
+    "id": "shanghai-off",
+    "rules": ["G-06"],
+    "note": "Shanghai wins off: single, double and treble of the target have no special effect",
+    "options": {"players":2,"rounds":7,"shanghaiWins":0},
+    "start": {"points":[0,0],"over":false,"winner":null,"turn":0},
+    "steps": [
+      {"do":"S1","expect":{"points":[1,0]}},
+      {"do":"D1","expect":{"points":[3,0]}},
+      {"do":"T1","expect":{"points":[6,0]}},
+      {"do":"next","expect":{"turn":1}}
+    ]
+  },
+  {
+    "id": "shanghai-order-sdt",
+    "rules": ["G-05","G-06"],
+    "note": "a Shanghai in the order SDT",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"points":[1,0]}},
+      {"do":"D1","expect":{"points":[3,0]}},
+      {"do":"T1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-order-std",
+    "rules": ["G-05","G-06"],
+    "note": "a Shanghai in the order STD",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"points":[1,0]}},
+      {"do":"T1","expect":{"points":[4,0]}},
+      {"do":"D1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-order-dst",
+    "rules": ["G-05","G-06"],
+    "note": "a Shanghai in the order DST",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"D1","expect":{"points":[2,0]}},
+      {"do":"S1","expect":{"points":[3,0]}},
+      {"do":"T1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-order-dts",
+    "rules": ["G-05","G-06"],
+    "note": "a Shanghai in the order DTS",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"D1","expect":{"points":[2,0]}},
+      {"do":"T1","expect":{"points":[5,0]}},
+      {"do":"S1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-order-tsd",
+    "rules": ["G-05","G-06"],
+    "note": "a Shanghai in the order TSD",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"points":[3,0]}},
+      {"do":"S1","expect":{"points":[4,0]}},
+      {"do":"D1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-order-tds",
+    "rules": ["G-05","G-06"],
+    "note": "a Shanghai in the order TDS",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"points":[3,0]}},
+      {"do":"D1","expect":{"points":[5,0]}},
+      {"do":"S1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-near-miss",
+    "rules": ["G-03"],
+    "note": "two of one ring and a missing ring is no Shanghai; three equal rings neither",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"points":[1,0]}},
+      {"do":"S1","expect":{"points":[2,0]}},
+      {"do":"T1","expect":{"points":[5,0]}},
+      {"do":"next","expect":{}},
+      {"do":"D1","expect":{"points":[5,2]}},
+      {"do":"D1","expect":{"points":[5,4]}},
+      {"do":"D1","expect":{"points":[5,6]}}
+    ]
+  },
+  {
+    "id": "shanghai-win-low",
+    "rules": ["G-05","G-06","G-12"],
+    "note": "a Shanghai wins although the other seat has more points; the dart after it is rejected",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"visit":[],"over":false,"winner":null,"turn":0},
+    "steps": [
+      {"do":"T1","expect":{"points":[3,0],"visit":[{"n":1,"m":3}]}},
+      {"do":"T1","expect":{"points":[6,0],"visit":[{"n":1,"m":3},{"n":1,"m":3}]}},
+      {"do":"T1","expect":{"points":[9,0],"visit":[{"n":1,"m":3},{"n":1,"m":3},{"n":1,"m":3}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"S1","expect":{"points":[9,1],"visit":[{"n":1,"m":1}]}},
+      {"do":"D1","expect":{"points":[9,3],"visit":[{"n":1,"m":1},{"n":1,"m":2}]}},
+      {"do":"T1","expect":{"points":[9,6],"shanghai":[false,true],"over":true,"winner":1,"visit":[{"n":1,"m":1},{"n":1,"m":2},{"n":1,"m":3}]}},
+      {"do":"M","rejected":true},
+      {"do":"next","expect":{}}
+    ]
+  },
+  {
+    "id": "shanghai-solo-win",
+    "rules": ["G-06"],
+    "note": "one seat: a Shanghai ends the game, the result is the points",
+    "options": {"players":1,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0],"shanghai":[false],"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"points":[1]}},
+      {"do":"D1","expect":{"points":[3]}},
+      {"do":"T1","expect":{"points":[6],"shanghai":[true],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-solo-end",
+    "rules": ["G-08","G-09","G-10","G-11"],
+    "note": "one seat, 7 rounds: no winner, the result is the points; the round counter stays at 7",
+    "options": {"players":1,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0],"round":1,"target":1,"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"points":[1]}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"T4","expect":{"points":[13]}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7,"over":true,"winner":null}}
+    ]
+  },
+  {
+    "id": "shanghai-solo-twenty",
+    "rules": ["G-01","G-09","G-10"],
+    "note": "one seat, 20 rounds, Shanghai wins off",
+    "options": {"players":1,"rounds":20,"shanghaiWins":0},
+    "start": {"points":[0],"round":1,"target":1,"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":8,"target":8}},
+      {"do":"next","expect":{"round":9,"target":9}},
+      {"do":"next","expect":{"round":10,"target":10}},
+      {"do":"next","expect":{"round":11,"target":11}},
+      {"do":"next","expect":{"round":12,"target":12}},
+      {"do":"next","expect":{"round":13,"target":13}},
+      {"do":"next","expect":{"round":14,"target":14}},
+      {"do":"next","expect":{"round":15,"target":15}},
+      {"do":"next","expect":{"round":16,"target":16}},
+      {"do":"next","expect":{"round":17,"target":17}},
+      {"do":"next","expect":{"round":18,"target":18}},
+      {"do":"next","expect":{"round":19,"target":19}},
+      {"do":"next","expect":{"round":20,"target":20}},
+      {"do":"T20","expect":{"points":[60]}},
+      {"do":"next","expect":{"round":20,"target":20,"over":true,"winner":null}}
+    ]
+  },
+  {
+    "id": "shanghai-end-winner",
+    "rules": ["G-09","G-10","G-11"],
+    "note": "the highest total wins when the last visit of round 7 is closed",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"round":1,"target":1,"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{"round":1,"target":1}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"S3","expect":{"points":[3,0]}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"D5","expect":{"points":[3,10]}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"T7","expect":{"points":[24,10]}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7,"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-end-seat-one",
+    "rules": ["G-09","G-10"],
+    "note": "the second seat wins on points",
+    "options": {"players":2,"rounds":20,"shanghaiWins":0},
+    "start": {"points":[0,0],"round":1,"target":1,"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{"round":1,"target":1}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":8,"target":8}},
+      {"do":"next","expect":{"round":8,"target":8}},
+      {"do":"next","expect":{"round":9,"target":9}},
+      {"do":"next","expect":{"round":9,"target":9}},
+      {"do":"next","expect":{"round":10,"target":10}},
+      {"do":"next","expect":{"round":10,"target":10}},
+      {"do":"next","expect":{"round":11,"target":11}},
+      {"do":"next","expect":{"round":11,"target":11}},
+      {"do":"next","expect":{"round":12,"target":12}},
+      {"do":"next","expect":{"round":12,"target":12}},
+      {"do":"next","expect":{"round":13,"target":13}},
+      {"do":"next","expect":{"round":13,"target":13}},
+      {"do":"next","expect":{"round":14,"target":14}},
+      {"do":"next","expect":{"round":14,"target":14}},
+      {"do":"next","expect":{"round":15,"target":15}},
+      {"do":"next","expect":{"round":15,"target":15}},
+      {"do":"next","expect":{"round":16,"target":16}},
+      {"do":"next","expect":{"round":16,"target":16}},
+      {"do":"next","expect":{"round":17,"target":17}},
+      {"do":"next","expect":{"round":17,"target":17}},
+      {"do":"next","expect":{"round":18,"target":18}},
+      {"do":"next","expect":{"round":18,"target":18}},
+      {"do":"next","expect":{"round":19,"target":19}},
+      {"do":"next","expect":{"round":19,"target":19}},
+      {"do":"S19","expect":{"points":[0,19]}},
+      {"do":"next","expect":{"round":20,"target":20}},
+      {"do":"next","expect":{"round":20,"target":20}},
+      {"do":"T20","expect":{"points":[0,79]}},
+      {"do":"next","expect":{"round":20,"target":20,"over":true,"winner":1}}
+    ]
+  },
+  {
+    "id": "shanghai-draw-zero",
+    "rules": ["G-10"],
+    "note": "every total is 0: a draw",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"round":1,"target":1,"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{"round":1,"target":1}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7,"over":true,"winner":null}}
+    ]
+  },
+  {
+    "id": "shanghai-draw-top",
+    "rules": ["G-10"],
+    "note": "two seats share the top total: a draw",
+    "options": {"players":3,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0,0],"round":1,"target":1,"over":false,"winner":null},
+    "steps": [
+      {"do":"S1","expect":{"points":[1,0,0]}},
+      {"do":"next","expect":{"round":1,"target":1}},
+      {"do":"S1","expect":{"points":[1,1,0]}},
+      {"do":"next","expect":{"round":1,"target":1}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7,"over":true,"winner":null}}
+    ]
+  },
+  {
+    "id": "shanghai-top-tie-below",
+    "rules": ["G-10"],
+    "note": "a tie below the top does not matter",
+    "options": {"players":3,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0,0],"round":1,"target":1,"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"points":[3,0,0]}},
+      {"do":"next","expect":{"round":1,"target":1}},
+      {"do":"next","expect":{"round":1,"target":1}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"S2","expect":{"points":[3,2,0]}},
+      {"do":"next","expect":{"round":2,"target":2}},
+      {"do":"S2","expect":{"points":[3,2,2]}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":3,"target":3}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":4,"target":4}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":5,"target":5}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":6,"target":6}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7}},
+      {"do":"next","expect":{"round":7,"target":7,"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "shanghai-undo-next",
+    "rules": ["G-13"],
+    "note": "a visit that next has closed cannot be taken back",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"visit":[],"over":false,"winner":null,"turn":0},
+    "steps": [
+      {"do":"S1","expect":{"points":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "shanghai-undo",
+    "rules": ["G-13"],
+    "note": "undo takes back darts; nothing to take back is ignored; after a Shanghai win undo changes nothing",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"visit":[],"over":false,"winner":null,"turn":0},
+    "steps": [
+      {"do":"S1","expect":{"points":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"D1","expect":{"points":[3,0],"visit":[{"n":1,"m":1},{"n":1,"m":2}]}},
+      {"do":"undo","expect":{"points":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"undo","expect":{"points":[0,0],"visit":[]}},
+      {"do":"undo","expect":{}},
+      {"do":"S1","expect":{"points":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"D1","expect":{"points":[3,0],"visit":[{"n":1,"m":1},{"n":1,"m":2}]}},
+      {"do":"T1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0,"visit":[{"n":1,"m":1},{"n":1,"m":2},{"n":1,"m":3}]}},
+      {"do":"undo","expect":{}},
+      {"do":"next","expect":{}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "shanghai-fix",
+    "rules": ["G-05","G-14"],
+    "note": "a fix changes darts and makes a Shanghai; fix outside the visit is ignored; after the win a fix changes nothing; the turn stays",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"shanghai":[false,false],"visit":[],"over":false,"winner":null,"turn":0,"round":1},
+    "steps": [
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"D1","expect":{"points":[2,0],"visit":[{"n":0,"m":0},{"n":1,"m":2}]}},
+      {"do":"T1","expect":{"points":[5,0],"visit":[{"n":0,"m":0},{"n":1,"m":2},{"n":1,"m":3}]}},
+      {"do":"fix 4 M","expect":{}},
+      {"do":"fix 0 M","expect":{}},
+      {"do":"fix 2 S1","expect":{"points":[4,0],"visit":[{"n":0,"m":0},{"n":1,"m":1},{"n":1,"m":3}]}},
+      {"do":"fix 1 S1","expect":{"points":[5,0],"visit":[{"n":1,"m":1},{"n":1,"m":1},{"n":1,"m":3}]}},
+      {"do":"fix 2 D1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0,"visit":[{"n":1,"m":1},{"n":1,"m":2},{"n":1,"m":3}]}},
+      {"do":"fix 3 M","expect":{}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "shanghai-reject",
+    "rules": ["G-12"],
+    "note": "inputs that are no dart are rejected",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"visit":[]},
+    "steps": [
+      {"do":"T25","rejected":true},
+      {"do":"S0","rejected":true},
+      {"do":"D21","rejected":true},
+      {"do":"S1","expect":{"points":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"fix 1 D21","rejected":true},
+      {"do":"fix 1 T25","rejected":true}
+    ]
+  },
+  {
+    "id": "shanghai-next-fill",
+    "rules": ["G-07","G-08"],
+    "note": "next with 0, 1, 2 and 3 darts: the missing darts are misses without points",
+    "options": {"players":2,"rounds":7,"shanghaiWins":1},
+    "start": {"points":[0,0],"turn":0,"round":1,"visit":[]},
+    "steps": [
+      {"do":"next","expect":{"turn":1}},
+      {"do":"S1","expect":{"points":[0,1],"visit":[{"n":1,"m":1}]}},
+      {"do":"next","expect":{"turn":0,"round":2,"target":2,"visit":[]}},
+      {"do":"S2","expect":{"points":[2,1],"visit":[{"n":2,"m":1}]}},
+      {"do":"M","expect":{"visit":[{"n":2,"m":1},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":1,"visit":[]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"M","expect":{"visit":[{"n":0,"m":0},{"n":0,"m":0},{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":0,"round":3,"target":3,"visit":[]}}
+    ]
+  }
+]

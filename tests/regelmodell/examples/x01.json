@@ -1,0 +1,420 @@
+[
+  {
+    "id": "x01-grundspiel",
+    "rules": ["X-01", "X-02", "X-03", "X-04", "X-05"],
+    "note": "visit, miss, change of player, wrap, early OK",
+    "options": {"players": 2, "start": 501, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [501, 501], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [441, 501]}},
+      {"do": "S5", "expect": {"remaining": [436, 501]}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "D16", "expect": {"remaining": [436, 469]}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "S1", "expect": {"remaining": [435, 469]}}
+    ]
+  },
+  {
+    "id": "x01-start-170",
+    "rules": ["X-01"],
+    "note": "start score 170",
+    "options": {"players": 1, "start": 170, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170], "opened": [true], "legs": [0], "sets": [0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110]}}
+    ]
+  },
+  {
+    "id": "x01-start-301",
+    "rules": ["X-01"],
+    "note": "start score 301",
+    "options": {"players": 1, "start": 301, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [301], "opened": [true], "legs": [0], "sets": [0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [241]}}
+    ]
+  },
+  {
+    "id": "x01-start-701",
+    "rules": ["X-01"],
+    "note": "start score 701",
+    "options": {"players": 1, "start": 701, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [701], "opened": [true], "legs": [0], "sets": [0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [641]}}
+    ]
+  },
+  {
+    "id": "x01-start-1001",
+    "rules": ["X-01"],
+    "note": "start score 1001",
+    "options": {"players": 1, "start": 1001, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [1001], "opened": [true], "legs": [0], "sets": [0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [941]}}
+    ]
+  },
+  {
+    "id": "x01-double-in",
+    "rules": ["X-06"],
+    "note": "nothing scores before a double; the double scores itself; the bullseye is a double",
+    "options": {"players": 2, "start": 501, "out": "double", "in": "double", "legs": 1, "sets": 0},
+    "start": {"remaining": [501, 501], "opened": [false, false], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {}},
+      {"do": "S20", "expect": {}},
+      {"do": "D20", "expect": {"remaining": [461, 501], "opened": [true, false]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "25", "expect": {}},
+      {"do": "50", "expect": {"remaining": [461, 451], "opened": [true, true]}},
+      {"do": "next", "expect": {"turn": 0}}
+    ]
+  },
+  {
+    "id": "x01-double-in-every-leg",
+    "rules": ["X-06"],
+    "note": "double-in applies again in the next leg",
+    "options": {"players": 1, "start": 170, "out": "double", "in": "double", "legs": 2, "sets": 0},
+    "start": {"remaining": [170], "opened": [false], "legs": [0], "sets": [0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "50", "expect": {"remaining": [120], "opened": [true]}},
+      {"do": "T20", "expect": {"remaining": [60]}},
+      {"do": "S20", "expect": {"remaining": [40]}},
+      {"do": "next", "expect": {}},
+      {"do": "D20", "expect": {"remaining": [0]}},
+      {"do": "next", "expect": {"remaining": [170], "opened": [false], "legs": [1]}},
+      {"do": "T20", "expect": {}}
+    ]
+  },
+  {
+    "id": "x01-out-double",
+    "rules": ["X-07", "X-14", "X-15", "X-19"],
+    "note": "double out wins at once; after the match no dart counts",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170], "legs": [1, 0], "winner": 0}},
+      {"do": "T20", "expect": {}},
+      {"do": "next", "expect": {}}
+    ]
+  },
+  {
+    "id": "x01-out-master-treble",
+    "rules": ["X-08", "X-11", "X-13"],
+    "note": "treble finishes; a single would bust and falls back to the visit start",
+    "options": {"players": 2, "start": 170, "out": "master", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "D16", "expect": {"remaining": [18, 170]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "S2", "expect": {"remaining": [16, 170]}},
+      {"do": "S16", "expect": {"remaining": [18, 170]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "T6", "expect": {"remaining": [0, 170], "legs": [1, 0], "winner": 0}}
+    ]
+  },
+  {
+    "id": "x01-out-master-double",
+    "rules": ["X-08"],
+    "note": "a double finishes under master out",
+    "options": {"players": 2, "start": 170, "out": "master", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "D16", "expect": {"remaining": [18, 170]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "D9", "expect": {"remaining": [0, 170], "legs": [1, 0], "winner": 0}}
+    ]
+  },
+  {
+    "id": "x01-out-single",
+    "rules": ["X-09", "X-12"],
+    "note": "single out: remaining 1 is allowed, any dart to 0 wins",
+    "options": {"players": 2, "start": 170, "out": "single", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "D15", "expect": {"remaining": [20, 170]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "S19", "expect": {"remaining": [1, 170]}},
+      {"do": "S1", "expect": {"remaining": [0, 170], "legs": [1, 0], "winner": 0}}
+    ]
+  },
+  {
+    "id": "x01-bust-below-zero",
+    "rules": ["X-10", "X-13"],
+    "note": "overshoot: the visit ends and the remaining score is the one before the visit",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "T20", "expect": {"remaining": [170, 170]}},
+      {"do": "next", "expect": {"turn": 1}}
+    ]
+  },
+  {
+    "id": "x01-bust-by-one",
+    "rules": ["X-10", "X-13"],
+    "note": "the boundary: one point too many is already a bust",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "T17", "expect": {"remaining": [170, 170]}},
+      {"do": "next", "expect": {"turn": 1}}
+    ]
+  },
+  {
+    "id": "x01-bust-no-double",
+    "rules": ["X-11", "X-13"],
+    "note": "0 reached with a single under double out is a bust",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "25", "expect": {"remaining": [25, 170]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "S5", "expect": {"remaining": [20, 170]}},
+      {"do": "S20", "expect": {"remaining": [25, 170]}},
+      {"do": "next", "expect": {"turn": 1}}
+    ]
+  },
+  {
+    "id": "x01-bust-one-double",
+    "rules": ["X-12"],
+    "note": "remaining 1 is a bust under double out",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "D15", "expect": {"remaining": [20, 170]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "S2", "expect": {"remaining": [18, 170]}},
+      {"do": "S17", "expect": {"remaining": [20, 170]}},
+      {"do": "next", "expect": {"turn": 1}}
+    ]
+  },
+  {
+    "id": "x01-bust-one-master",
+    "rules": ["X-12"],
+    "note": "remaining 1 is a bust under master out",
+    "options": {"players": 2, "start": 170, "out": "master", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "D15", "expect": {"remaining": [20, 170]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "S2", "expect": {"remaining": [18, 170]}},
+      {"do": "S17", "expect": {"remaining": [20, 170]}},
+      {"do": "next", "expect": {"turn": 1}}
+    ]
+  },
+  {
+    "id": "x01-bust-undoes-opening-double",
+    "rules": ["X-11", "X-13"],
+    "note": "a bust also undoes the opening double of that visit",
+    "options": {"players": 1, "start": 170, "out": "double", "in": "double", "legs": 1, "sets": 0},
+    "start": {"remaining": [170], "opened": [false], "legs": [0], "sets": [0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "50", "expect": {"remaining": [120], "opened": [true]}},
+      {"do": "T20", "expect": {"remaining": [60]}},
+      {"do": "T20", "expect": {"remaining": [170], "opened": [false]}},
+      {"do": "next", "expect": {}}
+    ]
+  },
+  {
+    "id": "x01-legs-no-sets",
+    "rules": ["X-14", "X-15", "X-17"],
+    "note": "two legs, the starter moves one seat, the match ends with the second leg",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 2, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170], "legs": [1, 0], "legStarter": 1, "turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170], "legs": [2, 0], "winner": 0}}
+    ]
+  },
+  {
+    "id": "x01-starter-three-players",
+    "rules": ["X-17"],
+    "note": "the starter moves by one seat per leg and wraps after the last seat",
+    "options": {"players": 3, "start": 170, "out": "double", "in": "straight", "legs": 3, "sets": 0},
+    "start": {"remaining": [170, 170, 170], "opened": [true, true, true], "legs": [0, 0, 0], "sets": [0, 0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170, 170], "legs": [1, 0, 0], "legStarter": 1, "turn": 1}},
+      {"do": "T20", "expect": {"remaining": [170, 110, 170]}},
+      {"do": "T20", "expect": {"remaining": [170, 50, 170]}},
+      {"do": "50", "expect": {"remaining": [170, 0, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170, 170], "legs": [1, 1, 0], "legStarter": 2, "turn": 2}},
+      {"do": "T20", "expect": {"remaining": [170, 170, 110]}},
+      {"do": "T20", "expect": {"remaining": [170, 170, 50]}},
+      {"do": "50", "expect": {"remaining": [170, 170, 0]}},
+      {"do": "next", "expect": {"remaining": [170, 170, 170], "legs": [1, 1, 1], "legStarter": 0, "turn": 0}}
+    ]
+  },
+  {
+    "id": "x01-three-players-visit",
+    "rules": ["X-03"],
+    "note": "three players throw in seat order and the first follows the last",
+    "options": {"players": 3, "start": 501, "out": "double", "in": "straight", "legs": 1, "sets": 0},
+    "start": {"remaining": [501, 501, 501], "opened": [true, true, true], "legs": [0, 0, 0], "sets": [0, 0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "S20", "expect": {"remaining": [481, 501, 501]}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "S19", "expect": {"remaining": [481, 482, 501]}},
+      {"do": "next", "expect": {"turn": 2}},
+      {"do": "S18", "expect": {"remaining": [481, 482, 483]}},
+      {"do": "next", "expect": {"turn": 0}}
+    ]
+  },
+  {
+    "id": "x01-sets-two-players",
+    "rules": ["X-16", "X-17", "X-18", "X-14"],
+    "note": "set 1 won in two straight legs; the next set starts one seat after the starter of the first leg of set 1",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 2, "sets": 2},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170], "legs": [1, 0], "legStarter": 1, "turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170], "legs": [0, 0], "sets": [1, 0], "legStarter": 1, "turn": 1}},
+      {"do": "T20", "expect": {"remaining": [170, 110]}},
+      {"do": "T20", "expect": {"remaining": [170, 50]}},
+      {"do": "50", "expect": {"remaining": [170, 0]}},
+      {"do": "next", "expect": {"remaining": [170, 170], "legs": [0, 1], "legStarter": 0, "turn": 0}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 1}},
+      {"do": "T20", "expect": {"remaining": [170, 110]}},
+      {"do": "T20", "expect": {"remaining": [170, 50]}},
+      {"do": "50", "expect": {"remaining": [170, 0]}},
+      {"do": "next", "expect": {"remaining": [170, 170], "legs": [0, 0], "sets": [1, 1], "legStarter": 0, "turn": 0}},
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170], "legs": [1, 0], "legStarter": 1, "turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170], "legs": [0, 0], "sets": [2, 1], "winner": 0}}
+    ]
+  },
+  {
+    "id": "x01-sets-three-players",
+    "rules": ["X-18"],
+    "note": "more than two players: the first leg of the next set is started by the seat after the previous set's first starter",
+    "options": {"players": 3, "start": 170, "out": "double", "in": "straight", "legs": 2, "sets": 2},
+    "start": {"remaining": [170, 170, 170], "opened": [true, true, true], "legs": [0, 0, 0], "sets": [0, 0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170, 170], "legs": [1, 0, 0], "legStarter": 1, "turn": 1}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 2}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "M", "expect": {}},
+      {"do": "next", "expect": {"turn": 0}},
+      {"do": "T20", "expect": {"remaining": [110, 170, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170, 170], "legs": [0, 0, 0], "sets": [1, 0, 0], "legStarter": 1, "turn": 1}}
+    ]
+  },
+  {
+    "id": "x01-undo-after-correction",
+    "rules": ["X-07", "X-10", "X-17"],
+    "note": "the bullseye finishes 170, the correction of the last dart makes it a bust, undo takes the correction back: the leg is won again and OK counts it. Undo means the state before the last input (derived from X-07, X-10, X-17, the sheet has no undo rule)",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 2, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170]}},
+      {"do": "fix 3 T20", "expect": {"remaining": [170, 170]}},
+      {"do": "undo", "expect": {"remaining": [0, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170], "legs": [1, 0], "legStarter": 1, "turn": 1}}
+    ]
+  },
+  {
+    "id": "x01-undo-open-correction",
+    "rules": ["X-07", "X-10", "X-17"],
+    "note": "the bullseye finishes 170, the correction of the last dart makes it a bust, undo while the correction is still open takes it back: the leg question is up again and OK counts the leg. Undo means the state before the last input (derived from X-07, X-10, X-17, the sheet has no undo rule)",
+    "options": {"players": 2, "start": 170, "out": "double", "in": "straight", "legs": 2, "sets": 0},
+    "start": {"remaining": [170, 170], "opened": [true, true], "legs": [0, 0], "sets": [0, 0], "legStarter": 0, "winner": null, "turn": 0},
+    "steps": [
+      {"do": "T20", "expect": {"remaining": [110, 170]}},
+      {"do": "T20", "expect": {"remaining": [50, 170]}},
+      {"do": "50", "expect": {"remaining": [0, 170]}},
+      {"do": "fixopen 3 T20", "expect": {"remaining": [170, 170]}},
+      {"do": "undo", "expect": {"remaining": [0, 170]}},
+      {"do": "next", "expect": {"remaining": [170, 170], "legs": [1, 0], "legStarter": 1, "turn": 1}}
+    ]
+  }
+]

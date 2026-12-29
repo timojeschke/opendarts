@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.db
+*.db-wal
+*.db-shm
+dist/
+ausgabe/
+api/testdaten/
+.env
+opendarts-nginx.conf
+opendarts-nginx.lock
+.nginx-*

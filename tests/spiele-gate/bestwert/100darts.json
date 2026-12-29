@@ -1,0 +1,124 @@
+[
+ {
+  "id": "100darts-best-higher",
+  "note": "stored best value higher than the result of the game (600): kept",
+  "options": {
+   "darts": 10,
+   "target": "free"
+  },
+  "bestVorher": [
+   700
+  ],
+  "steps": [
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    700
+   ],
+   "neuerHighscore": false
+  }
+ },
+ {
+  "id": "100darts-best-lower",
+  "note": "stored best value lower than the result of the game (600): replaced",
+  "options": {
+   "darts": 10,
+   "target": "free"
+  },
+  "bestVorher": [
+   500
+  ],
+  "steps": [
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    600
+   ],
+   "neuerHighscore": false
+  }
+ },
+ {
+  "id": "100darts-best-equal",
+  "note": "stored best value equal than the result of the game (600): kept",
+  "options": {
+   "darts": 10,
+   "target": "free"
+  },
+  "bestVorher": [
+   600
+  ],
+  "steps": [
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "T20",
+   "T20",
+   "next",
+   "T20",
+   "next"
+  ],
+  "erwartet": {
+   "best": [
+    600
+   ],
+   "neuerHighscore": false
+  }
+ },
+ {
+  "id": "100darts-best-left",
+  "note": "the game is left after one visit of 180 points: the stored value (100) stays, nothing is stored for an unfinished game",
+  "options": {
+   "darts": 10,
+   "target": "free"
+  },
+  "bestVorher": [
+   100
+  ],
+  "steps": [
+   "T20",
+   "T20",
+   "T20",
+   "next"
+  ],
+  "abbruch": true,
+  "erwartet": {
+   "best": [
+    100
+   ]
+  }
+ }
+]

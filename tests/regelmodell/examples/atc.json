@@ -1,0 +1,509 @@
+[
+  {
+    "id": "atc-defaults",
+    "rules": ["A-01","A-02"],
+    "note": "no options: up, bull on, one seat",
+    "options": {},
+    "start": {"targets":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25],"position":[0],"target":1,"darts":[0],"visit":[],"turn":0,"over":false,"winner":null},
+    "steps": [
+
+    ]
+  },
+  {
+    "id": "atc-order-up",
+    "rules": ["A-01"],
+    "note": "order up with bull",
+    "options": {"order":"up","bull":1,"field":"all","jump":1,"players":1},
+    "start": {"targets":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25]},
+    "steps": [
+
+    ]
+  },
+  {
+    "id": "atc-order-down",
+    "rules": ["A-01","A-03"],
+    "note": "order down without bull; a dart on another number leaves the position",
+    "options": {"order":"down","bull":0,"field":"all","jump":0,"players":1},
+    "start": {"targets":[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"position":[0],"target":20,"darts":[0]},
+    "steps": [
+      {"do":"S20","expect":{"position":[1],"target":19,"darts":[1]}},
+      {"do":"S19","expect":{"position":[2],"target":18,"darts":[2]}},
+      {"do":"S18","expect":{"position":[3],"target":17,"darts":[3]}}
+    ]
+  },
+  {
+    "id": "atc-order-down-bull",
+    "rules": ["A-01"],
+    "note": "order down: the bull still comes last",
+    "options": {"order":"down","bull":1,"field":"all","jump":1,"players":1},
+    "start": {"targets":[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,25]},
+    "steps": [
+
+    ]
+  },
+  {
+    "id": "atc-order-random",
+    "rules": ["A-01","A-04"],
+    "note": "random order is input, bull last; a double jumps by 2",
+    "options": {"order":"random","bull":1,"field":"all","jump":1,"players":1,"draws":[5,17,3,12,8,20,1,14,9,6,19,2,11,16,4,13,10,18,7,15]},
+    "start": {"targets":[5,17,3,12,8,20,1,14,9,6,19,2,11,16,4,13,10,18,7,15,25],"position":[0],"target":5,"darts":[0]},
+    "steps": [
+      {"do":"S5","expect":{"position":[1],"target":17,"darts":[1]}},
+      {"do":"D17","expect":{"position":[3],"target":12,"darts":[2]}},
+      {"do":"S3","expect":{"darts":[3]}}
+    ]
+  },
+  {
+    "id": "atc-all-rings",
+    "rules": ["A-03","A-04","A-06","A-08","A-10"],
+    "note": "field all, jump off: every ring moves by 1; the fourth dart is rejected; next with 3 darts adds nothing",
+    "options": {"order":"up","bull":0,"field":"all","jump":0,"players":1},
+    "start": {"position":[0],"target":1,"darts":[0],"visit":[],"turn":0},
+    "steps": [
+      {"do":"S1","expect":{"position":[1],"target":2,"darts":[1],"visit":[{"n":1,"m":1}]}},
+      {"do":"D2","expect":{"position":[2],"target":3,"darts":[2],"visit":[{"n":1,"m":1},{"n":2,"m":2}]}},
+      {"do":"T3","expect":{"position":[3],"target":4,"darts":[3],"visit":[{"n":1,"m":1},{"n":2,"m":2},{"n":3,"m":3}]}},
+      {"do":"S4","rejected":true},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"D4","expect":{"position":[4],"target":5,"darts":[4],"visit":[{"n":4,"m":2}]}}
+    ]
+  },
+  {
+    "id": "atc-jump",
+    "rules": ["A-04"],
+    "note": "jump on: double moves by 2, treble by 3, single by 1",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"target":1,"darts":[0]},
+    "steps": [
+      {"do":"D1","expect":{"position":[2],"target":3,"darts":[1]}},
+      {"do":"T3","expect":{"position":[5],"target":6,"darts":[2]}},
+      {"do":"S6","expect":{"position":[6],"target":7,"darts":[3]}}
+    ]
+  },
+  {
+    "id": "atc-field-double",
+    "rules": ["A-03","A-04"],
+    "note": "field double: only doubles count, a jump setting has no effect",
+    "options": {"order":"up","bull":1,"field":"double","jump":1,"players":1},
+    "start": {"position":[0],"target":1,"darts":[0]},
+    "steps": [
+      {"do":"D1","expect":{"position":[1],"target":2,"darts":[1]}},
+      {"do":"S2","expect":{"darts":[2]}},
+      {"do":"T2","expect":{"darts":[3]}},
+      {"do":"D2","rejected":true},
+      {"do":"next","expect":{}},
+      {"do":"D2","expect":{"position":[2],"target":3,"darts":[4]}}
+    ]
+  },
+  {
+    "id": "atc-field-treble",
+    "rules": ["A-03"],
+    "note": "field treble: only trebles count",
+    "options": {"order":"up","bull":1,"field":"treble","jump":1,"players":1},
+    "start": {"position":[0],"target":1,"darts":[0]},
+    "steps": [
+      {"do":"T1","expect":{"position":[1],"target":2,"darts":[1]}},
+      {"do":"D2","expect":{"darts":[2]}},
+      {"do":"S2","expect":{"darts":[3]}},
+      {"do":"next","expect":{}},
+      {"do":"T2","expect":{"position":[2],"target":3,"darts":[4]}}
+    ]
+  },
+  {
+    "id": "atc-bull-stop",
+    "rules": ["A-04"],
+    "note": "a jump past the last number stops before the bull",
+    "options": {"order":"up","bull":1,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"target":1,"darts":[0]},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1],"target":4}},
+      {"do":"T4","expect":{"position":[6],"darts":[2],"target":7}},
+      {"do":"T7","expect":{"position":[9],"darts":[3],"target":10}},
+      {"do":"next","expect":{}},
+      {"do":"T10","expect":{"position":[12],"darts":[4],"target":13}},
+      {"do":"T13","expect":{"position":[15],"darts":[5],"target":16}},
+      {"do":"T16","expect":{"position":[18],"darts":[6],"target":19}},
+      {"do":"next","expect":{}},
+      {"do":"T19","expect":{"position":[20],"target":25,"darts":[7]}},
+      {"do":"S5","expect":{"darts":[8]}}
+    ]
+  },
+  {
+    "id": "atc-bull-outer",
+    "rules": ["A-03","A-04","A-05","A-09"],
+    "note": "the outer bull finishes with field all, in the middle of a visit; later input is ignored",
+    "options": {"order":"up","bull":1,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1]}},
+      {"do":"T4","expect":{"position":[6],"darts":[2]}},
+      {"do":"T7","expect":{"position":[9],"darts":[3]}},
+      {"do":"next","expect":{}},
+      {"do":"T10","expect":{"position":[12],"darts":[4]}},
+      {"do":"T13","expect":{"position":[15],"darts":[5]}},
+      {"do":"T16","expect":{"position":[18],"darts":[6]}},
+      {"do":"next","expect":{}},
+      {"do":"T19","expect":{"position":[20],"darts":[7]}},
+      {"do":"SB","expect":{"position":[21],"darts":[8],"over":true,"winner":0}},
+      {"do":"T1","expect":{}},
+      {"do":"next","expect":{}}
+    ]
+  },
+  {
+    "id": "atc-bull-inner",
+    "rules": ["A-03","A-05"],
+    "note": "the bullseye finishes with field all",
+    "options": {"order":"up","bull":1,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1]}},
+      {"do":"T4","expect":{"position":[6],"darts":[2]}},
+      {"do":"T7","expect":{"position":[9],"darts":[3]}},
+      {"do":"next","expect":{}},
+      {"do":"T10","expect":{"position":[12],"darts":[4]}},
+      {"do":"T13","expect":{"position":[15],"darts":[5]}},
+      {"do":"T16","expect":{"position":[18],"darts":[6]}},
+      {"do":"next","expect":{}},
+      {"do":"T19","expect":{"position":[20],"darts":[7]}},
+      {"do":"DB","expect":{"position":[21],"darts":[8],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "atc-bull-double",
+    "rules": ["A-03","A-05"],
+    "note": "field double: the outer bull does not count, the bullseye finishes",
+    "options": {"order":"up","bull":1,"field":"double","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"over":false,"winner":null},
+    "steps": [
+      {"do":"D1","expect":{"position":[1],"darts":[1]}},
+      {"do":"D2","expect":{"position":[2],"darts":[2]}},
+      {"do":"D3","expect":{"position":[3],"darts":[3]}},
+      {"do":"next","expect":{}},
+      {"do":"D4","expect":{"position":[4],"darts":[4]}},
+      {"do":"D5","expect":{"position":[5],"darts":[5]}},
+      {"do":"D6","expect":{"position":[6],"darts":[6]}},
+      {"do":"next","expect":{}},
+      {"do":"D7","expect":{"position":[7],"darts":[7]}},
+      {"do":"D8","expect":{"position":[8],"darts":[8]}},
+      {"do":"D9","expect":{"position":[9],"darts":[9]}},
+      {"do":"next","expect":{}},
+      {"do":"D10","expect":{"position":[10],"darts":[10]}},
+      {"do":"D11","expect":{"position":[11],"darts":[11]}},
+      {"do":"D12","expect":{"position":[12],"darts":[12]}},
+      {"do":"next","expect":{}},
+      {"do":"D13","expect":{"position":[13],"darts":[13]}},
+      {"do":"D14","expect":{"position":[14],"darts":[14]}},
+      {"do":"D15","expect":{"position":[15],"darts":[15]}},
+      {"do":"next","expect":{}},
+      {"do":"D16","expect":{"position":[16],"darts":[16]}},
+      {"do":"D17","expect":{"position":[17],"darts":[17]}},
+      {"do":"D18","expect":{"position":[18],"darts":[18]}},
+      {"do":"next","expect":{}},
+      {"do":"D19","expect":{"position":[19],"darts":[19]}},
+      {"do":"D20","expect":{"position":[20],"darts":[20]}},
+      {"do":"SB","expect":{"darts":[21]}},
+      {"do":"next","expect":{}},
+      {"do":"DB","expect":{"position":[21],"darts":[22],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "atc-bull-treble",
+    "rules": ["A-03","A-05"],
+    "note": "field treble: the bull has no treble, the bullseye counts",
+    "options": {"order":"up","bull":1,"field":"treble","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[1],"darts":[1]}},
+      {"do":"T2","expect":{"position":[2],"darts":[2]}},
+      {"do":"T3","expect":{"position":[3],"darts":[3]}},
+      {"do":"next","expect":{}},
+      {"do":"T4","expect":{"position":[4],"darts":[4]}},
+      {"do":"T5","expect":{"position":[5],"darts":[5]}},
+      {"do":"T6","expect":{"position":[6],"darts":[6]}},
+      {"do":"next","expect":{}},
+      {"do":"T7","expect":{"position":[7],"darts":[7]}},
+      {"do":"T8","expect":{"position":[8],"darts":[8]}},
+      {"do":"T9","expect":{"position":[9],"darts":[9]}},
+      {"do":"next","expect":{}},
+      {"do":"T10","expect":{"position":[10],"darts":[10]}},
+      {"do":"T11","expect":{"position":[11],"darts":[11]}},
+      {"do":"T12","expect":{"position":[12],"darts":[12]}},
+      {"do":"next","expect":{}},
+      {"do":"T13","expect":{"position":[13],"darts":[13]}},
+      {"do":"T14","expect":{"position":[14],"darts":[14]}},
+      {"do":"T15","expect":{"position":[15],"darts":[15]}},
+      {"do":"next","expect":{}},
+      {"do":"T16","expect":{"position":[16],"darts":[16]}},
+      {"do":"T17","expect":{"position":[17],"darts":[17]}},
+      {"do":"T18","expect":{"position":[18],"darts":[18]}},
+      {"do":"next","expect":{}},
+      {"do":"T19","expect":{"position":[19],"darts":[19]}},
+      {"do":"T20","expect":{"position":[20],"darts":[20]}},
+      {"do":"SB","expect":{"darts":[21]}},
+      {"do":"next","expect":{}},
+      {"do":"DB","expect":{"position":[21],"darts":[22],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "atc-end-bull-off",
+    "rules": ["A-04","A-05","A-09"],
+    "note": "bull off: a jump past 20 ends the game",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1]}},
+      {"do":"T4","expect":{"position":[6],"darts":[2]}},
+      {"do":"T7","expect":{"position":[9],"darts":[3]}},
+      {"do":"next","expect":{}},
+      {"do":"T10","expect":{"position":[12],"darts":[4]}},
+      {"do":"T13","expect":{"position":[15],"darts":[5]}},
+      {"do":"T16","expect":{"position":[18],"darts":[6]}},
+      {"do":"next","expect":{}},
+      {"do":"T19","expect":{"position":[20],"darts":[7],"over":true,"winner":0}}
+    ]
+  },
+  {
+    "id": "atc-two-seats-win",
+    "rules": ["A-05","A-07","A-08","A-09"],
+    "note": "seat 1 finishes in the middle of a visit; seat 0 keeps its position; later input is ignored",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":2},
+    "start": {"position":[0,0],"darts":[0,0],"turn":0,"over":false,"winner":null},
+    "steps": [
+      {"do":"next","expect":{"darts":[3,0],"turn":1}},
+      {"do":"T1","expect":{"position":[0,3],"darts":[3,1]}},
+      {"do":"T4","expect":{"position":[0,6],"darts":[3,2]}},
+      {"do":"T7","expect":{"position":[0,9],"darts":[3,3]}},
+      {"do":"next","expect":{"turn":0}},
+      {"do":"next","expect":{"darts":[6,3],"turn":1}},
+      {"do":"T10","expect":{"position":[0,12],"darts":[6,4]}},
+      {"do":"T13","expect":{"position":[0,15],"darts":[6,5]}},
+      {"do":"T16","expect":{"position":[0,18],"darts":[6,6]}},
+      {"do":"next","expect":{"turn":0}},
+      {"do":"next","expect":{"darts":[9,6],"turn":1}},
+      {"do":"M","expect":{"darts":[9,7]}},
+      {"do":"T19","expect":{"position":[0,20],"darts":[9,8],"over":true,"winner":1}},
+      {"do":"T1","expect":{}},
+      {"do":"next","expect":{}}
+    ]
+  },
+  {
+    "id": "atc-eight-seats",
+    "rules": ["A-08"],
+    "note": "eight seats: the turn wraps from seat 7 to seat 0",
+    "options": {"order":"up","bull":1,"field":"all","jump":1,"players":8},
+    "start": {"position":[0,0,0,0,0,0,0,0],"darts":[0,0,0,0,0,0,0,0],"turn":0},
+    "steps": [
+      {"do":"next","expect":{"darts":[3,0,0,0,0,0,0,0],"turn":1}},
+      {"do":"next","expect":{"darts":[3,3,0,0,0,0,0,0],"turn":2}},
+      {"do":"next","expect":{"darts":[3,3,3,0,0,0,0,0],"turn":3}},
+      {"do":"next","expect":{"darts":[3,3,3,3,0,0,0,0],"turn":4}},
+      {"do":"next","expect":{"darts":[3,3,3,3,3,0,0,0],"turn":5}},
+      {"do":"next","expect":{"darts":[3,3,3,3,3,3,0,0],"turn":6}},
+      {"do":"next","expect":{"darts":[3,3,3,3,3,3,3,0],"turn":7}},
+      {"do":"next","expect":{"darts":[3,3,3,3,3,3,3,3],"turn":0}}
+    ]
+  },
+  {
+    "id": "atc-solo-turn",
+    "rules": ["A-08"],
+    "note": "one player: the same player throws after next",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"turn":0,"darts":[0]},
+    "steps": [
+      {"do":"next","expect":{"darts":[3],"turn":0}}
+    ]
+  },
+  {
+    "id": "atc-next-fill",
+    "rules": ["A-07"],
+    "note": "next counts the missing darts as misses: 3, 2, 1, 0 darts",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"darts":[0]},
+    "steps": [
+      {"do":"next","expect":{"darts":[3]}},
+      {"do":"M","expect":{"darts":[4]}},
+      {"do":"next","expect":{"darts":[6]}},
+      {"do":"M","expect":{"darts":[7]}},
+      {"do":"M","expect":{"darts":[8]}},
+      {"do":"next","expect":{"darts":[9]}},
+      {"do":"M","expect":{"darts":[10]}},
+      {"do":"M","expect":{"darts":[11]}},
+      {"do":"M","expect":{"darts":[12]}},
+      {"do":"next","expect":{"darts":[12]}}
+    ]
+  },
+  {
+    "id": "atc-reject",
+    "rules": ["A-10"],
+    "note": "inputs that are no dart are rejected and change nothing",
+    "options": {"order":"up","bull":1,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"visit":[]},
+    "steps": [
+      {"do":"S1","expect":{"position":[1],"darts":[1],"visit":[{"n":1,"m":1}]}},
+      {"do":"T25","rejected":true},
+      {"do":"S0","rejected":true},
+      {"do":"D21","rejected":true},
+      {"do":"fix 1 T25","rejected":true},
+      {"do":"fix 1 D21","rejected":true},
+      {"do":"S2","expect":{"position":[2],"darts":[2],"visit":[{"n":1,"m":1},{"n":2,"m":1}]}}
+    ]
+  },
+  {
+    "id": "atc-undo-basic",
+    "rules": ["A-11"],
+    "note": "undo takes back darts one by one; nothing to take back is ignored; next cannot be taken back",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"target":1,"darts":[0],"visit":[],"turn":0},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"target":4,"darts":[1],"visit":[{"n":1,"m":3}]}},
+      {"do":"S5","expect":{"darts":[2],"visit":[{"n":1,"m":3},{"n":5,"m":1}]}},
+      {"do":"undo","expect":{"darts":[1],"visit":[{"n":1,"m":3}]}},
+      {"do":"undo","expect":{"position":[0],"target":1,"darts":[0],"visit":[]}},
+      {"do":"undo","expect":{}},
+      {"do":"S1","expect":{"position":[1],"target":2,"darts":[1],"visit":[{"n":1,"m":1}]}},
+      {"do":"next","expect":{"darts":[3],"visit":[]}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "atc-undo-finish",
+    "rules": ["A-05","A-11","A-12"],
+    "note": "after the game is won undo and fix change nothing",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"visit":[],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1],"visit":[{"n":1,"m":3}]}},
+      {"do":"T4","expect":{"position":[6],"darts":[2],"visit":[{"n":1,"m":3},{"n":4,"m":3}]}},
+      {"do":"T7","expect":{"position":[9],"darts":[3],"visit":[{"n":1,"m":3},{"n":4,"m":3},{"n":7,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"T10","expect":{"position":[12],"darts":[4],"visit":[{"n":10,"m":3}]}},
+      {"do":"T13","expect":{"position":[15],"darts":[5],"visit":[{"n":10,"m":3},{"n":13,"m":3}]}},
+      {"do":"T16","expect":{"position":[18],"darts":[6],"visit":[{"n":10,"m":3},{"n":13,"m":3},{"n":16,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"T19","expect":{"position":[20],"darts":[7],"visit":[{"n":19,"m":3}],"over":true,"winner":0}},
+      {"do":"undo","expect":{}},
+      {"do":"fix 1 S19","expect":{}}
+    ]
+  },
+  {
+    "id": "atc-fix-replay",
+    "rules": ["A-04","A-12"],
+    "note": "fix judges the later darts again; fix outside the visit changes nothing",
+    "options": {"order":"up","bull":1,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"target":1,"darts":[0],"visit":[]},
+    "steps": [
+      {"do":"S1","expect":{"position":[1],"target":2,"darts":[1],"visit":[{"n":1,"m":1}]}},
+      {"do":"S2","expect":{"position":[2],"target":3,"darts":[2],"visit":[{"n":1,"m":1},{"n":2,"m":1}]}},
+      {"do":"fix 1 T1","expect":{"position":[3],"target":4,"visit":[{"n":1,"m":3},{"n":2,"m":1}]}},
+      {"do":"fix 2 S4","expect":{"position":[4],"target":5,"visit":[{"n":1,"m":3},{"n":4,"m":1}]}},
+      {"do":"undo","expect":{"position":[3],"target":4,"visit":[{"n":1,"m":3},{"n":2,"m":1}]}},
+      {"do":"fix 3 M","expect":{}},
+      {"do":"fix 0 M","expect":{}},
+      {"do":"T4","expect":{"position":[6],"target":7,"darts":[3],"visit":[{"n":1,"m":3},{"n":2,"m":1},{"n":4,"m":3}]}},
+      {"do":"fix 3 S4","expect":{"position":[4],"target":5,"visit":[{"n":1,"m":3},{"n":2,"m":1},{"n":4,"m":1}]}},
+      {"do":"S5","rejected":true}
+    ]
+  },
+  {
+    "id": "atc-fix-unfinish",
+    "rules": ["A-05","A-12"],
+    "note": "once the game is won a fix cannot take the win away",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"visit":[],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1],"visit":[{"n":1,"m":3}]}},
+      {"do":"T4","expect":{"position":[6],"darts":[2],"visit":[{"n":1,"m":3},{"n":4,"m":3}]}},
+      {"do":"T7","expect":{"position":[9],"darts":[3],"visit":[{"n":1,"m":3},{"n":4,"m":3},{"n":7,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"T10","expect":{"position":[12],"darts":[4],"visit":[{"n":10,"m":3}]}},
+      {"do":"T13","expect":{"position":[15],"darts":[5],"visit":[{"n":10,"m":3},{"n":13,"m":3}]}},
+      {"do":"T16","expect":{"position":[18],"darts":[6],"visit":[{"n":10,"m":3},{"n":13,"m":3},{"n":16,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"M","expect":{"darts":[7],"visit":[{"n":0,"m":0}]}},
+      {"do":"T19","expect":{"position":[20],"darts":[8],"visit":[{"n":0,"m":0},{"n":19,"m":3}],"over":true,"winner":0}},
+      {"do":"fix 2 S19","expect":{}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "atc-fix-drop",
+    "rules": ["A-05","A-11","A-12"],
+    "note": "a fix that wins at an earlier dart drops the later dart; after the win undo changes nothing",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"visit":[],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1],"visit":[{"n":1,"m":3}]}},
+      {"do":"T4","expect":{"position":[6],"darts":[2],"visit":[{"n":1,"m":3},{"n":4,"m":3}]}},
+      {"do":"T7","expect":{"position":[9],"darts":[3],"visit":[{"n":1,"m":3},{"n":4,"m":3},{"n":7,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"T10","expect":{"position":[12],"darts":[4],"visit":[{"n":10,"m":3}]}},
+      {"do":"T13","expect":{"position":[15],"darts":[5],"visit":[{"n":10,"m":3},{"n":13,"m":3}]}},
+      {"do":"T16","expect":{"position":[18],"darts":[6],"visit":[{"n":10,"m":3},{"n":13,"m":3},{"n":16,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"M","expect":{"darts":[7],"visit":[{"n":0,"m":0}]}},
+      {"do":"S19","expect":{"position":[19],"darts":[8],"visit":[{"n":0,"m":0},{"n":19,"m":1}]}},
+      {"do":"fix 1 T19","expect":{"position":[20],"darts":[7],"visit":[{"n":19,"m":3}],"over":true,"winner":0}},
+      {"do":"undo","expect":{}}
+    ]
+  },
+  {
+    "id": "atc-fix-seat",
+    "rules": ["A-12"],
+    "note": "fix never changes whose turn it is",
+    "options": {"order":"up","bull":0,"field":"all","jump":0,"players":2},
+    "start": {"position":[0,0],"turn":0,"darts":[0,0],"visit":[]},
+    "steps": [
+      {"do":"S1","expect":{"position":[1,0],"darts":[1,0],"visit":[{"n":1,"m":1}]}},
+      {"do":"next","expect":{"turn":1,"darts":[3,0],"visit":[]}},
+      {"do":"S1","expect":{"position":[1,1],"darts":[3,1],"visit":[{"n":1,"m":1}]}},
+      {"do":"fix 1 M","expect":{"position":[1,0],"visit":[{"n":0,"m":0}]}},
+      {"do":"next","expect":{"turn":0,"darts":[3,3],"visit":[]}}
+    ]
+  },
+  {
+    "id": "atc-fix-open-twice",
+    "rules": ["A-05","A-12"],
+    "note": "a fix that finishes keeps the later darts in the visit until ok; a second fix of the same dart before ok takes the finish away and the held darts count again",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"visit":[],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1],"visit":[{"n":1,"m":3}]}},
+      {"do":"T4","expect":{"position":[6],"darts":[2],"visit":[{"n":1,"m":3},{"n":4,"m":3}]}},
+      {"do":"T7","expect":{"position":[9],"darts":[3],"visit":[{"n":1,"m":3},{"n":4,"m":3},{"n":7,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"T10","expect":{"position":[12],"darts":[4],"visit":[{"n":10,"m":3}]}},
+      {"do":"T13","expect":{"position":[15],"darts":[5],"visit":[{"n":10,"m":3},{"n":13,"m":3}]}},
+      {"do":"T16","expect":{"position":[18],"darts":[6],"visit":[{"n":10,"m":3},{"n":13,"m":3},{"n":16,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"M","expect":{"darts":[7],"visit":[{"n":0,"m":0}]}},
+      {"do":"S19","expect":{"position":[19],"darts":[8],"visit":[{"n":0,"m":0},{"n":19,"m":1}]}},
+      {"do":"S5","expect":{"position":[19],"darts":[9],"visit":[{"n":0,"m":0},{"n":19,"m":1},{"n":5,"m":1}]}},
+      {"do":"fixopen 1 T19","expect":{"position":[20],"darts":[7],"visit":[{"n":19,"m":3},{"n":19,"m":1},{"n":5,"m":1}],"over":false,"winner":null}},
+      {"do":"fixopen 1 M","expect":{"position":[19],"darts":[9],"visit":[{"n":0,"m":0},{"n":19,"m":1},{"n":5,"m":1}],"over":false,"winner":null}},
+      {"do":"ok","expect":{"position":[19],"darts":[9],"visit":[{"n":0,"m":0},{"n":19,"m":1},{"n":5,"m":1}],"over":false,"winner":null}}
+    ]
+  },
+  {
+    "id": "atc-fix-open-ok",
+    "rules": ["A-05","A-12"],
+    "note": "a held dart can be fixed while the fix is open; ok drops the held darts and decides the game",
+    "options": {"order":"up","bull":0,"field":"all","jump":1,"players":1},
+    "start": {"position":[0],"darts":[0],"visit":[],"over":false,"winner":null},
+    "steps": [
+      {"do":"T1","expect":{"position":[3],"darts":[1],"visit":[{"n":1,"m":3}]}},
+      {"do":"T4","expect":{"position":[6],"darts":[2],"visit":[{"n":1,"m":3},{"n":4,"m":3}]}},
+      {"do":"T7","expect":{"position":[9],"darts":[3],"visit":[{"n":1,"m":3},{"n":4,"m":3},{"n":7,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"T10","expect":{"position":[12],"darts":[4],"visit":[{"n":10,"m":3}]}},
+      {"do":"T13","expect":{"position":[15],"darts":[5],"visit":[{"n":10,"m":3},{"n":13,"m":3}]}},
+      {"do":"T16","expect":{"position":[18],"darts":[6],"visit":[{"n":10,"m":3},{"n":13,"m":3},{"n":16,"m":3}]}},
+      {"do":"next","expect":{"visit":[]}},
+      {"do":"M","expect":{"darts":[7],"visit":[{"n":0,"m":0}]}},
+      {"do":"S19","expect":{"position":[19],"darts":[8],"visit":[{"n":0,"m":0},{"n":19,"m":1}]}},
+      {"do":"S5","expect":{"position":[19],"darts":[9],"visit":[{"n":0,"m":0},{"n":19,"m":1},{"n":5,"m":1}]}},
+      {"do":"fixopen 1 T19","expect":{"position":[20],"darts":[7],"visit":[{"n":19,"m":3},{"n":19,"m":1},{"n":5,"m":1}],"over":false,"winner":null}},
+      {"do":"fixopen 3 T2","expect":{"position":[20],"darts":[7],"visit":[{"n":19,"m":3},{"n":19,"m":1},{"n":2,"m":3}],"over":false,"winner":null}},
+      {"do":"ok","expect":{"position":[20],"darts":[7],"visit":[{"n":19,"m":3}],"over":true,"winner":0}}
+    ]
+  }
+]

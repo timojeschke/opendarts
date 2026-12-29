@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mitspielen · OpenDarts</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
+<script src="assets/uebergang.js"></script>
+<script src="assets/sprache.js"></script>
+<script src="assets/sprache-en.js"></script>
+<link rel="stylesheet" href="assets/konto.css">
+<style>
+.schmal{max-width:560px}
+input.codefeld[type=text]{display:block;width:100%;margin:10px 0 0;padding:0 12px;min-height:72px;text-align:center;font-family:var(--hl);font-size:clamp(34px,10vw,52px);letter-spacing:.1em;text-indent:.1em;line-height:1}
+input.codefeld::placeholder{color:var(--grau2)}
+.schmal .knopf{width:100%;margin-top:16px}
+.erfolg{margin:0 0 24px;padding:18px 20px;border:2px solid var(--gruen);background:#04120a;font-size:16px;line-height:1.6}
+.erfolg b{font-weight:700;overflow-wrap:anywhere}
+.freigaben{border-top:2px solid var(--weiss)}
+.freigabe{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:16px 0;border-bottom:1px solid var(--linie)}
+.freigabe .wer b{display:block;font-family:var(--hl);font-weight:400;font-size:26px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.freigabe .wer small{display:block;margin-top:4px;font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau)}
+.leer{padding:22px 0;color:var(--grau)}
+</style>
+<link rel="stylesheet" href="assets/vollbild.css">
+<style id="hoehe-A">
+/* Fill the height from tablet (834 px). Everything is in this one media query: the phone view stays unchanged.
+   Code card and approvals card fill the height (grid 1fr like start.css), input field and button grow via clamp. Without approvals the card stands alone and centred (max. 1040 px, content evenly distributed) instead of sticking half empty on the left. CSS only. */
+@media (min-width:834px){
+  .app>main{display:flex;flex-direction:column;max-width:1500px;padding-left:clamp(16px,3vw,48px);padding-right:clamp(16px,3vw,48px);padding-bottom:clamp(12px,2.4dvh,32px)}
+  .app .kopfleiste:not(#_):not(#__){padding-left:calc(clamp(16px,3vw,48px) + max(0px,(100% - 1500px)/2))!important;padding-right:calc(clamp(16px,3vw,48px) + max(0px,(100% - 1500px)/2))!important}   /* header edge = left edge of the page title */
+  main>h1{margin-bottom:clamp(12px,2.4dvh,32px)}
+  #angemeldet:not([hidden]){flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(min-content,1fr);gap:24px}
+  #offline:not([hidden]),#abgemeldet:not([hidden]){flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+  #angemeldet>.abschnitt{margin:0}
+  #angemeldet>.abschnitt.schmal{max-width:none;display:flex;flex-direction:column;justify-content:center;container-type:inline-size}
+  #angemeldet:has(>#freigabenBox[hidden])>.abschnitt.schmal{max-width:1040px;width:100%;justify-self:center;justify-content:space-evenly}
+  #freigabenBox:not([hidden]){display:flex;flex-direction:column}
+  #freigabenBox .freigaben{flex:1 1 auto;border-top:0}
+  #angemeldet .abschnitt,#offline,#abgemeldet{max-width:none;padding:clamp(14px,2.2dvh,48px) clamp(16px,3vw,48px);border:1px solid var(--linie)}
+  #offline,#abgemeldet{margin:0}
+  .lbl{font-size:clamp(17px,min(1.6vw,2.2dvh),24px)}
+  #code.codefeld{min-height:clamp(72px,min(9dvh,12vw),130px);font-size:clamp(34px,min(8vw,6dvh,10cqw),84px);margin-top:clamp(10px,1.8dvh,24px)}
+  .schmal .knopf,#anmelden{min-height:clamp(52px,5.6dvh,84px);font-size:clamp(20px,min(3vw,3dvh),32px);margin-top:clamp(12px,2dvh,28px)}
+  .erfolg,.hinweis{font-size:clamp(14px,min(1.5vw,2dvh),20px)}
+  .freigabe{padding:clamp(10px,1.8dvh,26px) 0}
+  .freigabe .wer b{font-size:clamp(26px,min(3vw,4dvh),48px)}
+  .freigabe .wer small{font-size:clamp(17px,min(1.5vw,2.2dvh),24px)}
+  .freigabe .knopf.klein{min-height:clamp(44px,5.2dvh,60px);font-size:clamp(17px,2.2dvh,24px)}
+  #abgemeldet .hinweis{font-size:clamp(18px,2.8dvh,30px);text-align:center}
+  #anmelden{width:min(100%,520px)!important;align-self:center}
+}
+@media (min-width:1000px){
+  #angemeldet:not([hidden]):has(>#freigabenBox:not([hidden])){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  #freigabenBox .freigaben{display:grid;grid-auto-rows:minmax(min-content,clamp(90px,15dvh,170px));align-content:start}
+  #code.codefeld{min-height:clamp(72px,min(15dvh,12vw),190px);font-size:clamp(34px,min(8vw,10dvh,10cqw),110px)}
+  .schmal .knopf{min-height:clamp(52px,8dvh,92px)}
+}
+</style>
+<link rel="stylesheet" href="assets/opendarts.css">
+<link rel="stylesheet" href="assets/spiel-gemeinsam.css">
+<script src="assets/dialog-baustein.js" defer></script>
+</head>
+<body>
+<div class="deko" aria-hidden="true"></div>
+<div class="app">
+<!-- kopf:start (generated by scripts/kopf-fuss.mjs, do not edit) -->
+<header class="kopfleiste">
+  <a class="logo" href="/" title="Zur Spielauswahl"><img src="assets/OpenDarts-Logo.svg" alt="OpenDarts"></a>
+  <div class="verein"><span class="neigung"><b>Open</b><em class="gr">Darts</em></span></div>
+  <nav class="kopf-rechts"><span class="wer" id="wer" data-t-aus></span><a href="/profil">PROFIL</a></nav>
+</header>
+<!-- kopf:end -->
+<main>
+  <h1><span class="neigung">Mit<em>spielen.</em></span></h1>
+
+  <div class="abschnitt schmal" id="verbindung" hidden><div id="verbindungKarte"></div></div>
+  <div class="abschnitt schmal" id="offline" hidden><div class="hinweis">Diese Seite braucht die Verbindung zum Server. Öffne sie über die Internetadresse der Darts-Seite.</div></div>
+
+  <div class="abschnitt schmal" id="abgemeldet" hidden>
+    <div class="hinweis" style="padding-top:0">Zum Mitspielen musst du in deinem Konto angemeldet sein. Der Code bleibt erhalten.</div>
+    <a class="knopf rot" id="anmelden" href="/login?rd=%2Fgast" style="width:100%">ANMELDEN</a>
+  </div>
+
+  <div id="angemeldet" hidden>
+    <div class="abschnitt schmal">
+      <div class="erfolg" id="erfolg" role="status" hidden></div>
+      <form id="fCode" novalidate>
+        <label class="lbl" for="code">CODE VOM BILDSCHIRM DEINES FREUNDES</label>
+        <input id="code" class="codefeld" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="11" placeholder="000 000 000">
+        <div class="meldung" id="mCode" role="alert"></div>
+        <button type="submit" class="knopf rot" id="bOk">MITSPIELEN</button>
+      </form>
+      <div class="hinweis">Die Freigabe gilt 12 Stunden für alle Spiele bei diesem Freund. Die Spiele landen in deiner Statistik. Du kannst die Freigabe jederzeit hier beenden.</div>
+    </div>
+
+    <div class="abschnitt" id="freigabenBox" hidden>
+      <h2>DEINE FREIGABEN</h2>
+      <div class="freigaben" id="freigaben"></div>
+      <div class="meldung" id="mListe" role="alert"></div>
+    </div>
+  </div>
+</main>
+<!-- fuss:start (generated by scripts/kopf-fuss.mjs, do not edit) -->
+<footer>
+<span>OPENDARTS</span>
+<nav class="legal-links" aria-label="Rechtliches">
+<a href="https://opendarts.eu/datenschutz/" data-href-en="https://opendarts.eu/en/privacy/" target="_blank" rel="noopener">DATENSCHUTZ</a>
+<a href="https://opendarts.eu/impressum/" data-href-en="https://opendarts.eu/en/legal-notice/" target="_blank" rel="noopener">IMPRESSUM</a>
+<a href="https://github.com/timojeschke/opendarts" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>QUELLCODE</a>
+</nav>
+</footer>
+<!-- fuss:end -->
+</div>
+
+<script src="assets/konto.js"></script>
+<script src="assets/zustand-karte.js"></script>
+<script src="assets/seite-gast.js"></script>
+</body>
+</html>

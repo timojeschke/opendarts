@@ -1,0 +1,7874 @@
+[
+ {
+  "id": "s61-visit",
+  "rules": [
+   "S-01",
+   "S-02",
+   "S-03",
+   "S-07",
+   "S-14",
+   "S-15",
+   "S-20"
+  ],
+  "note": "start, a miss counts as thrown, three darts end the visit, a fourth is rejected, next with a full visit passes the turn",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": [],
+     "visitStart": 40
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-seats-and-fill",
+  "rules": [
+   "S-12",
+   "S-13",
+   "S-15"
+  ],
+  "note": "three seats: next with 1 dart fills with misses, next with 0 darts throws three misses, next with 2 darts, wrap to seat 0",
+  "options": {
+   "players": 3,
+   "darts": 30,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "turn": 1,
+     "visitStart": 41
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "turn": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 7
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 39,
+     "dartsUsed": 8
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "turn": 0,
+     "visitStart": 39
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-check-bullseye",
+  "rules": [
+   "S-04",
+   "S-09",
+   "S-11",
+   "S-16",
+   "S-17",
+   "S-19"
+  ],
+  "note": "check with the bullseye on the second dart; the attempt is over, a third dart is rejected; next starts target 71",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 71,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-check-double",
+  "rules": [
+   "S-04"
+  ],
+  "note": "check with an ordinary double",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 10
+    }
+   },
+   {
+    "do": "D5",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-bust-one",
+  "rules": [
+   "S-05",
+   "S-06",
+   "S-14"
+  ],
+  "note": "bust: R would be exactly 1 on the first dart; D = 0 + 3",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "bust": false,
+     "visit": [],
+     "visitStart": 61,
+     "dartsUsed": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-bust-single-to-zero",
+  "rules": [
+   "S-05",
+   "S-06"
+  ],
+  "note": "bust: a single that brings R to exactly 0; the visit start is restored",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 10,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S10",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-bust-treble-to-zero",
+  "rules": [
+   "S-05",
+   "S-06"
+  ],
+  "note": "bust: a treble that brings R to exactly 0, in the second visit; D = 3 + 3",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 60
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 6,
+     "bust": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-bust-below-zero",
+  "rules": [
+   "S-05",
+   "S-06"
+  ],
+  "note": "bust: R would be below 0",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 59
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 59
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 6,
+     "bust": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-bust-then-failure",
+  "rules": [
+   "S-06",
+   "S-09"
+  ],
+  "note": "limit 6: a bust sets D to 3 + 3 = 6, which is the limit: the attempt ends as a failure",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 60
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 6,
+     "bust": true,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 60,
+     "remaining": 60,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "bust": false
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-limit-failure",
+  "rules": [
+   "S-08",
+   "S-09",
+   "S-11",
+   "S-18"
+  ],
+  "note": "limit 3: the third dart is no check, D is at least L: failure; the next target is one lower",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 2,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 60,
+     "remaining": 60,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 60
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-unreachable",
+  "rules": [
+   "S-09",
+   "S-10"
+  ],
+  "note": "limit 3: after the second miss MIN(61) = 2 is more than the 1 dart left: failure",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-last-dart-check",
+  "rules": [
+   "S-09"
+  ],
+  "note": "a check with the very last allowed dart wins",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-plus-1",
+  "rules": [
+   "S-17"
+  ],
+  "note": "plus 1: next target 62",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 1
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 62,
+     "remaining": 62,
+     "attemptResult": null,
+     "visitStart": 62
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-plus-5",
+  "rules": [
+   "S-17"
+  ],
+  "note": "plus 5: next target 66",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 5
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 66,
+     "remaining": 66,
+     "attemptResult": null,
+     "visitStart": 66
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-highest-keeps-max",
+  "rules": [
+   "S-18",
+   "S-19"
+  ],
+  "note": "plus 1: checks 61 and 62, then 63 fails twice down to 61; a check of 61 does not lower highest",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 1
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 62,
+     "remaining": 62,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 62
+    }
+   },
+   {
+    "do": "S12",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 62
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 63,
+     "remaining": 63,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 63
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 5,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 62,
+     "remaining": 62,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 62
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 5,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 61,
+     "remaining": 61,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 62
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 62,
+     "remaining": 62,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 62,
+     "highest": 62
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-new-attempt-next-seat",
+  "rules": [
+   "S-16"
+  ],
+  "note": "two seats: seat 1 checks with its second dart; the next attempt starts with seat 0",
+  "options": {
+   "players": 2,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 59
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 58,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "visitStart": 58
+    }
+   },
+   {
+    "do": "S18",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 5,
+     "attemptResult": "check",
+     "highest": 61,
+     "turn": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "dartsUsed": 0,
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-new-attempt-after-mid-visit-end",
+  "rules": [
+   "S-16"
+  ],
+  "note": "three seats: a check by seat 0 with its second dart; the new attempt is thrown by seat 1",
+  "options": {
+   "players": 3,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-dart",
+  "rules": [
+   "S-21"
+  ],
+  "note": "undo takes back darts one by one; with no dart it changes nothing",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 36,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-bust",
+  "rules": [
+   "S-21"
+  ],
+  "note": "undo while the bust question is open changes nothing; a fix takes the bust back and undo takes the fix back",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 10,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 9,
+     "bust": false,
+     "visit": [
+      {
+       "n": 17,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "bust": true,
+     "visit": [
+      {
+       "n": 17,
+       "m": 3
+      },
+      {
+       "n": 17,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-check",
+  "rules": [
+   "S-21"
+  ],
+  "note": "undo while the check question is open changes nothing; a fix takes the check back and undo gives it back, with the result, highest and counters as before",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 49,
+     "attemptResult": null,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-failure",
+  "rules": [
+   "S-21"
+  ],
+  "note": "undo while the question of a failure is open changes nothing; a fix that leaves a check possible takes the failure back",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 1 T17",
+    "expect": {
+     "remaining": 10,
+     "attemptResult": null,
+     "visit": [
+      {
+       "n": 17,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-after-next",
+  "rules": [
+   "S-21"
+  ],
+  "note": "undo after next takes back the filling of the visit that next has closed: that visit is open again with its dart, and a second undo takes the dart back",
+  "options": {
+   "players": 2,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visit": [],
+     "visitStart": 41
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "turn": 0,
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ],
+     "visitStart": 61
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "turn": 0,
+     "remaining": 61,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-fix",
+  "rules": [
+   "S-21",
+   "S-22"
+  ],
+  "note": "undo takes back the last fix, then the dart before it",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 36,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 1 S19",
+    "expect": {
+     "remaining": 37,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 19,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 36,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-basic",
+  "rules": [
+   "S-22"
+  ],
+  "note": "fix replaces a dart in the middle of the visit",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 36
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 2 D5",
+    "expect": {
+     "remaining": 31,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 2
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-to-bust-drops-later",
+  "rules": [
+   "S-22"
+  ],
+  "note": "a fix makes the second dart a bust: the third dart is dropped; undo changes nothing while the bust question is open, a fix takes the bust back and undo gives it back",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 59
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 58,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 2 T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3,
+     "bust": true,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 59,
+     "bust": false,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "bust": true,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-from-bust",
+  "rules": [
+   "S-22"
+  ],
+  "note": "a fix removes the bust: play goes on",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   },
+   {
+    "do": "fixopen 1 S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1,
+     "bust": false,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 61,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-check",
+  "rules": [
+   "S-22"
+  ],
+  "note": "a fix makes a check, another takes it away",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 49,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 2 DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 49,
+     "attemptResult": null,
+     "highest": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-removes-check",
+  "rules": [
+   "S-22"
+  ],
+  "note": "a fix of the first dart means the double no longer checks; play goes on in the visit",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "fixopen 1 S1",
+    "expect": {
+     "remaining": 10,
+     "dartsUsed": 2,
+     "attemptResult": null,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "D5",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 61,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      },
+      {
+       "n": 5,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-out-of-range",
+  "rules": [
+   "S-22"
+  ],
+  "note": "fix with i outside 1 to the number of darts changes nothing",
+  "options": {
+   "players": 2,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "fixopen 2 S19",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 4 S19",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 0 S19",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visit": [],
+     "visitStart": 41
+    }
+   },
+   {
+    "do": "fixopen 1 S19",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-keeps-turn",
+  "rules": [
+   "S-22"
+  ],
+  "note": "fix never changes whose turn it is",
+  "options": {
+   "players": 2,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visitStart": 41
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "fixopen 1 S2",
+    "expect": {
+     "remaining": 39,
+     "dartsUsed": 4,
+     "turn": 1,
+     "visit": [
+      {
+       "n": 2,
+       "m": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-rejected-inputs",
+  "rules": [
+   "S-20"
+  ],
+  "note": "inputs that are no dart are rejected and change nothing",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S21",
+    "rejected": true
+   },
+   {
+    "do": "T25",
+    "rejected": true
+   },
+   {
+    "do": "S0",
+    "rejected": true
+   },
+   {
+    "do": "T0",
+    "rejected": true
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "fixopen 1 T25",
+    "rejected": true
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-3",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 3 below 121: with MIN(61) = 2 the attempt fails at D = 2",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-6",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 6 below 121: with MIN(61) = 2 the attempt fails at D = 5",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 5,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-9",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 9 below 121: with MIN(61) = 2 the attempt fails at D = 8",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 8,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-12",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 12 below 121: with MIN(61) = 2 the attempt fails at D = 11",
+  "options": {
+   "players": 1,
+   "darts": 12,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 11,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-15",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 15 below 121: with MIN(61) = 2 the attempt fails at D = 14",
+  "options": {
+   "players": 1,
+   "darts": 15,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 14,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-18",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 18 below 121: with MIN(61) = 2 the attempt fails at D = 17",
+  "options": {
+   "players": 1,
+   "darts": 18,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 17,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-21",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 21 below 121: with MIN(61) = 2 the attempt fails at D = 20",
+  "options": {
+   "players": 1,
+   "darts": 21,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 20,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-24",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 24 below 121: with MIN(61) = 2 the attempt fails at D = 23",
+  "options": {
+   "players": 1,
+   "darts": 24,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 23,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-27",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 27 below 121: with MIN(61) = 2 the attempt fails at D = 26",
+  "options": {
+   "players": 1,
+   "darts": 27,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 24,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 26,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-30",
+  "rules": [
+   "S-08"
+  ],
+  "note": "limit 30 below 121: with MIN(61) = 2 the attempt fails at D = 29",
+  "options": {
+   "players": 1,
+   "darts": 30,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 24,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 27,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 29,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-3",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (3): with MIN(121) = 3 the attempt fails at D = 1",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 3,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 1,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-6",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (6): with MIN(121) = 3 the attempt fails at D = 4",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 6,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 4,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-9",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (9): with MIN(121) = 3 the attempt fails at D = 7",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-12",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (12): with MIN(121) = 3 the attempt fails at D = 10",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 12,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 10,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-15",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (15): with MIN(121) = 3 the attempt fails at D = 13",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 15,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 13,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-18",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (18): with MIN(121) = 3 the attempt fails at D = 16",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 18,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 16,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-21",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (21): with MIN(121) = 3 the attempt fails at D = 19",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 21,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 19,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-24",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (24): with MIN(121) = 3 the attempt fails at D = 22",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 24,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 22,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-27",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (27): with MIN(121) = 3 the attempt fails at D = 25",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 27,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 24
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 25,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-darts-high-30",
+  "rules": [
+   "S-08",
+   "S-17"
+  ],
+  "note": "from target 121 the limit is the option for high targets (30): with MIN(121) = 3 the attempt fails at D = 28",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 30,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 24
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 27
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 28,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-limit-boundary-120",
+  "rules": [
+   "S-08",
+   "S-18"
+  ],
+  "note": "limit for high targets 12 at 121 (fails at D = 10); at 120 the low limit 6 applies (fails at D = 4)",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 12,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "attemptResult": null,
+     "visitStart": 71
+    }
+   },
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "remaining": 81,
+     "attemptResult": null,
+     "visitStart": 81
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 30
+    }
+   },
+   {
+    "do": "D15",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "remaining": 91,
+     "attemptResult": null,
+     "visitStart": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "remaining": 101,
+     "attemptResult": null,
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "remaining": 111,
+     "attemptResult": null,
+     "visitStart": 111
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 51
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "attemptResult": null,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 10,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 120,
+     "remaining": 120,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 120
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 4,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 119,
+     "remaining": 119,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 119
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fail-down-to-floor",
+  "rules": [
+   "S-18"
+  ],
+  "note": "plus 10 never reached: 60 failures from 61 down to the floor 2; a failure on 2 stays on 2",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 60,
+     "remaining": 60,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 60
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 59,
+     "remaining": 59,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 59
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 58,
+     "remaining": 58,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 58
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 57,
+     "remaining": 57,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 57
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 56,
+     "remaining": 56,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 56
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 55,
+     "remaining": 55,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 55
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 54,
+     "remaining": 54,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 54
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 53,
+     "remaining": 53,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 53
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 52,
+     "remaining": 52,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 52
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 51,
+     "remaining": 51,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 51
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 50,
+     "remaining": 50,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 50
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 49,
+     "remaining": 49,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 49
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 48,
+     "remaining": 48,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 48
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 47,
+     "remaining": 47,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 47
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 46,
+     "remaining": 46,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 46
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 45,
+     "remaining": 45,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 45
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 44,
+     "remaining": 44,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 44
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 43,
+     "remaining": 43,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 43
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 42,
+     "remaining": 42,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 42
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 41,
+     "remaining": 41,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 41
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 40,
+     "remaining": 40,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 40
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 39,
+     "remaining": 39,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 39
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 38,
+     "remaining": 38,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 38
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 37,
+     "remaining": 37,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 37
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 36,
+     "remaining": 36,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 36
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 35,
+     "remaining": 35,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 35
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 34,
+     "remaining": 34,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 34
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 33,
+     "remaining": 33,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 33
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 32,
+     "remaining": 32,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 32
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 31,
+     "remaining": 31,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 31
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 30,
+     "remaining": 30,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 30
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 29,
+     "remaining": 29,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 29
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 28,
+     "remaining": 28,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 28
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 27,
+     "remaining": 27,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 27
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 26,
+     "remaining": 26,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 26
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 25,
+     "remaining": 25,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 25
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 24,
+     "remaining": 24,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 24
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 23,
+     "remaining": 23,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 23
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 22,
+     "remaining": 22,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 22
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 21,
+     "remaining": 21,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 21
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 20,
+     "remaining": 20,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 20
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 19,
+     "remaining": 19,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 19
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 18,
+     "remaining": 18,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 18
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 17,
+     "remaining": 17,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 17
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 16,
+     "remaining": 16,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 16
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 15,
+     "remaining": 15,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 15
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 14,
+     "remaining": 14,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 14
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 13,
+     "remaining": 13,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 13
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 12,
+     "remaining": 12,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 12
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 11,
+     "remaining": 11,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 11
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 10,
+     "remaining": 10,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 10
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 9,
+     "remaining": 9,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 8,
+     "remaining": 8,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 8
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 7,
+     "remaining": 7,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 7
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 6,
+     "remaining": 6,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 5,
+     "remaining": 5,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 5
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 4,
+     "remaining": 4,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 4
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 3,
+     "remaining": 3,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 2,
+     "remaining": 2,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 2,
+     "remaining": 2,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-climb-to-170",
+  "rules": [
+   "S-17"
+  ],
+  "note": "plus 10 from 61: twelve checks in a row; the success target is clamped to 170 and stays there",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "highest": 0,
+   "attemptResult": null
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {}
+   },
+   {
+    "do": "D7",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 71
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 81,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {}
+   },
+   {
+    "do": "D12",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 81
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 91,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {}
+   },
+   {
+    "do": "D17",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 91
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 101,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 111,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "S19",
+    "expect": {}
+   },
+   {
+    "do": "D16",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 111
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "S11",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 131,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T13",
+    "expect": {}
+   },
+   {
+    "do": "D16",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 131
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 141,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T19",
+    "expect": {}
+   },
+   {
+    "do": "D12",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 141
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 151,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T17",
+    "expect": {}
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 151
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 161,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T17",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 161
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 170,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 170
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 170,
+     "attemptResult": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-fill-ends-attempt",
+  "rules": [
+   "S-13",
+   "S-21"
+  ],
+  "note": "undo while the question after a fill is open takes the filling back (the visit is open again with its dart); a second undo takes the dart back",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "attemptResult": null,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "visit": [],
+     "dartsUsed": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-after-fill",
+  "rules": [
+   "S-13",
+   "S-22"
+  ],
+  "note": "a fix after the filling of a visit takes the filled-in darts back: nine darts used, then the fix of the single dart leaves seven",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 5
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 7
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "fixopen 1 S5",
+    "expect": {
+     "remaining": 56,
+     "attemptResult": null,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 7
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-to-impossible-drops-later",
+  "rules": [
+   "S-22"
+  ],
+  "note": "a fix makes the second dart leave a rest that one dart cannot check: the attempt ends there and the third dart is dropped",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "S19",
+    "expect": {
+     "remaining": 42,
+     "visit": [
+      {
+       "n": 19,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "S2",
+    "expect": {
+     "remaining": 40,
+     "visit": [
+      {
+       "n": 19,
+       "m": 1
+      },
+      {
+       "n": 2,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 5
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 19,
+       "m": 1
+      },
+      {
+       "n": 2,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "fixopen 1 S1",
+    "expect": {
+     "remaining": 58,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 2,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 5
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-takes-fix-back",
+  "rules": [
+   "S-22",
+   "S-21"
+  ],
+  "note": "three darts, a fix, undo takes the fix back, OK",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 56,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 51,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 46,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 2 S20",
+    "expect": {
+     "remaining": 31,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 46,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 46,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-two-fixes-one-ok-undo",
+  "rules": [
+   "S-22",
+   "S-21"
+  ],
+  "note": "three darts, two fixes, one OK, undo takes back only the last fix, then the next visit",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 56,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 51,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 46,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 1 S20",
+    "expect": {
+     "remaining": 31,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S20",
+    "expect": {
+     "remaining": 16,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 31,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 31,
+     "visit": []
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 26,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-undo-last-visit",
+  "rules": [
+   "S-22",
+   "S-21"
+  ],
+  "note": "last visit: a fix, undo while the fix is open, OK",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 5
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 7
+    }
+   },
+   {
+    "do": "fixopen 1 S5",
+    "expect": {
+     "remaining": 56,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 60,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "dartsUsed": 9
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-undo-open-question",
+  "rules": [
+   "S-22",
+   "S-21"
+  ],
+  "note": "last visit with the question open: a fix, undo takes it back and the question is open again, a second undo does nothing, OK",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 5
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 7
+    }
+   },
+   {
+    "do": "fixopen 1 S5",
+    "expect": {
+     "remaining": 56,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "visit": [],
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 8
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-fix-unreachable-drops-later",
+  "rules": [
+   "S-22"
+  ],
+  "note": "a fix of the first dart makes the number unreachable with the darts left, so the attempt ends there and the later darts of the visit are dropped",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 4,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "attemptResult": "failure",
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 3,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 60,
+     "remaining": 60,
+     "visitStart": 60,
+     "attemptResult": null,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-onto-check",
+  "rules": [
+   "S-22",
+   "S-21"
+  ],
+  "note": "two fixes in a row: the first one makes a check, the second takes it back; after OK, undo gives the first fix back and the check question is asked again",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T13",
+    "expect": {
+     "remaining": 22,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 2 D11",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "remaining": 22,
+     "attemptResult": null,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 71,
+     "remaining": 71,
+     "visitStart": 71,
+     "attemptResult": null,
+     "visit": [],
+     "dartsUsed": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-onto-bust",
+  "rules": [
+   "S-22",
+   "S-21"
+  ],
+  "note": "two fixes in a row: the first one makes a bust, the second takes it back; after OK, undo gives the first fix back and the bust question is asked again",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "fixopen 1 T20",
+    "expect": {
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 1 M",
+    "expect": {
+     "bust": false,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "bust": false,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-twice-in-correction",
+  "rules": [
+   "S-22",
+   "S-21"
+  ],
+  "note": "a fix makes a check, a second fix takes it back: the first undo takes back the second fix and the correction stays open, so the second undo takes back the first fix",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "dartsHigh": 9,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T13",
+    "expect": {
+     "remaining": 22,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 2 D11",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "remaining": 22,
+     "attemptResult": null,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 22,
+     "attemptResult": null,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 22,
+     "visit": [],
+     "dartsUsed": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "s61-undo-onto-unreachable",
+  "rules": [
+   "S-22",
+   "S-21"
+  ],
+  "note": "a fix leaves the target out of reach with the darts left, a second fix takes that back; after OK, undo gives the first fix back and the question of the failed attempt is asked again",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "dartsHigh": 3,
+   "plus": 10
+  },
+  "start": {
+   "target": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 40,
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 39,
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "remaining": 40,
+     "attemptResult": null,
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 39,
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 60,
+     "remaining": 60,
+     "visitStart": 60,
+     "attemptResult": null,
+     "visit": [],
+     "dartsUsed": 0
+    }
+   }
+  ]
+ }
+]

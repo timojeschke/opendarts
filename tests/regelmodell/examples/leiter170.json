@@ -1,0 +1,9966 @@
+[
+ {
+  "id": "l170-ladder-small",
+  "rules": [
+   "L-01",
+   "L-03",
+   "L-04",
+   "L-05",
+   "L-07",
+   "L-10",
+   "L-13",
+   "L-15",
+   "L-17",
+   "L-18",
+   "L-25",
+   "L-26"
+  ],
+  "note": "ladder 2 to 4: each check moves up, the check on the top rung ends the game at once with the total darts; afterwards every input is ignored",
+  "options": {
+   "players": 1,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 2,
+   "remaining": 2,
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0,
+   "visit": []
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 1,
+     "attemptResult": "check",
+     "highest": 2,
+     "totalDarts": 1,
+     "visit": [
+      {
+       "n": 1,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 3,
+     "remaining": 3,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visit": [],
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 2,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 3,
+     "totalDarts": 3,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 1,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 4,
+     "remaining": 4,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visit": [],
+     "visitStart": 4
+    }
+   },
+   {
+    "do": "D2",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 1,
+     "attemptResult": "check",
+     "highest": 4,
+     "totalDarts": 4,
+     "over": true,
+     "turn": null,
+     "visit": [
+      {
+       "n": 2,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 1 D1",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "l170-visit-and-next",
+  "rules": [
+   "L-04",
+   "L-07",
+   "L-11",
+   "L-17"
+  ],
+  "note": "three seats share one attempt: a miss is thrown, three darts end the visit, next with 3, 0, 1 and 2 darts, wrap to seat 0",
+  "options": {
+   "players": 3,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 30,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "visitStart": 40
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "turn": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 39,
+     "dartsUsed": 7
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "turn": 0,
+     "visitStart": 39
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 38,
+     "dartsUsed": 10
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 37,
+     "dartsUsed": 11
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "turn": 1,
+     "visitStart": 37
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-bust-below-zero",
+  "rules": [
+   "L-06"
+  ],
+  "note": "bust below 0: R and D as at the visit start plus 3 darts",
+  "options": {
+   "players": 1,
+   "from": 2,
+   "to": 2,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 2,
+   "remaining": 2,
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "S3",
+    "expect": {
+     "remaining": 2,
+     "dartsUsed": 3,
+     "bust": true,
+     "visit": [
+      {
+       "n": 3,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "bust": false,
+     "visit": [],
+     "visitStart": 2,
+     "dartsUsed": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-bust-one",
+  "rules": [
+   "L-06"
+  ],
+  "note": "bust on exactly 1, in the second visit: D = 3 + 3",
+  "options": {
+   "players": 1,
+   "from": 40,
+   "to": 40,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 40,
+   "remaining": 40,
+   "visitStart": 40,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {}
+   },
+   {
+    "do": "T13",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 6,
+     "bust": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-bust-single-to-zero",
+  "rules": [
+   "L-06"
+  ],
+  "note": "bust: a single that brings R to exactly 0",
+  "options": {
+   "players": 1,
+   "from": 40,
+   "to": 40,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 40,
+   "remaining": 40,
+   "visitStart": 40,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 20,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-bust-treble-to-zero",
+  "rules": [
+   "L-06"
+  ],
+  "note": "bust: a treble that brings R to exactly 0",
+  "options": {
+   "players": 1,
+   "from": 60,
+   "to": 60,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 60,
+   "remaining": 60,
+   "visitStart": 60,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-check-bullseye",
+  "rules": [
+   "L-05",
+   "L-15",
+   "L-18"
+  ],
+  "note": "the bullseye is a double: it checks the top rung and the game is over",
+  "options": {
+   "players": 1,
+   "from": 50,
+   "to": 50,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 50,
+   "remaining": 50,
+   "visitStart": 50,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 1,
+     "attemptResult": "check",
+     "highest": 50,
+     "totalDarts": 1,
+     "over": true,
+     "turn": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-check-double",
+  "rules": [
+   "L-05"
+  ],
+  "note": "an ordinary double checks",
+  "options": {
+   "players": 1,
+   "from": 40,
+   "to": 40,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 40,
+   "remaining": 40,
+   "visitStart": 40,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 40,
+     "totalDarts": 1,
+     "over": true,
+     "turn": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-limit-failure",
+  "rules": [
+   "L-08",
+   "L-09",
+   "L-10",
+   "L-14"
+  ],
+  "note": "limit 3: the third dart is no check, D is at least L: failure; stay keeps the rung; total darts count the attempt",
+  "options": {
+   "players": 1,
+   "from": 40,
+   "to": 40,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 40,
+   "remaining": 40,
+   "visitStart": 40,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 20,
+     "dartsUsed": 1,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure",
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 40,
+     "remaining": 40,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 40
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-unreachable",
+  "rules": [
+   "L-09",
+   "L-12"
+  ],
+  "note": "limit 3: R = 15 needs 2 darts but only 1 is left: failure at once",
+  "options": {
+   "players": 1,
+   "from": 40,
+   "to": 40,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 40,
+   "remaining": 40,
+   "visitStart": 40,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 20,
+     "dartsUsed": 1,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 15,
+     "dartsUsed": 2,
+     "attemptResult": "failure",
+     "totalDarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-last-dart-check",
+  "rules": [
+   "L-09"
+  ],
+  "note": "a check with the last allowed dart wins",
+  "options": {
+   "players": 1,
+   "from": 40,
+   "to": 40,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 40,
+   "remaining": 40,
+   "visitStart": 40,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 20,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "D10",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 40,
+     "totalDarts": 3,
+     "over": true,
+     "turn": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-bogey-unreachable",
+  "rules": [
+   "L-09",
+   "L-12"
+  ],
+  "note": "bogey 159 with limit 3: MIN is 4, more than the 2 darts left after one dart; with onlyCheckable 0 the bogey is a rung",
+  "options": {
+   "players": 1,
+   "from": 159,
+   "to": 159,
+   "onlyCheckable": 0,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 159,
+   "remaining": 159,
+   "visitStart": 159,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 99,
+     "dartsUsed": 1,
+     "attemptResult": "failure",
+     "totalDarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-bogey-four-darts",
+  "rules": [
+   "L-12",
+   "L-18"
+  ],
+  "note": "bogey 159 can be checked with 4 darts over two visits",
+  "options": {
+   "players": 1,
+   "from": 159,
+   "to": 159,
+   "onlyCheckable": 0,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 159,
+   "remaining": 159,
+   "visitStart": 159,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 99,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 42,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S2",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 4,
+     "attemptResult": "check",
+     "highest": 159,
+     "totalDarts": 4,
+     "over": true,
+     "turn": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-first-rung-159",
+  "rules": [
+   "L-02",
+   "L-03"
+  ],
+  "note": "first rung for {\"from\":159}",
+  "options": {
+   "players": 1,
+   "from": 159,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 160,
+   "remaining": 160,
+   "visitStart": 160,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 100,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-first-rung-162",
+  "rules": [
+   "L-02",
+   "L-03"
+  ],
+  "note": "first rung for {\"from\":162}",
+  "options": {
+   "players": 1,
+   "from": 162,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 164,
+   "remaining": 164,
+   "visitStart": 164,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 104,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-first-rung-163",
+  "rules": [
+   "L-02",
+   "L-03"
+  ],
+  "note": "first rung for {\"from\":163}",
+  "options": {
+   "players": 1,
+   "from": 163,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 164,
+   "remaining": 164,
+   "visitStart": 164,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 104,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-first-rung-168",
+  "rules": [
+   "L-02",
+   "L-03"
+  ],
+  "note": "first rung for {\"from\":168}",
+  "options": {
+   "players": 1,
+   "from": 168,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 170,
+   "remaining": 170,
+   "visitStart": 170,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 110,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-first-rung-169",
+  "rules": [
+   "L-02",
+   "L-03"
+  ],
+  "note": "first rung for {\"from\":169}",
+  "options": {
+   "players": 1,
+   "from": 169,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 170,
+   "remaining": 170,
+   "visitStart": 170,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 110,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-first-rung-163-164",
+  "rules": [
+   "L-02",
+   "L-03"
+  ],
+  "note": "first rung for {\"from\":163,\"to\":164}",
+  "options": {
+   "players": 1,
+   "from": 163,
+   "to": 164,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 164,
+   "remaining": 164,
+   "visitStart": 164,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 104,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-first-rung-bogey-allowed",
+  "rules": [
+   "L-02",
+   "L-03"
+  ],
+  "note": "first rung for {\"from\":159,\"onlyCheckable\":0}",
+  "options": {
+   "players": 1,
+   "from": 159,
+   "to": 170,
+   "onlyCheckable": 0,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 159,
+   "remaining": 159,
+   "visitStart": 159,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 99,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-first-rung-2",
+  "rules": [
+   "L-02",
+   "L-03"
+  ],
+  "note": "first rung 2 is below every treble: a miss keeps R at 2",
+  "options": {
+   "players": 1,
+   "from": 2,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 2,
+   "remaining": 2,
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "remaining": 2,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-up-over-bogey",
+  "rules": [
+   "L-13"
+  ],
+  "note": "plus 1 skips the bogey 159",
+  "options": {
+   "players": 1,
+   "from": 158,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 158,
+   "remaining": 158,
+   "visitStart": 158,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 98
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 38
+    }
+   },
+   {
+    "do": "D19",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 158,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 160,
+     "remaining": 160,
+     "attemptResult": null,
+     "visitStart": 160
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-up-plus-5",
+  "rules": [
+   "L-13"
+  ],
+  "note": "plus 5: 157 + 5 = 162 and 163 are bogeys, the rung is 164",
+  "options": {
+   "players": 1,
+   "from": 157,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 5,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 157,
+   "remaining": 157,
+   "visitStart": 157,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 97
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 157,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 164,
+     "remaining": 164,
+     "attemptResult": null,
+     "visitStart": 164
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-up-plus-10-clamp",
+  "rules": [
+   "L-13"
+  ],
+  "note": "plus 10 from 167 is clamped to the top rung 170",
+  "options": {
+   "players": 1,
+   "from": 165,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 10,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 167,
+   "remaining": 167,
+   "visitStart": 167,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 107
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 167,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 170,
+     "remaining": 170,
+     "attemptResult": null,
+     "visitStart": 170
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-up-top-is-bogey",
+  "rules": [
+   "L-02",
+   "L-13",
+   "L-15",
+   "L-18"
+  ],
+  "note": "the top rung 162 is a bogey: the last rung is 161, plus 5 from 160 ends on it, and a check on 161 ends the game",
+  "options": {
+   "players": 1,
+   "from": 160,
+   "to": 162,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 5,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 160,
+   "remaining": 160,
+   "visitStart": 160,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 100
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 160,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 161,
+     "remaining": 161,
+     "attemptResult": null,
+     "visitStart": 161
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 101,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 17,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 161,
+     "totalDarts": 6,
+     "over": true,
+     "turn": null,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 17,
+       "m": 3
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-up-bogeys-before-top",
+  "rules": [
+   "L-13"
+  ],
+  "note": "plus 1 from 161 meets the bogeys 162 and 163 and ends on the top rung 164",
+  "options": {
+   "players": 1,
+   "from": 161,
+   "to": 164,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 161,
+   "remaining": 161,
+   "visitStart": 161,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 161,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 164,
+     "remaining": 164,
+     "attemptResult": null,
+     "visitStart": 164
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-up-bogey-allowed",
+  "rules": [
+   "L-13"
+  ],
+  "note": "onlyCheckable 0: the bogey 159 is a rung",
+  "options": {
+   "players": 1,
+   "from": 158,
+   "to": 170,
+   "onlyCheckable": 0,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 158,
+   "remaining": 158,
+   "visitStart": 158,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 98
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 38
+    }
+   },
+   {
+    "do": "D19",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 158,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 159,
+     "remaining": 159,
+     "attemptResult": null,
+     "visitStart": 159
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fail-stay",
+  "rules": [
+   "L-14"
+  ],
+  "note": "fail stay: the rung stays",
+  "options": {
+   "players": 1,
+   "from": 158,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 158,
+   "remaining": 158,
+   "visitStart": 158,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 98
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 38
+    }
+   },
+   {
+    "do": "D19",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 158,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 160,
+     "remaining": 160,
+     "attemptResult": null,
+     "visitStart": 160
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 100
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 160,
+     "totalDarts": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 161,
+     "remaining": 161,
+     "attemptResult": null,
+     "visitStart": 161,
+     "dartsUsed": 0
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "totalDarts": 13,
+     "remaining": 161
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 161,
+     "remaining": 161,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 161
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fail-minus",
+  "rules": [
+   "L-14"
+  ],
+  "note": "fail minus: 161 to 160, 160 to 158 (159 is a bogey), 158 stays at the first rung",
+  "options": {
+   "players": 1,
+   "from": 158,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "minus",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 158,
+   "remaining": 158,
+   "visitStart": 158,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 98
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 38
+    }
+   },
+   {
+    "do": "D19",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 158,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 160,
+     "remaining": 160,
+     "attemptResult": null,
+     "visitStart": 160
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 100
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 160,
+     "totalDarts": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 161,
+     "remaining": 161,
+     "attemptResult": null,
+     "visitStart": 161,
+     "dartsUsed": 0
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "totalDarts": 13,
+     "remaining": 161
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 160,
+     "remaining": 160,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 160
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "totalDarts": 20,
+     "remaining": 160
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 158,
+     "remaining": 158,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 158
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "totalDarts": 27,
+     "remaining": 158
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 158,
+     "remaining": 158,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 158
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fail-start",
+  "rules": [
+   "L-14"
+  ],
+  "note": "fail start: back to the first rung",
+  "options": {
+   "players": 1,
+   "from": 158,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "start",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 158,
+   "remaining": 158,
+   "visitStart": 158,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 98
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 38
+    }
+   },
+   {
+    "do": "D19",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 158,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 160,
+     "remaining": 160,
+     "attemptResult": null,
+     "visitStart": 160
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 100
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 160,
+     "totalDarts": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 161,
+     "remaining": 161,
+     "attemptResult": null,
+     "visitStart": 161,
+     "dartsUsed": 0
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "totalDarts": 13,
+     "remaining": 161
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 158,
+     "remaining": 158,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 158
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fail-minus-bogey-allowed",
+  "rules": [
+   "L-14"
+  ],
+  "note": "fail minus with onlyCheckable 0: 160 goes down to the bogey 159",
+  "options": {
+   "players": 1,
+   "from": 155,
+   "to": 170,
+   "onlyCheckable": 0,
+   "darts": 9,
+   "plus": 5,
+   "fail": "minus",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 155,
+   "remaining": 155,
+   "visitStart": 155,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 95
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 38
+    }
+   },
+   {
+    "do": "D19",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 155,
+     "totalDarts": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 160,
+     "remaining": 160,
+     "attemptResult": null,
+     "visitStart": 160,
+     "dartsUsed": 0
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "totalDarts": 10,
+     "remaining": 160
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 159,
+     "remaining": 159,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 159
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fail-minus-first-rung-bogey",
+  "rules": [
+   "L-02",
+   "L-03",
+   "L-14"
+  ],
+  "note": "from 162 is a bogey, the first rung is 164: a failure on 164 with fail minus stays on 164 and does not step down to 163 or 162",
+  "options": {
+   "players": 1,
+   "from": 162,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "minus",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 164,
+   "remaining": 164,
+   "visitStart": 164,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "totalDarts": 7,
+     "remaining": 164
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 164,
+     "remaining": 164,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 164
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-up-top-bogeys-last-rung",
+  "rules": [
+   "L-02",
+   "L-13",
+   "L-15",
+   "L-18"
+  ],
+  "note": "the numbers 168 and 169 are bogeys, so the last rung is 167: plus 10 from 158 is cut at 167, not 168, and a check on 167 ends the game",
+  "options": {
+   "players": 1,
+   "from": 158,
+   "to": 169,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 10,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 158,
+   "remaining": 158,
+   "visitStart": 158,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0,
+   "visit": []
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 98,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 38,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "D19",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 158,
+     "totalDarts": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 19,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 167,
+     "remaining": 167,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visit": [],
+     "visitStart": 167
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 107,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 19,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 167,
+     "totalDarts": 6,
+     "over": true,
+     "turn": null,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-3",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 3: with MIN(61) = 2 the attempt fails at D = 2",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure",
+     "totalDarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-6",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 6: with MIN(61) = 2 the attempt fails at D = 5",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 6,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 5,
+     "attemptResult": "failure",
+     "totalDarts": 5
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-9",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 9: with MIN(61) = 2 the attempt fails at D = 8",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 8,
+     "attemptResult": "failure",
+     "totalDarts": 8
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-12",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 12: with MIN(61) = 2 the attempt fails at D = 11",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 12,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 11,
+     "attemptResult": "failure",
+     "totalDarts": 11
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-15",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 15: with MIN(61) = 2 the attempt fails at D = 14",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 15,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 14,
+     "attemptResult": "failure",
+     "totalDarts": 14
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-18",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 18: with MIN(61) = 2 the attempt fails at D = 17",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 18,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 17,
+     "attemptResult": "failure",
+     "totalDarts": 17
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-21",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 21: with MIN(61) = 2 the attempt fails at D = 20",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 21,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 20,
+     "attemptResult": "failure",
+     "totalDarts": 20
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-24",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 24: with MIN(61) = 2 the attempt fails at D = 23",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 24,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 23,
+     "attemptResult": "failure",
+     "totalDarts": 23
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-27",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 27: with MIN(61) = 2 the attempt fails at D = 26",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 27,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 24,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 26,
+     "attemptResult": "failure",
+     "totalDarts": 26
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-darts-30",
+  "rules": [
+   "L-08"
+  ],
+  "note": "limit 30: with MIN(61) = 2 the attempt fails at D = 29",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 30,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 24,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 27,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 29,
+     "attemptResult": "failure",
+     "totalDarts": 29
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-eight-seats-together",
+  "rules": [
+   "L-16",
+   "L-17"
+  ],
+  "note": "eight seats share one attempt; the turn wraps from seat 7 to seat 0",
+  "options": {
+   "players": 8,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 30,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 3,
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 4,
+     "dartsUsed": 12
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 5,
+     "dartsUsed": 15
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 6,
+     "dartsUsed": 18
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 7,
+     "dartsUsed": 21
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "dartsUsed": 24
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-together-next-seat-after-check",
+  "rules": [
+   "L-17"
+  ],
+  "note": "two seats: a check ends the attempt; the new attempt on the next rung is thrown by seat 1",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 2,
+   "remaining": 2,
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 2,
+     "totalDarts": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 3,
+     "remaining": 3,
+     "attemptResult": null,
+     "visitStart": 3,
+     "turn": 1
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 3,
+     "totalDarts": 3,
+     "turn": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 4,
+     "remaining": 4,
+     "attemptResult": null,
+     "visitStart": 4,
+     "turn": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-dart",
+  "rules": [
+   "L-27"
+  ],
+  "note": "undo takes back darts one by one; with no dart it changes nothing",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0,
+   "visit": []
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 36,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-bust",
+  "rules": [
+   "L-27"
+  ],
+  "note": "undo while the bust question is open changes nothing; a fix takes the bust back and undo takes the fix back",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 10,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 9,
+     "bust": false,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 17,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "bust": true,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 17,
+       "m": 3
+      },
+      {
+       "n": 17,
+       "m": 3
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-check",
+  "rules": [
+   "L-27"
+  ],
+  "note": "undo while the check question is open changes nothing; a fix takes the check back and undo gives it back, with the result, highest and counters as before",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 49,
+     "attemptResult": null,
+     "highest": 0,
+     "totalDarts": 0,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-failure",
+  "rules": [
+   "L-27"
+  ],
+  "note": "undo while the question of a failure is open changes nothing; a fix that leaves a check possible takes the failure back",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "attemptResult": "failure",
+     "totalDarts": 2
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 1 T17",
+    "expect": {
+     "remaining": 10,
+     "attemptResult": null,
+     "totalDarts": 0,
+     "visit": [
+      {
+       "n": 17,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "attemptResult": "failure",
+     "totalDarts": 2,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-after-next",
+  "rules": [
+   "L-27"
+  ],
+  "note": "undo after next takes back the filling of the visit that next has closed: that visit is open again with its dart, and a second undo takes the dart back",
+  "options": {
+   "players": 2,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visitStart": 41
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "turn": 0,
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ],
+     "visitStart": 61
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "turn": 0,
+     "remaining": 61,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-fix",
+  "rules": [
+   "L-27",
+   "L-28"
+  ],
+  "note": "undo takes back the last fix, then the dart before it",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 36,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 1 S19",
+    "expect": {
+     "remaining": 37,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 36,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-basic",
+  "rules": [
+   "L-28"
+  ],
+  "note": "fix replaces a dart in the middle of the visit",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0,
+   "visit": []
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 36,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 D5",
+    "expect": {
+     "remaining": 31,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 2
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-to-bust-drops-later",
+  "rules": [
+   "L-28"
+  ],
+  "note": "a fix makes the second dart a bust: the third dart is dropped; undo changes nothing while the bust question is open, a fix takes the bust back and undo gives it back",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 58,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 2 T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 59,
+     "bust": false,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "bust": true,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-from-bust",
+  "rules": [
+   "L-28"
+  ],
+  "note": "a fix removes the bust: play goes on",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   },
+   {
+    "do": "fixopen 1 S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1,
+     "bust": false
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-check",
+  "rules": [
+   "L-28"
+  ],
+  "note": "a fix makes a check, another takes it away",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 49,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 2 DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2
+    }
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 49,
+     "attemptResult": null,
+     "highest": 0,
+     "totalDarts": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-removes-check",
+  "rules": [
+   "L-28"
+  ],
+  "note": "a fix of the first dart means the double no longer checks",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2
+    }
+   },
+   {
+    "do": "fixopen 1 S1",
+    "expect": {
+     "remaining": 10,
+     "dartsUsed": 2,
+     "attemptResult": null,
+     "highest": 0,
+     "totalDarts": 0
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "D5",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-makes-game-over",
+  "rules": [
+   "L-28",
+   "L-18",
+   "L-25"
+  ],
+  "note": "a fix of the second dart checks the top rung: the game is over and the fix cannot be taken back",
+  "options": {
+   "players": 1,
+   "from": 40,
+   "to": 40,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 40,
+   "remaining": 40,
+   "visitStart": 40,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 20,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 2 D10",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 2,
+     "attemptResult": "check",
+     "highest": 40,
+     "totalDarts": 2,
+     "over": true,
+     "turn": null
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 1 S20",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-out-of-range",
+  "rules": [
+   "L-28"
+  ],
+  "note": "fix with i outside 1 to the number of darts changes nothing",
+  "options": {
+   "players": 2,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "fixopen 2 S19",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 4 S19",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 0 S19",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visitStart": 41
+    }
+   },
+   {
+    "do": "fixopen 1 S19",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-keeps-turn",
+  "rules": [
+   "L-28"
+  ],
+  "note": "fix never changes whose turn it is",
+  "options": {
+   "players": 2,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visitStart": 41
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "fixopen 1 S2",
+    "expect": {
+     "remaining": 39,
+     "dartsUsed": 4,
+     "turn": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-rejected-inputs",
+  "rules": [
+   "L-26"
+  ],
+  "note": "inputs that are no dart are rejected and change nothing",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S21",
+    "rejected": true
+   },
+   {
+    "do": "T25",
+    "rejected": true
+   },
+   {
+    "do": "S0",
+    "rejected": true
+   },
+   {
+    "do": "T0",
+    "rejected": true
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 41,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "fixopen 1 T25",
+    "rejected": true
+   }
+  ]
+ },
+ {
+  "id": "l170-against-two-seats",
+  "rules": [
+   "L-16",
+   "L-19",
+   "L-20",
+   "L-21",
+   "L-22",
+   "L-23",
+   "L-24",
+   "L-25"
+  ],
+  "note": "two seats on their own ladders 2 to 3: a check gives the seat its next rung at once; the turn passes after every visit; the round counter grows when seat 0 is reached; seat 0 is done, so after the walk passed seat 0 the game ends",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 3,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": [
+      3,
+      2
+     ],
+     "rung": [
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2,
+     "round": 1
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "bust": true,
+     "dartsUsed": [
+      0,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "bust": false,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      2
+     ],
+     "dartsUsed": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": [
+      3,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      3
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      0
+     ],
+     "totalDarts": [
+      3,
+      0
+     ],
+     "done": [
+      true,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": [
+      3,
+      3
+     ],
+     "rung": [
+      3,
+      3
+     ],
+     "dartsUsed": [
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      2
+     ],
+     "totalDarts": [
+      3,
+      4
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": null,
+     "attemptResult": null,
+     "over": true,
+     "round": 3,
+     "ranking": [
+      0,
+      1
+     ],
+     "winner": 0
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 1 D1",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "l170-against-all-done",
+  "rules": [
+   "L-19",
+   "L-22",
+   "L-23",
+   "L-24"
+  ],
+  "note": "both seats finish the one rung 2: all done ends the game at once; fewer total darts ranks first",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 2,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "dartsUsed": [
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      2,
+      0
+     ],
+     "done": [
+      true,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2
+     ],
+     "totalDarts": [
+      2,
+      1
+     ],
+     "done": [
+      true,
+      true
+     ],
+     "over": true,
+     "turn": null,
+     "ranking": [
+      1,
+      0
+     ],
+     "winner": 1
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "l170-against-walk-skips-done",
+  "rules": [
+   "L-20",
+   "L-22",
+   "L-23"
+  ],
+  "note": "three seats on the one rung 2: seat 0 is done; seat 1 busts; seat 2 checks; the walk passes seat 0, so seat 1 does not throw again",
+  "options": {
+   "players": 3,
+   "from": 2,
+   "to": 2,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0,
+      0
+     ],
+     "done": [
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "bust": true,
+     "dartsUsed": [
+      0,
+      3,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "bust": false,
+     "visitStart": 2,
+     "round": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      0,
+      3,
+      1
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "dartsUsed": [
+      0,
+      3,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      2
+     ],
+     "totalDarts": [
+      1,
+      0,
+      2
+     ],
+     "done": [
+      true,
+      false,
+      true
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": null,
+     "attemptResult": null,
+     "round": 2,
+     "over": true,
+     "ranking": [
+      0,
+      2,
+      1
+     ],
+     "winner": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-thrower-throws-on",
+  "rules": [
+   "L-20",
+   "L-22"
+  ],
+  "note": "three seats: seats 0 and 1 are done, seat 2 busts; the walk comes back to the thrower and passes seat 0: the game ends",
+  "options": {
+   "players": 3,
+   "from": 2,
+   "to": 2,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0,
+      0
+     ],
+     "done": [
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      1,
+      0
+     ],
+     "done": [
+      true,
+      true,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "attemptResult": null,
+     "visitStart": 2,
+     "round": 1
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "bust": true,
+     "dartsUsed": [
+      0,
+      0,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": null,
+     "bust": false,
+     "round": 2,
+     "over": true,
+     "ranking": [
+      0,
+      1,
+      2
+     ],
+     "winner": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-round-counter",
+  "rules": [
+   "L-20"
+  ],
+  "note": "three seats: the turn passes after every visit; the round counter grows when the walk reaches seat 0",
+  "options": {
+   "players": 3,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 30,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    61,
+    61,
+    61
+   ],
+   "remaining": [
+    61,
+    61,
+    61
+   ],
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      3,
+      0,
+      0
+     ],
+     "turn": 1,
+     "round": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      3,
+      3,
+      0
+     ],
+     "turn": 2,
+     "round": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      3,
+      3,
+      3
+     ],
+     "turn": 0,
+     "round": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      6,
+      3,
+      3
+     ],
+     "turn": 1,
+     "round": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-eight-seats",
+  "rules": [
+   "L-16",
+   "L-20"
+  ],
+  "note": "eight seats: the round counter grows when seat 7 hands over to seat 0",
+  "options": {
+   "players": 8,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 30,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    61,
+    61,
+    61,
+    61,
+    61,
+    61,
+    61,
+    61
+   ],
+   "remaining": [
+    61,
+    61,
+    61,
+    61,
+    61,
+    61,
+    61,
+    61
+   ],
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 4
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 5
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 7
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "round": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-fail-stay",
+  "rules": [
+   "L-14",
+   "L-21"
+  ],
+  "note": "against, ladder 2 to 4, limit 3: a failure gives the seat its new rung at once (fail stay)",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      2
+     ],
+     "dartsUsed": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      4,
+      2
+     ],
+     "remaining": [
+      4,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      0
+     ],
+     "totalDarts": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": [
+      3,
+      6
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 4,
+     "round": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": [
+      4,
+      2
+     ],
+     "remaining": [
+      4,
+      2
+     ],
+     "attemptResult": "failure",
+     "totalDarts": [
+      6,
+      6
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-fail-minus",
+  "rules": [
+   "L-14",
+   "L-21"
+  ],
+  "note": "against, ladder 2 to 4, limit 3: a failure gives the seat its new rung at once (fail minus)",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "minus",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      2
+     ],
+     "dartsUsed": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      4,
+      2
+     ],
+     "remaining": [
+      4,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      0
+     ],
+     "totalDarts": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": [
+      3,
+      6
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 4,
+     "round": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": [
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      2
+     ],
+     "attemptResult": "failure",
+     "totalDarts": [
+      6,
+      6
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-fail-start",
+  "rules": [
+   "L-14",
+   "L-21"
+  ],
+  "note": "against, ladder 2 to 4, limit 3: a failure gives the seat its new rung at once (fail start)",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "start",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      2
+     ],
+     "dartsUsed": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      4,
+      2
+     ],
+     "remaining": [
+      4,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      0
+     ],
+     "totalDarts": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": [
+      3,
+      6
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 4,
+     "round": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": [
+      2,
+      2
+     ],
+     "remaining": [
+      2,
+      2
+     ],
+     "attemptResult": "failure",
+     "totalDarts": [
+      6,
+      6
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-ranking-seat-order",
+  "rules": [
+   "L-23",
+   "L-24"
+  ],
+  "note": "seats 1 and 2 are not done and equal in highest rung, rung and total darts: the lower seat is better",
+  "options": {
+   "players": 3,
+   "from": 2,
+   "to": 3,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2,
+      2
+     ],
+     "remaining": [
+      3,
+      2,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      3,
+      3
+     ],
+     "remaining": [
+      3,
+      3,
+      3
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2,
+      2
+     ],
+     "totalDarts": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      3,
+      3
+     ],
+     "dartsUsed": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": [
+      3,
+      3,
+      3
+     ],
+     "dartsUsed": [
+      0,
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      2,
+      2
+     ],
+     "totalDarts": [
+      3,
+      1,
+      1
+     ],
+     "done": [
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      0,
+      3,
+      0
+     ],
+     "turn": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      0,
+      3,
+      3
+     ],
+     "turn": null,
+     "round": 3,
+     "over": true,
+     "ranking": [
+      0,
+      1,
+      2
+     ],
+     "winner": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-ranking-total-darts",
+  "rules": [
+   "L-23"
+  ],
+  "note": "as before, but seat 1 needed 2 darts for its check: fewer total darts ranks seat 2 first",
+  "options": {
+   "players": 3,
+   "from": 2,
+   "to": 3,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2,
+      2
+     ],
+     "remaining": [
+      3,
+      2,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      3,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      2,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      3,
+      3
+     ],
+     "remaining": [
+      3,
+      3,
+      3
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2,
+      2
+     ],
+     "totalDarts": [
+      1,
+      2,
+      1
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      3,
+      3
+     ],
+     "dartsUsed": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": [
+      3,
+      3,
+      3
+     ],
+     "dartsUsed": [
+      0,
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      2,
+      2
+     ],
+     "totalDarts": [
+      3,
+      2,
+      1
+     ],
+     "done": [
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      0,
+      3,
+      0
+     ],
+     "turn": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      0,
+      3,
+      3
+     ],
+     "turn": null,
+     "round": 3,
+     "over": true,
+     "ranking": [
+      0,
+      2,
+      1
+     ],
+     "winner": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-ranking-highest-rung",
+  "rules": [
+   "L-23"
+  ],
+  "note": "seat 1 never checks, seat 2 checked rung 2: the higher highest rung ranks seat 2 first",
+  "options": {
+   "players": 3,
+   "from": 2,
+   "to": 3,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2,
+      2
+     ],
+     "remaining": [
+      3,
+      2,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      0,
+      3,
+      0
+     ],
+     "turn": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2,
+      3
+     ],
+     "remaining": [
+      3,
+      2,
+      3
+     ],
+     "dartsUsed": [
+      0,
+      3,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      2
+     ],
+     "totalDarts": [
+      1,
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      2,
+      3
+     ],
+     "dartsUsed": [
+      1,
+      3,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": [
+      3,
+      2,
+      3
+     ],
+     "dartsUsed": [
+      0,
+      3,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      0,
+      2
+     ],
+     "totalDarts": [
+      3,
+      0,
+      1
+     ],
+     "done": [
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      0,
+      6,
+      0
+     ],
+     "turn": 2,
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      0,
+      6,
+      3
+     ],
+     "turn": null,
+     "round": 3,
+     "over": true,
+     "ranking": [
+      0,
+      2,
+      1
+     ],
+     "winner": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-ranking-current-rung",
+  "rules": [
+   "L-23"
+  ],
+  "note": "seats 1 and 2 have the same highest rung and the same total darts (6): seat 2 is on rung 3, seat 1 fell back to rung 2, so seat 2 ranks first",
+  "options": {
+   "players": 3,
+   "from": 2,
+   "to": 3,
+   "onlyCheckable": 1,
+   "darts": 6,
+   "plus": 1,
+   "fail": "minus",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2,
+      2
+     ],
+     "remaining": [
+      3,
+      2,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      0,
+      0,
+      2
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      0,
+      0,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      3,
+      0,
+      3
+     ],
+     "turn": 1,
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      3,
+      4
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      3,
+      5
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": [
+      3,
+      3,
+      3
+     ],
+     "rung": [
+      3,
+      3,
+      3
+     ],
+     "dartsUsed": [
+      3,
+      3,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2,
+      2
+     ],
+     "totalDarts": [
+      1,
+      1,
+      6
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 3,
+     "round": 3
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      3,
+      3
+     ],
+     "dartsUsed": [
+      4,
+      3,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": [
+      3,
+      3,
+      3
+     ],
+     "dartsUsed": [
+      0,
+      3,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      2,
+      2
+     ],
+     "totalDarts": [
+      6,
+      1,
+      6
+     ],
+     "done": [
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      0,
+      4,
+      0
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "rung": [
+      3,
+      2,
+      3
+     ],
+     "remaining": [
+      3,
+      2,
+      3
+     ],
+     "dartsUsed": [
+      0,
+      0,
+      0
+     ],
+     "attemptResult": "failure",
+     "totalDarts": [
+      6,
+      6,
+      6
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "attemptResult": null,
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": [
+      0,
+      0,
+      3
+     ],
+     "turn": null,
+     "round": 4,
+     "over": true,
+     "ranking": [
+      0,
+      2,
+      1
+     ],
+     "winner": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-ranking-highest-before-rung",
+  "rules": [
+   "L-23",
+   "L-14",
+   "L-20",
+   "L-22",
+   "L-24"
+  ],
+  "note": "three seats, fail start: seat 1 checked rungs 2 and 3 (highest 3) but fell back to rung 2; seat 2 only checked rung 2 (highest 2) and stands on rung 3; seat 0 is done: the higher highest ranks before the higher current rung",
+  "options": {
+   "players": 3,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "start",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2,
+      2
+     ],
+     "remaining": [
+      3,
+      2,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": [
+      1,
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 3,
+     "round": 2
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      2,
+      3,
+      2
+     ],
+     "dartsUsed": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      4,
+      3,
+      2
+     ],
+     "remaining": [
+      4,
+      3,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      2,
+      0
+     ],
+     "totalDarts": [
+      3,
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 3
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      4,
+      2,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      4,
+      4,
+      2
+     ],
+     "remaining": [
+      4,
+      4,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      3,
+      3,
+      0
+     ],
+     "totalDarts": [
+      3,
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": [
+      3,
+      3,
+      6
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "attemptResult": null,
+     "visitStart": 4,
+     "round": 3
+    }
+   },
+   {
+    "do": "D2",
+    "expect": {
+     "attemptResult": "check",
+     "highest": [
+      4,
+      3,
+      0
+     ],
+     "totalDarts": [
+      4,
+      3,
+      6
+     ],
+     "done": [
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "attemptResult": null,
+     "visitStart": 4
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": [
+      4,
+      2,
+      2
+     ],
+     "remaining": [
+      4,
+      2,
+      2
+     ],
+     "attemptResult": "failure",
+     "totalDarts": [
+      4,
+      6,
+      6
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 2,
+     "attemptResult": null,
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      4,
+      2,
+      3
+     ],
+     "remaining": [
+      4,
+      2,
+      3
+     ],
+     "attemptResult": "check",
+     "highest": [
+      4,
+      3,
+      2
+     ],
+     "totalDarts": [
+      4,
+      6,
+      7
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": null,
+     "attemptResult": null,
+     "round": 4,
+     "over": true,
+     "ranking": [
+      0,
+      1,
+      2
+     ],
+     "winner": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-undo-check",
+  "rules": [
+   "L-27"
+  ],
+  "note": "undo while the check question is open changes nothing; a fix takes the check back and undo gives the new rung of the seat back too",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "rung": [
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 1 M",
+    "expect": {
+     "rung": [
+      2,
+      2
+     ],
+     "remaining": [
+      2,
+      2
+     ],
+     "attemptResult": null,
+     "highest": [
+      0,
+      0
+     ],
+     "totalDarts": [
+      0,
+      0
+     ],
+     "dartsUsed": [
+      1,
+      0
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "rung": [
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      2
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0
+     ],
+     "dartsUsed": [
+      0,
+      0
+     ],
+     "visit": [
+      {
+       "n": 1,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-undo-done",
+  "rules": [
+   "L-27"
+  ],
+  "note": "undo while the question of the last check is open changes nothing; a fix takes the check back, undo makes the seat done again",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 2,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "D1",
+    "expect": {
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0
+     ],
+     "done": [
+      true,
+      false
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 1 M",
+    "expect": {
+     "attemptResult": null,
+     "highest": [
+      0,
+      0
+     ],
+     "totalDarts": [
+      0,
+      0
+     ],
+     "done": [
+      false,
+      false
+     ],
+     "dartsUsed": [
+      1,
+      0
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      1,
+      0
+     ],
+     "done": [
+      true,
+      false
+     ],
+     "dartsUsed": [
+      0,
+      0
+     ],
+     "visit": [
+      {
+       "n": 1,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-undo-bust",
+  "rules": [
+   "L-27"
+  ],
+  "note": "undo while the bust question of seat 0 is open changes nothing; a fix takes the bust back and undo gives it back",
+  "options": {
+   "players": 2,
+   "from": 40,
+   "to": 40,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    40,
+    40
+   ],
+   "remaining": [
+    40,
+    40
+   ],
+   "visitStart": 40,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "T13",
+    "expect": {
+     "dartsUsed": [
+      3,
+      0
+     ],
+     "bust": true
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 1 S20",
+    "expect": {
+     "remaining": [
+      20,
+      40
+     ],
+     "bust": false,
+     "dartsUsed": [
+      1,
+      0
+     ],
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": [
+      40,
+      40
+     ],
+     "bust": true,
+     "dartsUsed": [
+      3,
+      0
+     ],
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-fix",
+  "rules": [
+   "L-28"
+  ],
+  "note": "fixes in a visit of seat 0: remove a bust, make a check, take the check away",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "dartsUsed": [
+      3,
+      0
+     ],
+     "bust": true
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "dartsUsed": [
+      2,
+      0
+     ],
+     "bust": false
+    }
+   },
+   {
+    "do": "fixopen 2 D1",
+    "expect": {
+     "rung": [
+      3,
+      2
+     ],
+     "remaining": [
+      3,
+      2
+     ],
+     "dartsUsed": [
+      0,
+      0
+     ],
+     "attemptResult": "check",
+     "highest": [
+      2,
+      0
+     ],
+     "totalDarts": [
+      2,
+      0
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "rung": [
+      2,
+      2
+     ],
+     "remaining": [
+      2,
+      2
+     ],
+     "dartsUsed": [
+      2,
+      0
+     ],
+     "attemptResult": null,
+     "highest": [
+      0,
+      0
+     ],
+     "totalDarts": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-fix-keeps-turn",
+  "rules": [
+   "L-28"
+  ],
+  "note": "fix never changes whose turn it is",
+  "options": {
+   "players": 2,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 30,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    61,
+    61
+   ],
+   "remaining": [
+    61,
+    61
+   ],
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": [
+      41,
+      61
+     ],
+     "dartsUsed": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": [
+      3,
+      0
+     ],
+     "visitStart": 61
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": [
+      41,
+      60
+     ],
+     "dartsUsed": [
+      3,
+      1
+     ]
+    }
+   },
+   {
+    "do": "fixopen 1 S2",
+    "expect": {
+     "remaining": [
+      41,
+      59
+     ],
+     "turn": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-fill-ends-attempt",
+  "rules": [
+   "L-11",
+   "L-27"
+  ],
+  "note": "undo while the question after a fill is open takes the filling back (the visit is open again with its dart); a second undo takes the dart back",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": 3,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "attemptResult": null,
+     "totalDarts": 0,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-after-fill",
+  "rules": [
+   "L-11",
+   "L-28"
+  ],
+  "note": "a fix after the filling of a visit takes the filled-in darts back: nine darts used, then the fix of the single dart leaves seven",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 4,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 5,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 6,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 7,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": 9,
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "fixopen 1 S5",
+    "expect": {
+     "remaining": 56,
+     "attemptResult": null,
+     "totalDarts": 0,
+     "dartsUsed": 7,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-takes-fix-back",
+  "rules": [
+   "L-28",
+   "L-27"
+  ],
+  "note": "three darts, a fix, undo takes the fix back, OK",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 56,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 51,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 46,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S20",
+    "expect": {
+     "remaining": 31,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 46,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 46,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-two-fixes-one-ok-undo",
+  "rules": [
+   "L-28",
+   "L-27"
+  ],
+  "note": "three darts, two fixes, one OK, undo takes back only the last fix, then the next visit",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 56,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 51,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 46,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 1 S20",
+    "expect": {
+     "remaining": 31,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S20",
+    "expect": {
+     "remaining": 16,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 31,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 31,
+     "visit": []
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 26,
+     "dartsUsed": 4,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-undo-last-visit",
+  "rules": [
+   "L-28",
+   "L-27"
+  ],
+  "note": "last visit: a fix, undo while the fix is open, OK",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 4,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 5,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 6,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 7,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 1 S5",
+    "expect": {
+     "remaining": 56,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 60,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": 9,
+     "dartsUsed": 9
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-undo-open-question",
+  "rules": [
+   "L-28",
+   "L-27"
+  ],
+  "note": "last visit with the question open: a fix, undo takes it back and the question is open again, a second undo does nothing, OK",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 4,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 5,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 6,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 7,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 1 S5",
+    "expect": {
+     "remaining": 56,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "dartsUsed": 6,
+     "visit": []
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": 8,
+     "dartsUsed": 8,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-against-undo-round",
+  "rules": [
+   "L-27",
+   "L-20"
+  ],
+  "note": "against: undo of the visit that closed a round gives the round number back; the last seat of the round plays again",
+  "options": {
+   "players": 2,
+   "from": 2,
+   "to": 4,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "against"
+  },
+  "start": {
+   "rung": [
+    2,
+    2
+   ],
+   "remaining": [
+    2,
+    2
+   ],
+   "visitStart": 2,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": [
+    0,
+    0
+   ],
+   "totalDarts": [
+    0,
+    0
+   ],
+   "over": false,
+   "done": [
+    false,
+    false
+   ],
+   "round": 1,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": [
+    0,
+    0
+   ]
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      1,
+      0
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      2,
+      0
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      0
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      1
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      2
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      3,
+      3
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "round": 2,
+     "visit": []
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "turn": 1,
+     "round": 1,
+     "dartsUsed": [
+      3,
+      2
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 0,
+     "round": 2,
+     "dartsUsed": [
+      3,
+      3
+     ],
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": [
+      4,
+      3
+     ],
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-fix-unreachable-drops-later",
+  "rules": [
+   "L-28"
+  ],
+  "note": "a fix of the second dart makes the number unreachable with the darts left, so the attempt ends there and the later darts of the visit are dropped",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 4,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "attemptResult": "failure",
+     "totalDarts": 3,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 3,
+     "totalDarts": 2,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "remaining": 61,
+     "attemptResult": null,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-onto-check",
+  "rules": [
+   "L-28",
+   "L-27"
+  ],
+  "note": "two fixes in a row: the first one makes a check, the second takes it back; after OK, undo gives the first fix back and the check question is asked again",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T13",
+    "expect": {
+     "remaining": 22,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 D11",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "remaining": 22,
+     "attemptResult": null,
+     "highest": 0,
+     "totalDarts": 0,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "rung": 62,
+     "remaining": 62,
+     "visitStart": 62,
+     "attemptResult": null,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-onto-bust",
+  "rules": [
+   "L-28",
+   "L-27"
+  ],
+  "note": "two fixes in a row: the first one makes a bust, the second takes it back; after OK, undo gives the first fix back and the bust question is asked again",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 1 T20",
+    "expect": {
+     "bust": true,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 1 M",
+    "expect": {
+     "bust": false,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "bust": true,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "bust": false,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-twice-in-correction",
+  "rules": [
+   "L-28",
+   "L-27"
+  ],
+  "note": "a fix makes a check, a second fix takes it back: the first undo takes back the second fix and the correction stays open, so the second undo takes back the first fix",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 9,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T13",
+    "expect": {
+     "remaining": 22,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 D11",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "remaining": 22,
+     "attemptResult": null,
+     "highest": 0,
+     "totalDarts": 0,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 61,
+     "totalDarts": 2,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 22,
+     "attemptResult": null,
+     "highest": 0,
+     "totalDarts": 0,
+     "visit": [
+      {
+       "n": 13,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 22,
+     "dartsUsed": 3,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "l170-undo-onto-unreachable",
+  "rules": [
+   "L-28",
+   "L-27"
+  ],
+  "note": "a fix leaves the target out of reach with the darts left, a second fix takes that back; after OK, undo gives the first fix back and the question of the failed attempt is asked again",
+  "options": {
+   "players": 1,
+   "from": 61,
+   "to": 170,
+   "onlyCheckable": 1,
+   "darts": 3,
+   "plus": 1,
+   "fail": "stay",
+   "mode": "together"
+  },
+  "start": {
+   "rung": 61,
+   "remaining": 61,
+   "visitStart": 61,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "totalDarts": 0,
+   "over": false,
+   "done": null,
+   "round": null,
+   "ranking": null,
+   "winner": null,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T7",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 39,
+     "attemptResult": "failure",
+     "totalDarts": 2,
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "remaining": 40,
+     "attemptResult": null,
+     "totalDarts": 0,
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 39,
+     "attemptResult": "failure",
+     "totalDarts": 2,
+     "visit": [
+      {
+       "n": 7,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "remaining": 61,
+     "attemptResult": null,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ }
+]

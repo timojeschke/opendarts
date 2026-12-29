@@ -1,0 +1,5374 @@
+[
+ {
+  "id": "o121-visit",
+  "rules": [
+   "O-01",
+   "O-02",
+   "O-03",
+   "O-07",
+   "O-14",
+   "O-15",
+   "O-21"
+  ],
+  "note": "start, a miss counts as thrown, three darts end the visit, a fourth is rejected, next with a full visit passes the turn (one player: the same)",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": [],
+     "visitStart": 60,
+     "turn": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-seats-and-fill",
+  "rules": [
+   "O-12",
+   "O-13",
+   "O-15"
+  ],
+  "note": "three seats, next with 1 dart fills with misses, next with 0 darts throws three misses, next with 2 darts, wrap to seat 0",
+  "options": {
+   "players": 3,
+   "darts": 30,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 101,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "turn": 1,
+     "visit": [],
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "turn": 2,
+     "visit": [],
+     "visitStart": 101
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 100,
+     "dartsUsed": 7,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 99,
+     "dartsUsed": 8,
+     "visit": [
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "turn": 0,
+     "visit": [],
+     "visitStart": 99
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-check-double",
+  "rules": [
+   "O-04",
+   "O-09",
+   "O-11",
+   "O-16",
+   "O-17",
+   "O-18",
+   "O-20"
+  ],
+  "note": "check with a double on the third dart, visit over, next starts target 122; protected value and highest move up",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 70,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T10",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 122
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "visit": [],
+     "visitStart": 122,
+     "attemptResult": null,
+     "bust": false,
+     "turn": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-check-bullseye",
+  "rules": [
+   "O-04"
+  ],
+  "note": "the bullseye is a double and checks",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 122
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-check-slow-no-protection",
+  "rules": [
+   "O-18"
+  ],
+  "note": "a check with the fourth dart does not raise the protected value, highest still moves",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 4,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 4
+    }
+   },
+   {
+    "do": "D2",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 4,
+     "attemptResult": "check",
+     "highest": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 122
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-bust-treble-to-zero",
+  "rules": [
+   "O-05",
+   "O-06",
+   "O-14"
+  ],
+  "note": "bust: a treble that brings R to exactly 0; R back to the visit start, D = start + 3",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 60
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 6,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "bust": false,
+     "visit": [],
+     "visitStart": 60
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-bust-single-to-zero",
+  "rules": [
+   "O-05",
+   "O-06"
+  ],
+  "note": "bust: a single that brings R to exactly 0 on the third dart; D = 0 + 3",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 10,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S10",
+    "expect": {
+     "remaining": 121,
+     "dartsUsed": 3,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 17,
+       "m": 3
+      },
+      {
+       "n": 10,
+       "m": 1
+      }
+     ],
+     "attemptResult": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-bust-one",
+  "rules": [
+   "O-05",
+   "O-06",
+   "O-14"
+  ],
+  "note": "bust: R would be exactly 1; the dart is the second of the visit, D still grows by 3 from the visit start",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 121,
+     "dartsUsed": 6,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "bust": false,
+     "visit": [],
+     "visitStart": 121,
+     "dartsUsed": 6
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-bust-below-zero",
+  "rules": [
+   "O-05",
+   "O-06"
+  ],
+  "note": "bust: R would be below 0 on the first dart of a visit",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 59
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 6,
+     "bust": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-limit-failure",
+  "rules": [
+   "O-08",
+   "O-09",
+   "O-11",
+   "O-19"
+  ],
+  "note": "limit 3: the third dart is no check, D is at least L: failure; next starts the same target (target never below P)",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 2,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "dartsUsed": 0,
+     "visit": [],
+     "visitStart": 121,
+     "attemptResult": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-unreachable",
+  "rules": [
+   "O-09",
+   "O-10"
+  ],
+  "note": "limit 3: after the first miss MIN(121) = 3 is more than the 2 darts left: failure at once",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 1,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   }
+  ]
+ },
+ {
+  "id": "o121-last-dart-check",
+  "rules": [
+   "O-09"
+  ],
+  "note": "a check with the very last allowed dart wins",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 122
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fail-minus",
+  "rules": [
+   "O-19",
+   "O-20",
+   "O-12"
+  ],
+  "note": "fail minus: target 123 fails to 122, 122 fails to 121 (never below P = 121); a later lower check does not lower highest",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 4,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 4
+    }
+   },
+   {
+    "do": "D2",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 4,
+     "attemptResult": "check",
+     "highest": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "visitStart": 122,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 62,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 2,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 4,
+     "attemptResult": "check",
+     "highest": 122
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 123,
+     "remaining": 123,
+     "dartsUsed": 0,
+     "visitStart": 123,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "remaining": 123
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "visitStart": 122,
+     "attemptResult": null,
+     "protected": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "dartsUsed": 0,
+     "visitStart": 121,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "dartsUsed": 0,
+     "visitStart": 121,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "protected": 122
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fail-cp",
+  "rules": [
+   "O-19"
+  ],
+  "note": "fail cp: after a failure the target is the protected value P, here 121 although Z - 1 would be 122",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "cp",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 4,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 4
+    }
+   },
+   {
+    "do": "D2",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 4,
+     "attemptResult": "check",
+     "highest": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "visitStart": 122,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 62,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 2,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 2
+    }
+   },
+   {
+    "do": "D1",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 4,
+     "attemptResult": "check",
+     "highest": 122
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 123,
+     "remaining": 123,
+     "dartsUsed": 0,
+     "visitStart": 123,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure",
+     "remaining": 123
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "dartsUsed": 0,
+     "visitStart": 121,
+     "attemptResult": null,
+     "protected": 121
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-plus-5",
+  "rules": [
+   "O-17",
+   "O-18"
+  ],
+  "note": "plus 5: next target 126, protected value 126",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 5
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 126
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 126,
+     "remaining": 126,
+     "protected": 126,
+     "attemptResult": null,
+     "visitStart": 126
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-plus-10",
+  "rules": [
+   "O-17",
+   "O-18"
+  ],
+  "note": "plus 10: next target 131, protected value 131",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 10
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 131
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 131,
+     "remaining": 131,
+     "protected": 131,
+     "attemptResult": null,
+     "visitStart": 131
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-cap-170-and-bogey",
+  "rules": [
+   "O-17",
+   "O-18",
+   "O-19",
+   "O-20",
+   "O-10"
+  ],
+  "note": "plus 10, limit 3: targets 121 131 141 151 161 170, never above 170; a check on 170 leaves P at 170; the bogey 169 is unreachable with 2 darts left",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 10
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 131
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 131,
+     "remaining": 131,
+     "attemptResult": null,
+     "visitStart": 131
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 71
+    }
+   },
+   {
+    "do": "T13",
+    "expect": {
+     "remaining": 32
+    }
+   },
+   {
+    "do": "D16",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 131,
+     "protected": 141
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 141,
+     "remaining": 141,
+     "attemptResult": null,
+     "visitStart": 141
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 81
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 24
+    }
+   },
+   {
+    "do": "D12",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 141,
+     "protected": 151
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 151,
+     "remaining": 151,
+     "attemptResult": null,
+     "visitStart": 151
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 91
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 40
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 151,
+     "protected": 161
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 161,
+     "remaining": 161,
+     "attemptResult": null,
+     "visitStart": 161
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 101
+    }
+   },
+   {
+    "do": "T17",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 161,
+     "protected": 170
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 170,
+     "remaining": 170,
+     "attemptResult": null,
+     "visitStart": 170
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 110
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 170,
+     "protected": 170
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 170,
+     "remaining": 170,
+     "attemptResult": null,
+     "visitStart": 170
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 169,
+     "dartsUsed": 1,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 170,
+     "remaining": 170,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "protected": 170,
+     "visitStart": 170
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-new-attempt-next-seat",
+  "rules": [
+   "O-16"
+  ],
+  "note": "two seats: seat 0 ends the visit, seat 1 checks with its second dart; the next attempt starts with seat 0",
+  "options": {
+   "players": 2,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "visitStart": 59
+    }
+   },
+   {
+    "do": "S19",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 5,
+     "attemptResult": "check",
+     "highest": 121,
+     "turn": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "turn": 0,
+     "visit": [],
+     "attemptResult": null,
+     "visitStart": 122
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-new-attempt-turn-after-mid-visit-end",
+  "rules": [
+   "O-16"
+  ],
+  "note": "three seats: a check by seat 0 with its third dart; the new attempt is thrown by seat 1",
+  "options": {
+   "players": 3,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 122
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "target": 122,
+     "remaining": 122,
+     "attemptResult": null,
+     "visitStart": 122
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-dart",
+  "rules": [
+   "O-22"
+  ],
+  "note": "undo takes back darts one by one; with no dart in the visit it changes nothing",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 56,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 121,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-bust",
+  "rules": [
+   "O-22"
+  ],
+  "note": "undo while the bust question is open changes nothing; a fix takes the bust back and undo takes the fix back",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 121,
+     "dartsUsed": 3,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 60,
+     "bust": false,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 121,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-check",
+  "rules": [
+   "O-22"
+  ],
+  "note": "undo while the check question is open changes nothing; a fix takes the check back and undo gives it back, with the result, highest and counters as before",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 3,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 122
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 3 S1",
+    "expect": {
+     "remaining": 49,
+     "attemptResult": null,
+     "protected": 121,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "protected": 122,
+     "highest": 121,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-failure",
+  "rules": [
+   "O-22"
+  ],
+  "note": "undo while the question of a failure is open changes nothing; a fix to a check ends the question with a check",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 3 DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "protected": 122,
+     "highest": 121,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-after-next",
+  "rules": [
+   "O-22"
+  ],
+  "note": "undo after next takes back the filling of the visit that next has closed: that visit is open again with its dart, and a second undo takes the dart back",
+  "options": {
+   "players": 2,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visit": [],
+     "visitStart": 61
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "turn": 0,
+     "remaining": 61,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "visitStart": 121
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "turn": 0,
+     "remaining": 121,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-fix",
+  "rules": [
+   "O-22",
+   "O-23"
+  ],
+  "note": "undo takes back the last fix, then the dart before it",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 56,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 1 T19",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 56,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-basic",
+  "rules": [
+   "O-23"
+  ],
+  "note": "fix replaces a dart in the middle of the visit",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 56
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 2 D5",
+    "expect": {
+     "remaining": 51,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 5,
+       "m": 2
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-to-bust-drops-later",
+  "rules": [
+   "O-23"
+  ],
+  "note": "a fix makes the second dart a bust: the third dart is dropped; undo changes nothing while the bust question is open, a fix takes the bust back and undo gives it back",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 2 T20",
+    "expect": {
+     "remaining": 121,
+     "dartsUsed": 3,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 60,
+     "bust": false,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 121,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-from-bust",
+  "rules": [
+   "O-23"
+  ],
+  "note": "a fix removes the bust: play goes on in the visit",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 121,
+     "dartsUsed": 3,
+     "bust": true
+    }
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 2,
+     "bust": false,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-check",
+  "rules": [
+   "O-23"
+  ],
+  "note": "a fix makes a check, and another fix takes it away again",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 3 DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 122
+    }
+   },
+   {
+    "do": "fixopen 3 M",
+    "expect": {
+     "remaining": 50,
+     "attemptResult": null,
+     "highest": 0,
+     "protected": 121
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-removes-check",
+  "rules": [
+   "O-23"
+  ],
+  "note": "a fix of the first dart means the later double no longer checks; the visit is over by its three darts",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "highest": 121,
+     "protected": 122
+    }
+   },
+   {
+    "do": "fixopen 1 S20",
+    "expect": {
+     "remaining": 40,
+     "dartsUsed": 3,
+     "attemptResult": null,
+     "highest": 0,
+     "protected": 121,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "S1",
+    "rejected": true
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-out-of-range",
+  "rules": [
+   "O-23"
+  ],
+  "note": "fix with i outside 1 to the number of darts changes nothing, also with an empty visit",
+  "options": {
+   "players": 2,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "fixopen 2 T19",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 4 T19",
+    "expect": {}
+   },
+   {
+    "do": "fixopen 0 T19",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visit": [],
+     "visitStart": 61
+    }
+   },
+   {
+    "do": "fixopen 1 T19",
+    "expect": {}
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-keeps-turn",
+  "rules": [
+   "O-23"
+  ],
+  "note": "fix never changes whose turn it is",
+  "options": {
+   "players": 2,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "turn": 1,
+     "dartsUsed": 3,
+     "visitStart": 61
+    }
+   },
+   {
+    "do": "S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "fixopen 1 S2",
+    "expect": {
+     "remaining": 59,
+     "dartsUsed": 4,
+     "turn": 1,
+     "visit": [
+      {
+       "n": 2,
+       "m": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-rejected-inputs",
+  "rules": [
+   "O-21"
+  ],
+  "note": "darts that are no dart are rejected and change nothing: n above 20, bull with a treble, miss with a ring, fix with such a dart",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S21",
+    "rejected": true
+   },
+   {
+    "do": "T25",
+    "rejected": true
+   },
+   {
+    "do": "S0",
+    "rejected": true
+   },
+   {
+    "do": "T0",
+    "rejected": true
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "fixopen 1 T25",
+    "rejected": true
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-3",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 3: with MIN(121) = 3 the attempt fails at D = 1",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 1,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-6",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 6: with MIN(121) = 3 the attempt fails at D = 4",
+  "options": {
+   "players": 1,
+   "darts": 6,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 4,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-9",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 9: with MIN(121) = 3 the attempt fails at D = 7",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-12",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 12: with MIN(121) = 3 the attempt fails at D = 10",
+  "options": {
+   "players": 1,
+   "darts": 12,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 10,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-15",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 15: with MIN(121) = 3 the attempt fails at D = 13",
+  "options": {
+   "players": 1,
+   "darts": 15,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 13,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-18",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 18: with MIN(121) = 3 the attempt fails at D = 16",
+  "options": {
+   "players": 1,
+   "darts": 18,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 16,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-21",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 21: with MIN(121) = 3 the attempt fails at D = 19",
+  "options": {
+   "players": 1,
+   "darts": 21,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 19,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-24",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 24: with MIN(121) = 3 the attempt fails at D = 22",
+  "options": {
+   "players": 1,
+   "darts": 24,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 22,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-27",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 27: with MIN(121) = 3 the attempt fails at D = 25",
+  "options": {
+   "players": 1,
+   "darts": 27,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 24,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 25,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-darts-30",
+  "rules": [
+   "O-08"
+  ],
+  "note": "limit 30: with MIN(121) = 3 the attempt fails at D = 28",
+  "options": {
+   "players": 1,
+   "darts": 30,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 9,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 12,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 15,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 18,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 21,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 24,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 27,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 28,
+     "attemptResult": "failure"
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-climb-to-170",
+  "rules": [
+   "O-17"
+  ],
+  "note": "plus 10 from 121: the success target is clamped to 170 and stays there",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 10
+  },
+  "start": {
+   "target": 121,
+   "highest": 0,
+   "attemptResult": null
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "S11",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 131,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T13",
+    "expect": {}
+   },
+   {
+    "do": "D16",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 131
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 141,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T19",
+    "expect": {}
+   },
+   {
+    "do": "D12",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 141
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 151,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T17",
+    "expect": {}
+   },
+   {
+    "do": "D20",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 151
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 161,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T17",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 161
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 170,
+     "attemptResult": null
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "T20",
+    "expect": {}
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "attemptResult": "check",
+     "highest": 170
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 170,
+     "attemptResult": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-highest-keeps-max",
+  "rules": [
+   "O-17",
+   "O-18",
+   "O-19",
+   "O-20"
+  ],
+  "note": "plus 1, checks with five darts leave the protected value: checks 121 and 122, then 123 fails and 122 fails down to 121; a check of 121 does not lower highest",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 101,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 81,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 61,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 5,
+     "attemptResult": "check",
+     "highest": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 122,
+     "protected": 121
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 102,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 82,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 62,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 62,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "S12",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 5,
+     "attemptResult": "check",
+     "highest": 122
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 123,
+     "remaining": 123,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 123,
+     "protected": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 122,
+     "protected": 121
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "dartsUsed": 7,
+     "attemptResult": "failure"
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 121,
+     "remaining": 121,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 121,
+     "protected": 121
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 101,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 81,
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 61,
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "DB",
+    "expect": {
+     "remaining": 0,
+     "dartsUsed": 5,
+     "attemptResult": "check",
+     "highest": 122
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "dartsUsed": 0,
+     "attemptResult": null,
+     "visitStart": 122,
+     "protected": 121,
+     "highest": 122
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-fill-ends-attempt",
+  "rules": [
+   "O-13",
+   "O-22"
+  ],
+  "note": "undo while the question after a fill is open takes the filling back (the visit is open again with its dart); a second undo takes the dart back",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 110,
+     "visit": [
+      {
+       "n": 11,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "attemptResult": null,
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 121,
+     "visit": [],
+     "dartsUsed": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-after-fill",
+  "rules": [
+   "O-13",
+   "O-23"
+  ],
+  "note": "a fix after the filling of a visit takes the filled-in darts back: nine darts used, then the fix of the single dart leaves seven",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 5
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 7
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "dartsUsed": 9
+    }
+   },
+   {
+    "do": "fixopen 1 T19",
+    "expect": {
+     "remaining": 64,
+     "attemptResult": null,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 7
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-takes-fix-back",
+  "rules": [
+   "O-23",
+   "O-22"
+  ],
+  "note": "three darts, a fix, undo takes the fix back, OK",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 116,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 111,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 106,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 2 S20",
+    "expect": {
+     "remaining": 91,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 106,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 106,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-two-fixes-one-ok-undo",
+  "rules": [
+   "O-23",
+   "O-22"
+  ],
+  "note": "three darts, two fixes, one OK, undo takes back only the last fix, then the next visit",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 116,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 111,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 106,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 1 S20",
+    "expect": {
+     "remaining": 91,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S20",
+    "expect": {
+     "remaining": 76,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 91,
+     "visit": [
+      {
+       "n": 20,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      },
+      {
+       "n": 5,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 91,
+     "visit": []
+    }
+   },
+   {
+    "do": "S5",
+    "expect": {
+     "remaining": 86,
+     "visit": [
+      {
+       "n": 5,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-undo-last-visit",
+  "rules": [
+   "O-23",
+   "O-22"
+  ],
+  "note": "last visit: a fix, undo while the fix is open, OK",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 5
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 7
+    }
+   },
+   {
+    "do": "fixopen 1 T19",
+    "expect": {
+     "remaining": 64,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": "failure",
+     "dartsUsed": 9
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-undo-open-question",
+  "rules": [
+   "O-23",
+   "O-22"
+  ],
+  "note": "last visit with the question open: a fix, undo takes it back and the question is open again, a second undo does nothing, OK",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 4
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 5
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 6
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visit": []
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 7
+    }
+   },
+   {
+    "do": "fixopen 1 T19",
+    "expect": {
+     "remaining": 64,
+     "attemptResult": null,
+     "visit": [
+      {
+       "n": 19,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 121,
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {}
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "next",
+    "expect": {
+     "attemptResult": null,
+     "visit": [],
+     "dartsUsed": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-fix-unreachable-drops-later",
+  "rules": [
+   "O-23"
+  ],
+  "note": "a fix of the first dart makes the number unreachable with the darts left, so the attempt ends there and the later darts of the visit are dropped",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "highest": 0,
+   "protected": 121,
+   "dartsUsed": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "dartsUsed": 1,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "T19",
+    "expect": {
+     "remaining": 4,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 19,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "attemptResult": "failure",
+     "dartsUsed": 3,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 19,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S1",
+    "expect": {
+     "remaining": 60,
+     "dartsUsed": 2,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 1,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "remaining": 121,
+     "attemptResult": null,
+     "dartsUsed": 0,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-onto-check",
+  "rules": [
+   "O-23",
+   "O-22"
+  ],
+  "note": "two fixes in a row: the first one makes a check, the second takes it back; after OK, undo gives the first fix back and the check question is asked again",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 3 DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "protected": 122,
+     "highest": 121,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 3 M",
+    "expect": {
+     "remaining": 50,
+     "attemptResult": null,
+     "protected": 121,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "protected": 122,
+     "highest": 121,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "target": 122,
+     "remaining": 122,
+     "visitStart": 122,
+     "attemptResult": null,
+     "visit": [],
+     "dartsUsed": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-onto-bust",
+  "rules": [
+   "O-23",
+   "O-22"
+  ],
+  "note": "two fixes in a row: the first one makes a bust, the second takes it back; after OK, undo gives the first fix back and the bust question is asked again",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 2 T20",
+    "expect": {
+     "remaining": 121,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 M",
+    "expect": {
+     "remaining": 61,
+     "bust": false,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 121,
+     "bust": true,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "bust": false,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-twice-in-correction",
+  "rules": [
+   "O-23",
+   "O-22"
+  ],
+  "note": "a fix makes a check, a second fix takes it back: the first undo takes back the second fix and the correction stays open, so the second undo takes back the first fix",
+  "options": {
+   "players": 1,
+   "darts": 9,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "M",
+    "expect": {
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ],
+     "dartsUsed": 3
+    }
+   },
+   {
+    "do": "fixopen 3 DB",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "protected": 122,
+     "highest": 121,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 3 M",
+    "expect": {
+     "remaining": 50,
+     "attemptResult": null,
+     "protected": 121,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 0,
+     "attemptResult": "check",
+     "protected": 122,
+     "highest": 121,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 25,
+       "m": 2
+      }
+     ]
+    }
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 50,
+     "attemptResult": null,
+     "protected": 121,
+     "highest": 0,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      },
+      {
+       "n": 0,
+       "m": 0
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "visitStart": 50,
+     "visit": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "o121-undo-onto-unreachable",
+  "rules": [
+   "O-23",
+   "O-22"
+  ],
+  "note": "a fix leaves the target out of reach with the darts left, a second fix takes that back; after OK, undo gives the first fix back and the question of the failed attempt is asked again",
+  "options": {
+   "players": 1,
+   "darts": 3,
+   "fail": "minus",
+   "plus": 1
+  },
+  "start": {
+   "target": 121,
+   "remaining": 121,
+   "visitStart": 121,
+   "bust": false,
+   "attemptResult": null,
+   "turn": 0,
+   "protected": 121,
+   "highest": 0
+  },
+  "steps": [
+   {
+    "do": "T20",
+    "expect": {
+     "remaining": 61,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      }
+     ],
+     "dartsUsed": 1
+    }
+   },
+   {
+    "do": "S11",
+    "expect": {
+     "remaining": 50,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      }
+     ],
+     "dartsUsed": 2
+    }
+   },
+   {
+    "do": "fixopen 2 S12",
+    "expect": {
+     "remaining": 49,
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 12,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "fixopen 2 S11",
+    "expect": {
+     "remaining": 50,
+     "attemptResult": null,
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 11,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "ok",
+    "expect": {}
+   },
+   {
+    "do": "undo",
+    "expect": {
+     "remaining": 49,
+     "attemptResult": "failure",
+     "visit": [
+      {
+       "n": 20,
+       "m": 3
+      },
+      {
+       "n": 12,
+       "m": 1
+      }
+     ]
+    }
+   },
+   {
+    "do": "next",
+    "expect": {
+     "remaining": 121,
+     "attemptResult": null,
+     "visit": [],
+     "dartsUsed": 0
+    }
+   }
+  ]
+ }
+]

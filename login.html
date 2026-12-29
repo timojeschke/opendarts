@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Anmelden · OpenDarts</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
+<script src="/assets/sprache.js"></script>
+<script src="/assets/sprache-en.js"></script>
+<style>
+@font-face{font-family:"Barlow Condensed";src:url("/assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Archivo";src:url("/assets/fonts/archivo-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--schwarz:#0c0d0f;--weiss:#f3f2ee;--rot:#e3242b;--gruen:#0f7a3e;--rot-hell:#ff6b70;--gruen-hell:#3ad16a;--linie:#262626;--linie2:#3a3a3a;--grau:#b4b3ad;--grau2:#85847e;
+  --hl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--zahl:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--text:"Archivo",system-ui,sans-serif;--neig:skewX(-9.4deg)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--schwarz);color:var(--weiss);font-family:var(--text);overflow-x:hidden}
+.deko{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deko .ring{position:absolute;right:-18vmin;top:4vmin;width:100vmin;height:100vmin;opacity:.06}
+.deko .raster{position:absolute;width:168px;height:126px;background-size:14px 14px}
+.deko .raster.r{top:24px;right:16px;background-image:radial-gradient(var(--rot) 2px,transparent 2.4px)}
+.deko .raster.g{bottom:16px;left:16px;background-image:radial-gradient(var(--gruen) 2px,transparent 2.4px)}
+main{position:relative;z-index:1;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:max(env(safe-area-inset-top),64px) 16px 32px}   /* fixed top edge: logo and title stay put between the views; safe area for the web-app mode */
+body>main:not(#_):not(#__){flex-direction:column;align-items:center;justify-content:flex-start;padding:max(env(safe-area-inset-top),64px) 16px max(env(safe-area-inset-bottom),8px)}
+body>main>.karte:not(#_):not(#__){flex:none;margin:0 auto}   /* vollbild.css centres the card vertically (margin:auto 0): that made logo and title jump between the views */
+@media (max-height:860px){body>main>.karte>h1:not(#_):not(#__){font-size:clamp(34px,min(11vw,7dvh),66px)}}   /* logo beside the title: the longest word (REGISTRIEREN.) must stay above its underline */
+.karte{width:100%;max-width:440px}
+.logo{display:flex;align-items:center;justify-content:center;width:112px;height:112px;padding:6px;margin:0 0 28px;border-radius:50%;background:var(--weiss);box-shadow:0 8px 26px rgba(227,36,43,.25)}
+.logo img{width:100%;height:100%;object-fit:contain}
+h1{margin:0;font-family:var(--hl);font-weight:400;font-size:clamp(48px,11vw,72px);line-height:.95;text-transform:uppercase}
+h1 span{display:inline-block;transform:var(--neig)} h1 em{font-style:normal;color:var(--rot)}
+.band-g{width:fit-content;margin:18px 0 34px -6px;padding:9px 44px 9px 30px;background:var(--gruen);clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);font-family:var(--zahl);font-size:20px;letter-spacing:4px}
+form{border-top:2px solid var(--weiss)}
+label{display:block;padding:18px 0 0;font-family:var(--zahl);font-size:18px;letter-spacing:2px;color:var(--grau)}
+input{display:block;width:100%;min-height:52px;margin:8px 0 0;padding:0 14px;background:#0c0c0c;border:1px solid var(--linie2);border-radius:0;color:var(--weiss);font:500 17px var(--text);outline:none;transition:border-color .15s var(--kurve)}
+input:focus{border-color:var(--weiss)}
+.meldung{min-height:22px;margin:16px 0 0;font-size:14px;line-height:1.5;color:var(--rot-hell)}
+.meldung.ok{color:var(--gruen-hell)}
+button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:18px 0 0;border:0;background:var(--rot);color:var(--weiss);font-family:var(--zahl);font-size:24px;letter-spacing:2px;cursor:pointer;transition:transform .12s var(--kurve),background-color .18s var(--kurve)} button:active{transform:scale(.97)} button:disabled{opacity:.55;cursor:default}
+button:focus{outline:none} button:focus-visible,input:focus-visible{outline:2px solid var(--weiss);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Switch in the page style (as in the games), no browser checkbox */
+button.schalter{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:auto;min-height:44px;margin:16px 0 0;padding:0;background:transparent;border:0;
+  font-family:var(--zahl);font-size:17px;letter-spacing:1.5px;color:var(--grau);text-align:left;cursor:pointer;transform:none}
+@media (hover:hover) and (pointer:fine){button.schalter:hover{background:transparent;color:var(--weiss)}}
+/* The one quiet second button of a view: between password and code from the phone. It stays dark so that only the red button reads as the main one */
+button.umschalter{min-height:54px;padding:0 16px;background:#17181b;border:1px solid #6b6b6b;font-size:20px;box-shadow:0 6px 16px rgba(0,0,0,.45);
+  transition:transform var(--dauer-hover) var(--kurve),background-color var(--dauer-hover) var(--kurve),border-color var(--dauer-hover) var(--kurve),box-shadow var(--dauer-hover) var(--kurve)}
+@media (hover:hover) and (pointer:fine){button.umschalter:hover{background:#262a30;border-color:var(--weiss);transform:translateY(-2px)}}
+button.umschalter:active{transform:scale(.97);box-shadow:none;transition-duration:var(--dauer-druck)}
+.trenner{display:flex;align-items:center;gap:16px;margin:32px 0 0;font:500 14px var(--text);color:var(--grau)}
+.trenner::before,.trenner::after{content:"";flex:1;border-top:1px solid var(--linie2)}
+input.codefeld{min-height:76px;text-align:center;font:400 36px var(--hl);letter-spacing:.2em;text-indent:.2em}
+/* On is a white surface with a tick and a dark handle, off only an outline: the state must not depend on a colour. Red belongs to the main button */
+.schalter i{position:relative;flex:none;width:44px;height:24px;border:1px solid var(--grau2);transition:background .2s var(--kurve),border-color .2s var(--kurve)}
+.schalter i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:var(--grau);transition:transform .2s var(--kurve),background .2s var(--kurve)}
+.schalter i::before{content:"";position:absolute;top:4px;left:9px;width:5px;height:10px;border:solid var(--schwarz);border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0;transition:opacity .2s var(--kurve)}
+#bleiben[aria-checked="true"] i{background:var(--weiss)!important;border-color:var(--weiss)}   /* opendarts.css paints switches red with !important */
+#bleiben[aria-checked="true"] i::before{opacity:1}
+.schalter[aria-checked="true"] i::after{background:var(--schwarz);transform:translateX(20px)}
+.schalter span{position:relative;top:-1px}   /* capitals of this font sit one pixel below the middle of the line */
+/* More views: register, forgotten password */
+.nebenlinks{display:flex;flex-wrap:wrap;gap:0 28px;margin:14px 0 0}
+.nebenlinks a,.feld-pw a{display:inline-flex;align-items:center;min-height:44px;font:500 14px var(--text);color:var(--grau);text-decoration:underline;text-underline-offset:4px;transition:color var(--dauer-hover) var(--kurve)}
+@media (hover:hover) and (pointer:fine){.nebenlinks a:hover,.feld-pw a:hover{color:var(--weiss)}} a:focus{outline:none} a:focus-visible{outline:2px solid var(--weiss);outline-offset:3px}
+/* An action among the side links looks like them (#_ outranks the form buttons of vollbild.css); while it waits the label counts down and stays readable */
+.nebenlinks button:not(#_){width:auto;min-height:44px;margin:0;padding:0;background:transparent;font:500 14px var(--text);letter-spacing:0;color:var(--grau);text-decoration:underline;text-underline-offset:4px;transition:color var(--dauer-hover) var(--kurve),transform var(--dauer-druck) var(--kurve)}
+.nebenlinks button:not(#_):disabled{opacity:1;text-decoration:none}
+@media (hover:hover) and (pointer:fine){.nebenlinks button:not(#_):hover{background:transparent}.nebenlinks button:not(#_):not(:disabled):hover{color:var(--weiss)}}
+#cMail{color:var(--grau);background:transparent}
+/* Privacy, legal notice and source code: quiet at the lower edge in every view, below the card when it is taller than the screen */
+.rechtslinks{justify-content:center;gap:0 24px;margin:auto 0 0;padding-top:24px}
+.rechtslinks a{gap:8px;font-weight:400;text-decoration:none}
+/* Language: must be changeable before the login */
+.sprachen{position:absolute;top:max(env(safe-area-inset-top),16px);right:16px;display:flex}
+.sprachen button{width:48px;min-height:44px;margin:0;background:transparent;font-size:18px;color:var(--grau);transition:color var(--dauer-hover) var(--kurve),transform var(--dauer-druck) var(--kurve)}
+.sprachen button[aria-pressed="true"]{color:var(--weiss)}
+.sprachen button:active{transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){.sprachen button:hover{background:transparent;color:var(--weiss)}}
+/* Tabs log in | sign up take the place of the title; the title stays for screen readers */
+.reiter{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--linie2)}
+.reiter a{display:flex;align-items:center;justify-content:center;min-height:50px;font-family:var(--zahl);font-size:24px;letter-spacing:1.5px;color:var(--grau);text-decoration:none;box-shadow:inset 0 0 var(--rot);transition:color var(--dauer-hover) var(--kurve),box-shadow var(--dauer-hover) var(--kurve)}
+.reiter a[aria-current]{color:var(--weiss);box-shadow:inset 0 -3px var(--rot)}
+.reiter a:active{color:var(--weiss)}
+@media (hover:hover) and (pointer:fine){.reiter a:not([aria-current]):hover{color:var(--weiss);box-shadow:inset 0 -3px var(--linie2)}}
+#titel.nur-vorlesen{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#fLogin,#fReg{border-top:0}
+#fLogin>label:first-child,#fReg>label:first-child{padding-top:22px}
+#bLogin{margin-top:24px}
+body>main .karte .meldung:empty{min-height:0;margin:0}
+/* Label and link share the row above the field; in the tab order the field comes before the link */
+.feld-pw{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:end;margin-top:10px}
+.feld-pw input{grid-column:1 / -1;grid-row:2}
+.feld-pw a{grid-column:2;grid-row:1;margin-bottom:-14px}
+@media (max-height:860px){body>main>.karte>.reiter{grid-column:1 / -1;margin-top:12px}}
+@media (max-height:520px) and (min-width:600px){body>main>.karte>.reiter{grid-column:1;grid-row:2;margin-top:0}.reiter a{font-size:20px}}
+.hinweis{margin:16px 0 0;font-size:14px;line-height:1.6;color:var(--grau)}
+input.code{font-family:var(--zahl);font-size:34px;letter-spacing:12px;text-align:center}
+/* Honeypot field against bots: outside the picture instead of display:none (some bots skip hidden fields), aria-hidden for screen readers, not reachable by Tab */
+.falle{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+/* Result view after deleting the account: date large between two lines, one button */
+.datum-gross{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;padding:12px 0;margin:24px 0;border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
+.datum-gross b{font-family:var(--hl);font-weight:400;font-size:40px;line-height:1}
+.datum-gross span{font-family:var(--zahl);font-size:19px;letter-spacing:1.5px;color:var(--grau)}
+.aktionen{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.aktionen button{margin:0}
+@media (min-width:641px){.aktionen button{width:auto;padding:0 32px}}
+#dDeaktiviert .hinweis{margin:24px 0 0}
+#dDeaktiviert .datum-gross+.hinweis{margin-top:0}
+/* vollbild.css puts the card on a grid on low screens and sets the forms across; the result view is no form, so it needs the same placement */
+@media (max-height:860px){body>main>.karte>#dDeaktiviert{grid-column:1 / -1}}
+@media (max-height:520px) and (min-width:600px){body>main>.karte>#dDeaktiviert{grid-column:2;grid-row:1 / -1;align-self:center}}
+</style>
+<link rel="stylesheet" href="/assets/vollbild.css">
+<link rel="stylesheet" href="/assets/opendarts.css">
+<link rel="stylesheet" href="/assets/spiel-gemeinsam.css">
+<script src="/assets/dialog-baustein.js" defer></script>
+</head>
+<body>
+<div class="deko" aria-hidden="true">
+  <svg class="ring" viewBox="-100 -100 200 200"><g fill="none" stroke="#fff" stroke-width=".6"><circle r="96"/><circle r="80"/><circle r="50"/><circle r="45"/><circle r="8"/><circle r="3"/>
+    <path d="M15.0 -94.8L-15.0 94.8M43.6 -85.5L-43.6 85.5M67.9 -67.9L-67.9 67.9M85.5 -43.6L-85.5 43.6M94.8 -15.0L-94.8 15.0M94.8 15.0L-94.8 -15.0M85.5 43.6L-85.5 -43.6M67.9 67.9L-67.9 -67.9M43.6 85.5L-43.6 -85.5M15.0 94.8L-15.0 -94.8"/></g></svg>
+  <div class="raster r"></div><div class="raster g"></div>
+</div>
+<main>
+  <div class="sprachen" id="sprachen" role="group" aria-label="Sprache">
+    <button type="button" lang="de" data-sprache="de" aria-label="Deutsch" data-t-aus>DE</button>
+    <button type="button" lang="en" data-sprache="en" aria-label="English" data-t-aus>EN</button>
+  </div>
+  <div class="karte">
+    <div class="logo"><img src="/assets/OpenDarts-Logo.svg" alt="OpenDarts"></div>
+    <h1 id="titel" class="nur-vorlesen" tabindex="-1"><span>Anmelden<em>.</em></span></h1>
+    <nav class="reiter" id="reiter" aria-label="Konto"><a href="#anmelden" aria-current="page">ANMELDEN</a><a href="#registrieren">REGISTRIEREN</a></nav>
+
+    <form id="fLogin" method="post" autocomplete="on" novalidate>
+      <label for="benutzer">NAME ODER MAIL-ADRESSE</label>
+      <input id="benutzer" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254">
+      <div class="feld-pw">
+        <label for="passwort">PASSWORT</label>
+        <input id="passwort" name="password" type="password" autocomplete="current-password" required maxlength="200">
+        <a href="#vergessen">Passwort vergessen?</a>
+      </div>
+      <button type="button" class="schalter" id="bleiben" role="switch" aria-checked="true"><i></i><span>ANGEMELDET BLEIBEN</span></button>
+      <div class="meldung" id="mLogin" role="alert"></div>
+      <button type="submit" id="bLogin">ANMELDEN</button>
+      <div class="trenner">oder</div>
+      <button type="button" class="umschalter" id="zuKoppeln"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span>MIT HANDY-CODE ANMELDEN</span></button>
+    </form>
+
+    <form id="fKoppeln" autocomplete="off" novalidate hidden>
+      <label for="kcode">CODE VOM ANDEREN GERÄT</label>
+      <input id="kcode" class="codefeld" name="koppelcode" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="11" placeholder="000 000 000">
+      <div class="meldung" id="mKoppeln" role="alert"></div>
+      <button type="submit" id="bKoppeln">ANMELDEN</button>
+      <div class="trenner">oder</div>
+      <button type="button" class="umschalter" id="zuLogin">MIT PASSWORT ANMELDEN</button>
+    </form>
+
+    <form id="fReg" autocomplete="on" novalidate hidden>
+      <label for="rName">VOLLER NAME</label>
+      <input id="rName" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" required maxlength="40">
+      <label for="rMail">MAIL-ADRESSE</label>
+      <input id="rMail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254">
+      <label for="rPw1">PASSWORT</label>
+      <input id="rPw1" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <label for="rPw2">PASSWORT WIEDERHOLEN</label>
+      <input id="rPw2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <div class="falle" aria-hidden="true"><label for="rHp">Zusatzinfo (bitte leer lassen)</label><input id="rHp" name="zusatzinfo" type="text" tabindex="-1" autocomplete="off" spellcheck="false" maxlength="100" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"></div>
+      <p class="hinweis">Du meldest dich später mit deinem Namen oder deiner Mail-Adresse an. Wir schicken dir einen Code per Mail.</p>
+      <div class="meldung" id="mReg" role="alert"></div>
+      <button type="submit" id="bReg">CODE ANFORDERN</button>
+    </form>
+
+    <form id="fCode" autocomplete="off" novalidate hidden>
+      <label for="cMail">MAIL-ADRESSE</label>
+      <input id="cMail" type="email" readonly>
+      <label for="cCode">CODE AUS DER MAIL</label>
+      <input id="cCode" class="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]*">
+      <p class="hinweis">Der Code ist 15 Minuten gültig. Schau auch im Spam-Ordner nach.</p>
+      <div class="meldung" id="mCode" role="alert"></div>
+      <button type="submit" id="bCode">KONTO ANLEGEN</button>
+      <div class="nebenlinks"><button type="button" id="cAgain">Neu anfordern</button><a href="#registrieren">Angaben ändern</a></div>
+    </form>
+
+    <form id="fVergessen" autocomplete="on" novalidate hidden>
+      <label for="vKennung">NAME ODER MAIL-ADRESSE</label>
+      <input id="vKennung" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254">
+      <div class="falle" aria-hidden="true"><label for="vHp">Zusatzinfo (bitte leer lassen)</label><input id="vHp" name="zusatzinfo" type="text" tabindex="-1" autocomplete="off" spellcheck="false" maxlength="100" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"></div>
+      <p class="hinweis">Gibt es ein Konto mit Mail-Adresse dazu, schicken wir dir einen Code.</p>
+      <div class="meldung" id="mVergessen" role="alert"></div>
+      <button type="submit" id="bVergessen">CODE ANFORDERN</button>
+      <div class="nebenlinks"><a href="#neu">Ich habe schon einen Code</a><a href="#anmelden">Zur Anmeldung</a></div>
+    </form>
+
+    <form id="fPwNeu" autocomplete="on" novalidate hidden>
+      <input id="nBenutzer" type="text" name="username" autocomplete="username" style="display:none" tabindex="-1" aria-hidden="true">
+      <label for="nMail">MAIL-ADRESSE</label>
+      <input id="nMail" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254">
+      <label for="nCode">CODE AUS DER MAIL</label>
+      <input id="nCode" class="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]*">
+      <label for="nPw1">NEUES PASSWORT</label>
+      <input id="nPw1" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <label for="nPw2">PASSWORT WIEDERHOLEN</label>
+      <input id="nPw2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <p class="hinweis">Danach bist du überall abgemeldet und meldest dich mit dem neuen Passwort an.</p>
+      <div class="meldung" id="mPwNeu" role="alert"></div>
+      <button type="submit" id="bPwNeu">PASSWORT SETZEN</button>
+      <div class="nebenlinks"><a href="#vergessen">Neu anfordern</a><a href="#anmelden">Zur Anmeldung</a></div>
+    </form>
+
+    <form id="fEinladung" autocomplete="off" novalidate hidden>
+      <label for="neu1">NEUES PASSWORT</label>
+      <input id="neu1" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <label for="neu2">PASSWORT WIEDERHOLEN</label>
+      <input id="neu2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <div class="meldung" id="mEinladung" role="alert"></div>
+      <button type="submit" id="bEinladung">PASSWORT SETZEN</button>
+    </form>
+
+    <div id="dDeaktiviert" hidden>
+      <p class="hinweis">Du bist abgemeldet. Niemand sieht dein Konto mehr.</p>
+      <div class="datum-gross"><b id="dDatum"></b><span>DANN IST ALLES GELÖSCHT</span></div>
+      <p class="hinweis">Willst du es behalten? Melde dich vorher einfach wieder an. Dann bricht die Löschung ab.</p>
+      <div class="aktionen"><button type="button" id="zuAnmelden">ZUR ANMELDUNG</button></div>
+    </div>
+  </div>
+  <nav class="nebenlinks rechtslinks" aria-label="Rechtliches">
+    <a href="https://opendarts.eu/datenschutz/" data-href-en="https://opendarts.eu/en/privacy/" target="_blank" rel="noopener">Datenschutz</a>
+    <a href="https://opendarts.eu/impressum/" data-href-en="https://opendarts.eu/en/legal-notice/" target="_blank" rel="noopener">Impressum</a>
+    <a href="https://github.com/timojeschke/opendarts" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>Quellcode</a>
+  </nav>
+</main>
+<script src="/assets/konto.js?v=4"></script>
+<script src="/assets/seite-login.js"></script>
+</body>
+</html>

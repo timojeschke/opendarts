@@ -1,0 +1,67 @@
+/* Phone input B (assets/eingabe-pad.js, loaded after vollbild.css): tabs SCHEIBE | ZAHLEN | STATISTIK, compact panel, action bar in the thumb zone
+   Only where the board stacks under the panel (up to 900 px wide or portrait); phone landscape and the board beside the panel stay as they are. */
+.b-tabs,.b-pad{display:none}
+@media (max-width:900px) and (min-height:521px),(max-aspect-ratio:4/5){
+  main.feld{gap:8px;padding:8px 16px max(8px,env(safe-area-inset-bottom))}
+  .links>.tafel{order:1}
+  .links>.leiste{order:4}
+  main.feld>.buehne{order:3}
+  .tafel .oben{padding-top:8px}
+  .tafel .stand .rest{font-size:clamp(48px,9dvh,80px)}
+  :is(.ziel,.k-zahl) b{padding-bottom:2px;font-size:clamp(24px,4dvh,36px)}
+  main.feld .wurf,main.feld:has(.ck-tafel) .wurf{height:clamp(50px,5.8dvh,58px)}
+  .wurf b{font-size:clamp(24px,3.6dvh,32px)}
+  .wurf small{font-size:12px;min-height:0;line-height:1.1}
+  .weg{min-height:40px;height:auto}
+  .tafel .unter{font-size:12px;letter-spacing:1px}
+  .leiste button{min-height:52px}
+
+  /* The lists move behind the third tab */
+  .links>:is(.werte,.rangliste,.kl-liste,.pl-liste,.ck-tafel){display:none!important}
+  body.b-stat .links>:is(.werte,.rangliste,.kl-liste,.pl-liste,.ck-tafel):not([hidden]){display:block!important;order:3;flex:1 1 0;max-height:none;min-height:0;overflow:auto;padding:0 8px}
+  body.b-stat main.feld:has(.kl-liste,.pl-liste,.ck-tafel,.rangliste:not([hidden])) .links>.werte{display:none!important}
+  body.b-stat main.feld>.buehne{display:none}
+  body.b-zahlen.korrektur .ergebnis.leicht{display:none}   /* a dart is picked for correction: the question band would cover the keys */
+  body.b-stat .links>.werte{align-content:start}
+  /* Baseball scoreboard: name, innings and total fit the width, so the R and total columns are not scrolled out of view */
+  .bb-zeile{grid-template-columns:minmax(72px,1.5fr) repeat(var(--inn),minmax(22px,1fr)) minmax(48px,1fr)}
+  .bb-zeile .n{padding-left:8px}
+
+  .b-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));order:2;flex:none;border:1px solid var(--linie);background:var(--flaeche)}
+  .b-tabs button{min-height:48px;padding:0 8px;font-family:var(--zahl);font-size:17px;letter-spacing:1px;text-transform:uppercase;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s var(--kurve),color .15s var(--kurve),transform .1s var(--kurve)}
+  .b-tabs button+button{border-left:1px solid var(--linie2)}
+  .b-tabs button[aria-selected=true]{background:var(--weiss);color:var(--schwarz)}
+  .b-tabs button:active{transform:scale(.97)}
+
+  body.b-zahlen svg#board{display:none}
+  body.b-zahlen .b-pad{display:grid;grid-template-rows:48px minmax(0,1fr);gap:6px;width:100cqw;height:100cqh}
+  .b-mult{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--linie2);background:var(--flaeche)}
+  .b-mult button{font-family:var(--zahl);font-size:20px;letter-spacing:2px;color:var(--grau);transition:background .15s var(--kurve),color .15s var(--kurve),transform .1s var(--kurve)}
+  .b-mult button+button{border-left:1px solid var(--linie2)}
+  .b-mult button.an{background:var(--rot);color:var(--weiss)}
+  .b-mult button:active{transform:scale(.97)}
+  /* Keys: shadow below, hover inset, pressed state (as the other buttons) */
+  .b-num{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:5px 5px;padding-bottom:3px}
+  .b-num button{--b-dunkel:#07080a;min-width:0;min-height:44px;background:var(--flaeche);border:1px solid var(--linie2);font-family:var(--zahl);font-size:28px;color:var(--weiss);
+    box-shadow:0 3px 0 var(--b-dunkel);transition:transform .15s var(--kurve),box-shadow .15s var(--kurve),background-color .15s var(--kurve)}
+  .b-num button:active{transform:translateY(2px);background:#2a2d33;box-shadow:0 1px 0 var(--b-dunkel),inset 0 2px 6px rgba(0,0,0,.35)}
+  .b-num button:disabled{opacity:.35;box-shadow:none}
+  .b-num .breit2{grid-column:span 2}
+  .b-num .breit3{grid-column:span 3;background:var(--gruen);border-color:var(--gruen);--b-dunkel:#07482a}
+  @media (hover:hover) and (pointer:fine){
+    .b-num button:not(:disabled):hover{transform:translateY(1px);background:#1d2025;box-shadow:0 2px 0 var(--b-dunkel)}
+    .b-num .breit3:not(:disabled):hover{background:#12904a}
+    .b-mult button:not(.an):hover{color:var(--weiss);background:#1d2025}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .b-tabs button,.b-mult button,.b-num button{transition:none}
+    .b-tabs button:active,.b-mult button:active,.b-num button:active{transform:none}
+  }
+}
+@media (min-width:700px) and (max-aspect-ratio:4/5){
+  main.feld:has(>.links>.ck-tafel){display:flex;flex-direction:column}
+  main.feld:has(>.links>.ck-tafel)>.links>.ck-tafel{align-self:auto}
+}
+@media (max-width:560px) and (min-height:521px),(max-width:560px) and (max-aspect-ratio:4/5){
+  body.b-stat .links>.werte .wert{min-height:44px;align-items:center}
+}
