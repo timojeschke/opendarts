@@ -132,7 +132,7 @@ class TestEndpoint(Loeschen):
     def test_missing_or_wrong_typed_fields_400(self):
         for body in ({}, {'name': 'anna'}, {'passwort': PW}, {'name': 5, 'passwort': PW}, {'name': 'anna', 'passwort': ['x']},
                      {'name': 'a' * 65, 'passwort': PW}, {'name': 'anna', 'passwort': 'p' * 201}, {'name': '  ', 'passwort': PW}):
-            self.app.limits.data.clear()   # the hourly limit counts every try; this test makes more than it allows
+            self.app.limits_account.data.clear()   # the hourly limit counts every try; this test makes more than it allows
             st, j, _ = self.req('POST', '/api/ich/loeschen', body, cookie=self.anna)
             self.assertEqual((st, j['fehler']), (400, 'Benutzername und Passwort angeben.'), body)
         self.assertEqual(self.row()['aktiv'], 1)

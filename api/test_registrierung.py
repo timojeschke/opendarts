@@ -790,7 +790,7 @@ class TestPasswordForgot(MailBase):
         code = self.last_code()
         st, j, sc = self.req('POST', '/api/passwort-neu', {'mail': 'lena@beispiel.test', 'code': code, 'passwort': 'neues-passwort-2'})
         self.assertEqual((st, j['ok']), (200, True), j)
-        self.assertIsNone(sc)   # no new session: sign in first
+        self.assertNotIn('darts_sitzung', sc)   # no new session: sign in first (only the known-device cookie)
         self.assertEqual(self.req('GET', '/api/ich', cookie=old)[0], 401)
         self.assertEqual(self.req('GET', '/api/ich', cookie=second)[0], 401)
         self.assertEqual(self.req('POST', '/api/login', {'name': 'lena', 'passwort': 'altes-passwort-1'})[0], 401)

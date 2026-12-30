@@ -306,6 +306,12 @@
           ]
         },
         {
+          "sha256": "31733f68bffad4852c01fb4dc4c6a83725c4d65bd10fda20b2d5883d61cd4f91",
+          "paths": [
+            "profil.html"
+          ]
+        },
+        {
           "sha256": "35ed8c04b2805b257ee0b9d2088febca728dd2bf53a4abc72db496f17fcb5c89",
           "paths": [
             "100darts.html",
@@ -394,6 +400,12 @@
           ]
         },
         {
+          "sha256": "61bf14bd73fcceb0bcd0b41234bdaaa245505fc4f1bfcb5dbf5f306a42059a6e",
+          "paths": [
+            "profil.html"
+          ]
+        },
+        {
           "sha256": "6377aa523e38ea9369feca0f55509ef4d1fb349b8ecbf4ee2edd78047668f7d8",
           "paths": [
             "assets/seite-cricket.js"
@@ -454,12 +466,6 @@
         },
         {
           "sha256": "90e3713e5f70d4623502e86d49e8bdf297c7850fbcca4351416625cebfbfaa52",
-          "paths": [
-            "profil.html"
-          ]
-        },
-        {
-          "sha256": "91e2c5f70b528c21ea74d0e62a4dd0da8d4f583e66a9526d38defc63d50ea085",
           "paths": [
             "profil.html"
           ]
@@ -691,13 +697,9 @@
         {
           "sha256": "04aa09ac7967a16eeb1a2057d321c85fd422c76748d6223d6f8f95dc236fde16",
           "paths": [
-            "checkout.html",
             "gast.html",
-            "index.html",
             "login.html",
-            "party.html",
             "profil.html",
-            "scoring.html",
             "scripts/kopf-fuss.mjs",
             "verwaltung.html"
           ]

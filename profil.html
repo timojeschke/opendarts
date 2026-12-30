@@ -322,6 +322,7 @@ html.laedt .reiter-feld>:not(.sk-profil),html.ausfall .pkopf,html.ausfall .reite
   <symbol id="i-cog" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></symbol>
   <symbol id="i-stern" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></symbol>
   <symbol id="i-dev" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="11"/><path d="M6 20h6M9 15v5"/><rect x="17" y="9" width="5" height="11"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
   <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L6 20"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
@@ -418,6 +419,7 @@ html.laedt .reiter-feld>:not(.sk-profil),html.ausfall .pkopf,html.ausfall .reite
     <section class="gruppe"><h2>KONTO</h2>
       <button type="button" class="zeile" id="rowProfil"><span class="ic"><svg aria-hidden="true"><use href="#i-img"/></svg></span><span class="zt"><b>Profil und Bild</b><small>Name, Spitzname, Foto</small></span><svg aria-hidden="true"><use href="#i-re"/></svg></button>
       <button type="button" class="zeile" id="rowPasswort"><span class="ic"><svg aria-hidden="true"><use href="#i-lock"/></svg></span><span class="zt"><b>Passwort</b><small>Passwort ändern</small></span><svg aria-hidden="true"><use href="#i-re"/></svg></button>
+      <button type="button" class="zeile" id="rowName" hidden><span class="ic"><svg aria-hidden="true"><use href="#i-user"/></svg></span><span class="zt"><b>Benutzername</b><small>Benutzername ändern</small></span><svg aria-hidden="true"><use href="#i-re"/></svg></button>
       <button type="button" class="zeile" id="rowGeraete"><span class="ic"><svg aria-hidden="true"><use href="#i-dev"/></svg></span><span class="zt"><b>Geräte</b><small>PC am Board oder Tablet verbinden</small></span><span class="w" id="wGeraete" data-t-aus></span><svg aria-hidden="true"><use href="#i-re"/></svg></button>
       <a class="zeile" id="rowVerwaltung" href="/verwaltung" hidden><span class="ic"><svg aria-hidden="true"><use href="#i-chart"/></svg></span><span class="zt"><b>Verwaltung</b><small>Zahlen zur Nutzung</small></span><svg aria-hidden="true"><use href="#i-re"/></svg></a>
     </section>
@@ -529,6 +531,17 @@ html.laedt .reiter-feld>:not(.sk-profil),html.ausfall .pkopf,html.ausfall .reite
     <label for="pwNeu2">NEUES PASSWORT WIEDERHOLEN</label><input id="pwNeu2" type="password" autocomplete="new-password" maxlength="200">
     <div class="meldung" id="mPw" role="alert"></div>
     <div class="knoepfe"><button type="button" data-zu>ABBRECHEN</button><button type="submit" class="rot" id="pwOk">ÄNDERN</button></div>
+  </form></div>
+</div></div>
+
+<div class="schleier pfenster" id="dlgName"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="bnT">
+  <div class="titel"><h3 id="bnT"><span data-t="Benutzername (Titel)">Benutzername <em data-t="ändern (Titel, Benutzername)">ändern</em></span></h3><button class="zu" data-zu aria-label="Schließen">×</button></div>
+  <div class="inhalt"><form id="fName" novalidate>
+    <p>Danach meldest du dich mit dem neuen Namen an. Andere Geräte werden abgemeldet.</p>
+    <label for="bnNeu">NEUER BENUTZERNAME</label><input id="bnNeu" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Vorname Nachname">
+    <label for="bnPw">AKTUELLES PASSWORT</label><input id="bnPw" type="password" autocomplete="current-password" maxlength="200">
+    <div class="meldung" id="mName" role="alert"></div>
+    <div class="knoepfe"><button type="button" data-zu>ABBRECHEN</button><button type="submit" class="rot" id="bnOk">ÄNDERN</button></div>
   </form></div>
 </div></div>
 

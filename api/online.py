@@ -415,7 +415,8 @@ class Online:
         if db.execute("UPDATE online_matches SET status='abgebrochen', geaendert=? WHERE id=? AND status='laeuft' AND geaendert<?",
                       (t, m['id'], t - INACTIVE_MS)).rowcount:
             self.event(db, m['id'], None, 'abgebrochen', {'grund': 'inaktiv'})
-            self.write_stored_statistics(db, m, None, t)
+            # `m` was read before the write lock: a player may have been renamed since (allowed once a match is abandoned)
+            self.write_stored_statistics(db, select_matches(db, 'id=?', (m['id'],)).fetchone(), None, t)
 
     def _delete(self, db, t):
         """Delete events of finished matches after 24 h, the matches themselves after 30 days."""
@@ -523,7 +524,7 @@ class Online:
         F = self.F
         self.cleanup(db)
         if method in ('POST', 'PUT', 'DELETE'):
-            if not self.app.limits.erlaubt('ow:' + me['name'], 60, WRITES_PER_MINUTE):
+            if not self.app.limits_account.erlaubt('ow:' + me['name'], 60, WRITES_PER_MINUTE):
                 raise F(429, 'Zu viele Anfragen.', {'Retry-After': '20'})
         if path == '/einladen' and method == 'POST':
             return self.invite(h, db, me)
@@ -552,7 +553,7 @@ class Online:
     # ----- Invitations -----
     def invite(self, h, db, me):
         F = self.F
-        if not self.app.limits.erlaubt('oe:' + me['name'], 60, INVITES_PER_MINUTE):
+        if not self.app.limits_account.erlaubt('oe:' + me['name'], 60, INVITES_PER_MINUTE):
             raise F(429, 'Zu viele Einladungen, bitte kurz warten.', {'Retry-After': '30'})
         self.app.check_storage(db)
         b = h.body()

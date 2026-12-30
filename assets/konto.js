@@ -116,6 +116,42 @@
     if (konto) z[k] = konto; else z[k] = ''; schreib(ZU_KEY, z) }
   function kontoFuer(name) { const k = zuordnung()[norm(name)]; return typeof k === 'string' && k ? k : null }
 
+  // ---------- Renamed accounts ----------
+  // Moves what this browser stores under a former account name to the current one. Only account references change:
+  // display names and typed player names stay.
+  function ersetzeKonto(wert, alt, neu) {
+    if (!wert || typeof wert !== 'object') return false;
+    let geaendert = false;
+    Object.keys(wert).forEach(k => {
+      if (k === 'konto' && wert[k] === alt) { wert[k] = neu; geaendert = true }
+      else if (ersetzeKonto(wert[k], alt, neu)) geaendert = true });
+    return geaendert }
+  // Keys that carry account names in another shape than a "konto" property; each returns true if it changed something
+  const UMZUG = {
+    [ZU_KEY]: (z, alt, neu) => Object.keys(z).filter(k => z[k] === alt).map(k => { z[k] = neu }).length > 0,
+    [KONTEN_KEY]: (liste, alt, neu) => liste.filter(k => k && k.name === alt).map(k => { k.name = neu }).length > 0,
+    'tjkonto.gaeste': (m, alt, neu) => { if (!(alt in m)) return false; m[neu] = m[alt]; delete m[alt]; return true },
+    // saved session of 121 and 61: the team starts with the account of this device
+    'tj121.v1.sitzung': (s, alt, neu) => teamUmbenennen(s, alt, neu),
+    'tj61.v1.sitzung': (s, alt, neu) => teamUmbenennen(s, alt, neu) };
+  function teamUmbenennen(s, alt, neu) {
+    if (typeof s.team !== 'string' || !s.team.startsWith(alt + '\n')) return false;
+    s.team = neu + s.team.slice(alt.length); return true }
+  const TDFRAGE_KEY = 'tjdarts.tdfrage.';   // same prefix as in td-frage.js
+  function kontoUmbenannt(alt, neu) {
+    if (!alt || !neu || alt === neu) return;
+    try {
+      const frage = localStorage.getItem(TDFRAGE_KEY + alt);
+      if (frage != null) { localStorage.setItem(TDFRAGE_KEY + neu, frage); localStorage.removeItem(TDFRAGE_KEY + alt) }
+      const schluessel = [];
+      for (let i = 0; i < localStorage.length; i++) schluessel.push(localStorage.key(i));
+      schluessel.forEach(k => {   // the storage of this origin belongs to the app alone
+        const wert = lies(k, null);
+        if (!wert || typeof wert !== 'object') return;
+        const eigen = !!UMZUG[k] && UMZUG[k](wert, alt, neu);
+        if (ersetzeKonto(wert, alt, neu) || eigen) schreib(k, wert) })
+    } catch (e) { /* storage blocked: the server still books former names on the renamed account */ } }
+
   // ---------- Logged-in user as the first player ----------
   // Profile 0 is still called "Spieler 1": replace the name with the display name, but only if no other profile already has that name.
   // Other profiles, statistics and settings stay untouched. Returns true if something was changed.
@@ -167,11 +203,17 @@
   async function senden() {
     if (!AKTIV || sendetGerade) return; const q = queue(); if (!q.length) return;
     sendetGerade = true; clearTimeout(wiederTimer); let rest = q.slice(), warten = false;
-    let bekannt = null; try { bekannt = new Set((await konten()).map(k => k.name)) } catch (e) {}
+    // Only for an admin: the server stores the game of an admin with every account it names and refuses an unknown one. For everyone else the server
+    // itself removes accounts without an approval. It knows every former name of a guest, this device does not, so it must see what was stored.
+    // Right after a login nothing is remembered yet: ask who this is, or the games of an admin would go out unfiltered and be refused for good.
+    // If the server cannot say who this is or which accounts exist, the games wait: a refused game is not sent again.
+    let bekannt = null, unklar = false; const konto = ichZwischen() || await ich();
+    if (!konto) unklar = ichFehlerCode !== null;
+    else if (konto.admin) try { bekannt = new Set((await konten()).flatMap(k => [k.name, ...(k.frueher || [])])) } catch (e) { unklar = true }
     try {
       for (const d of q) {
-        if (bekannt) { const gaeste = lies(GAESTE_KEY, {});   // Guest with an expired approval: the server decides (leniency), the game goes on
-          (d.spieler || []).forEach(s => { if (s.konto && !bekannt.has(s.konto) && !gastKulanz(gaeste, s.konto)) s.konto = null }) }
+        if (unklar) { warten = true; break }
+        if (bekannt) (d.spieler || []).forEach(s => { if (s.konto && !bekannt.has(s.konto)) s.konto = null });
         try { await anfrage('POST', 'spiele', d, { keepalive: JSON.stringify(d).length < 60000 }); rest = rest.filter(x => x.id !== d.id) }
         catch (e) {
           if (e.code === 409) { rest = rest.filter(x => x.id !== d.id); continue }            // already saved
@@ -202,9 +244,16 @@
   function spielEnde(o) { try { return spielSenden(datensatz(o)) } catch (e) { return null } }
 
   // ---------- Login ----------
-  async function anmelden(name, passwort, bleiben) { const j = await anfrage('POST', 'login', { name, passwort, bleiben: !!bleiben }); ichVersprechen = null; setzeStatus('online'); senden(); return j }
+  // Signing in is possible over an open session: forget the former account, or `senden` would read its admin flag for the new one
+  function neuAngemeldet() { ichVersprechen = null; kontenCache = null; try { localStorage.removeItem(ICH_KEY) } catch (e) {} setzeStatus('online'); senden() }
+  async function anmelden(name, passwort, bleiben) { const j = await anfrage('POST', 'login', { name, passwort, bleiben: !!bleiben }); neuAngemeldet(); return j }
   async function abmelden() { try { await anfrage('POST', 'logout', {}) } catch (e) {} ichVersprechen = null; try { localStorage.removeItem(ICH_KEY) } catch (e) {} setzeStatus('abgemeldet') }
   const passwortAendern = (alt, neu) => anfrage('PUT', 'ich/passwort', { alt, neu });
+  // New username: the server answers with the new and the former account name; this browser moves its data right away
+  async function benutzernameAendern(name, passwort) {
+    const j = await anfrage('POST', 'ich/name', { name, passwort });
+    kontoUmbenannt(j.bisher, j.konto); ichVersprechen = null; kontenCache = null;
+    return j }
   // Delete the own account (7 days grace): the server locks it and ends the session; here the local state is cleared like on logout.
   async function kontoLoeschen(name, passwort) { const j = await anfrage('POST', 'ich/loeschen', { name, passwort }); ichVersprechen = null; try { localStorage.removeItem(ICH_KEY) } catch (e) {} setzeStatus('abgemeldet'); return j }
   const einladungPruefen = token => anfrage('GET', 'einladung?token=' + encodeURIComponent(token));
@@ -213,7 +262,7 @@
   const koppelcode = () => anfrage('POST', 'ich/koppelcode', {});
   const geraete = () => anfrage('GET', 'ich/geraete');
   const geraetAbmelden = id => anfrage('POST', 'ich/geraete/abmelden', { id });
-  async function koppeln(code) { const j = await anfrage('POST', 'koppeln', { code: String(code || '').replace(/\D/g, '') }); ichVersprechen = null; setzeStatus('online'); senden(); return j }
+  async function koppeln(code) { const j = await anfrage('POST', 'koppeln', { code: String(code || '').replace(/\D/g, '') }); neuAngemeldet(); return j }
   // ---------- Registration, forgotten password, captcha (proof of work after the ALTCHA principle) ----------
   // The server issues { algorithmus, salz, expires, challenge, max, signatur }. The task is to find the number n in 0..max with SHA-256(salz + '|' + n) = challenge.
   // expires and signatur are sent back unchanged (the signature binds all fields and the IP).
@@ -263,7 +312,7 @@
       try { return await anfrage('POST', pfad, Object.assign({}, daten, { captcha: await captchaNutzen(fortschritt) })) } catch (e) {
         if (versuch >= 1 || !e || e.code !== 400 || !/captcha/i.test(e.message || '')) throw e } } }
   const registrieren = (o, fortschritt) => mitCaptcha('registrieren', { name: o.name, mail: o.mail, passwort: o.passwort, zusatzinfo: o.zusatzinfo || '' }, fortschritt);
-  async function registrierungBestaetigen(mail, code, name, passwort) { const j = await anfrage('POST', 'registrieren/bestaetigen', { mail, code, name, passwort }); ichVersprechen = null; setzeStatus('online'); senden(); return j }
+  async function registrierungBestaetigen(mail, code, name, passwort) { const j = await anfrage('POST', 'registrieren/bestaetigen', { mail, code, name, passwort }); neuAngemeldet(); return j }
   const passwortVergessen = (kennung, fortschritt, zusatzinfo) => mitCaptcha('passwort-vergessen', { kennung, zusatzinfo: zusatzinfo || '' }, fortschritt);
   const passwortNeu = (mail, code, passwort) => anfrage('POST', 'passwort-neu', { mail, code, passwort });
   // Allow only relative targets within the site (no open redirect)
@@ -500,14 +549,16 @@
   const statistik = p => anfrage('GET', 'statistik' + qs(p));
   const wuerfe = p => anfrage('GET', 'wuerfe' + qs(p));
   let kontenCache = null;
-  const konten = neu => { if (!kontenCache || neu) kontenCache = anfrage('GET', 'konten').then(j => j && j.konten || []).catch(e => { kontenCache = null; throw e }); return kontenCache };
+  // An account renamed on another device comes with its former names: move what is stored here before anyone reads the list
+  const nachziehen = liste => { liste.forEach(k => (k.frueher || []).forEach(alt => kontoUmbenannt(alt, k.name))); return liste };
+  const konten = neu => { if (!kontenCache || neu) kontenCache = anfrage('GET', 'konten').then(j => nachziehen(j && j.konten || [])).catch(e => { kontenCache = null; throw e }); return kontenCache };
 
   // ---------- Fellow players with an account (QR) ----------
   // Host: code() creates a code (3 minutes), status() asks whether someone accepted it. Guest: annehmen(code) after the scan.
-  // If the server knows a guest, the account list is reloaded and remembered so that senden() does not set the guest account to null as unknown.
+  // If the server knows a guest, the account list is reloaded and remembered so that kontoFuer() finds the guest account by its display name.
   // If loading fails, the response contains kontenFehler: true (the dialog warns), the acceptance itself stays valid.
-  // Guests of this device with the end of their approval (ms). If a guest drops out of /api/konten after expiry, a running game keeps its account
-  // for GAST_KULANZ longer (same value as api/gast.py); whether the game then counts is decided by the server.
+  // Guests of this device with the end of their approval (ms), read by the profile pages. An entry is dropped GAST_KULANZ after the end
+  // (same value as api/gast.py); whether a game counts is decided by the server.
   const GAESTE_KEY = 'tjkonto.gaeste', GAST_FREIGABE_MS = 12 * 3600 * 1000, GAST_KULANZ = 3 * 3600 * 1000;
   const gastKulanz = (m, konto) => !!m && typeof m[konto] === 'number' && Date.now() < m[konto] + GAST_KULANZ;
   function gastMerken(konto, bis) {
@@ -550,7 +601,7 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') senden() });
   }
 
-  window.Konto = { aktiv: AKTIV, ich, ichFehler: () => ichFehlerCode, ichZwischen, konten, anmelden, abmelden, kontoLoeschen, passwortAendern, einladungAnnehmen, einladungPruefen, captchaLoesen, captchaNeu, captchaVorbereiten, registrieren, registrierungBestaetigen, passwortVergessen, passwortNeu, koppelcode, koppeln, geraete, geraetAbmelden, sicheresZiel, loginLink, verwaltung, gast, gastProfil, bandZeigen, zuordnung, zuordnen, kontoFuer, startName, istEigen, startSpieler,
+  window.Konto = { aktiv: AKTIV, ich, ichFehler: () => ichFehlerCode, ichZwischen, konten, anmelden, abmelden, kontoLoeschen, passwortAendern, benutzernameAendern, einladungAnnehmen, einladungPruefen, captchaLoesen, captchaNeu, captchaVorbereiten, registrieren, registrierungBestaetigen, passwortVergessen, passwortNeu, koppelcode, koppeln, geraete, geraetAbmelden, sicheresZiel, loginLink, verwaltung, gast, gastProfil, bandZeigen, zuordnung, zuordnen, kontoFuer, startName, istEigen, startSpieler,
     einstellungenLaden, einstellungenSpeichern, profil, profilSpeichern,
     meinProfil, meinProfilSpeichern, kontoProfil, abzeichen, bildHochladen, bildLoeschen, bildZuschneiden, freunde, avatar, initialen,
     spielSenden, spielEnde, datensatz, spracheSpeichern: code => sprachePut(code, true), senden, offen, melde, gemeldet, gemeldetSetzen, einstellungenAnbinden, abstandMm, doppelZiel, doppelBilanz, statDoppelAbstand, statKacheln, tempoFrei, tempoWurf, tempoBilanz,

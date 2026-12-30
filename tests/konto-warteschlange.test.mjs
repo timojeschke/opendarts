@@ -32,6 +32,7 @@ function lade(ls) {
         return new Promise((ok, fehler) => posts.push({ id: JSON.parse(init.body).id,
           antworte: (status, j = {}) => ok(antwort(j, status)), offline: () => fehler(new TypeError('Failed to fetch')) }));
       }
+      if (String(url) === '/api/ich') return Promise.resolve(antwort({ konto: 'wirt', rolle: 'spieler' }));
       if (String(url) === '/api/konten') return Promise.resolve(antwort({ konten: [{ name: 'wirt', anzeigename: 'Wirt' }] }));
       return Promise.resolve(antwort({}, 404));
     } };
@@ -93,7 +94,7 @@ test('senden: Offline behält das alte und das neue Spiel', async () => {
 test('spielSenden zweimal direkt hintereinander: das zweite Spiel geht nicht verloren', async () => {
   const ls = {}, { Konto, posts } = lade(ls);
   Konto.spielSenden(spiel('eins'));
-  Konto.spielSenden(spiel('zwei'));   // senden() is still waiting for /api/konten here
+  Konto.spielSenden(spiel('zwei'));   // senden() is still waiting for /api/ich here
   await fluss();
   assert.deepEqual(posts.map((p) => p.id), ['eins']);
   posts[0].antworte(201, { id: 'eins', neu: true });

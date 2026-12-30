@@ -301,6 +301,7 @@
   function start(opt) {
     cfg = opt || null;
     try { dialogBauen(); beschriften() } catch (e) {}
+    if (window.ScreenWake && cfg) window.ScreenWake.start(zustand);
     if (!updateIntervall && cfg && typeof document.createElement === 'function') { updateIntervall = setInterval(() => { if (!document.hidden) updatePruefen() }, UPDATE_MS); updatePruefen() }
     if (!intervall && cfg) intervall = setInterval(() => { if (!document.hidden && (einst.modus !== 'bm' || verbunden)) waehle(true) }, ZWISCHEN_MS);
     return waehle(false) }

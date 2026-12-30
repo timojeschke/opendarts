@@ -295,7 +295,7 @@ def dispatch(h, db, me, admin, method, path, q):
     # Missing, inactive, foreign and merely requested (also "eingang") answer the same
     if not k or not (admin or relation in ('selbst', 'ja')):
         raise Fehler(404, 'Nicht gefunden.')
-    if not h.app.limits.erlaubt('ab:' + name, 60, FETCHES_PER_MINUTE):
+    if not h.app.limits_account.erlaubt('ab:' + name, 60, FETCHES_PER_MINUTE):
         raise Fehler(429, 'Zu viele Anfragen, bitte kurz warten.', {'Retry-After': '30'})
     if not _calculations.acquire(blocking=False):
         raise Fehler(429, 'Zu viele Anfragen, bitte kurz warten.', {'Retry-After': '5'})

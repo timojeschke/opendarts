@@ -1032,7 +1032,7 @@ class TestBeforeBody(TdBase):
 
     def test_failure_counter(self):
         with mock.patch.object(api, 'TD_FEHL_MAX', 1):
-            self.app.limits.erlaubt('tdf:wirt', trainingsdaten.TD_FAIL_WINDOW, 1)   # one failed request recorded
+            self.app.limits_account.erlaubt('tdf:wirt', trainingsdaten.TD_FAIL_WINDOW, 1)   # one failed request recorded
             self.assertEqual(self.record()[0], 429)
         self.assertEqual(self.read_calls, [])
 

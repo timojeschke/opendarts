@@ -256,10 +256,13 @@ def reencode_image(data):
         raise Fehler(400, 'Bild konnte nicht gelesen werden.')
 
 
-def save_image(db, account, data):
+def save_image(app, db, account, data):
     mime, raw = reencode_image(data)
     digest = hashlib.sha256(raw).hexdigest()[:16]
+    db.execute('BEGIN IMMEDIATE')   # after the slow part, so the lock is short
+    app.require_account(db, account)
     db.execute('INSERT OR REPLACE INTO profilbilder VALUES(?,?,?,?,?)', (account, mime, raw, digest, now()))
+    db.execute('COMMIT')
     return f'/api/bild/{account}?v={digest}'
 
 
@@ -368,13 +371,14 @@ def invitation_hash(token):
 def create_invitation(h, db, me):
     """New invitation. Expired ones drop out; if the account already has 5 open, the oldest drops out. The token appears only in this answer."""
     name = me['name']
-    if not h.app.limits.erlaubt('fe:' + name, 3600, FRIEND_INVITATION_PER_HOUR):
+    if not h.app.limits_account.erlaubt('fe:' + name, 3600, FRIEND_INVITATION_PER_HOUR):
         raise Fehler(429, 'Zu viele neue Einladungen, bitte später erneut versuchen.', {'Retry-After': '600'})
     h.app.check_storage(db)
     token = secrets.token_urlsafe(24)
     t = now()
     db.execute('BEGIN IMMEDIATE')
     try:
+        h.app.require_account(db, name)
         db.execute('DELETE FROM freund_einladungen WHERE laeuft_ab<=?', (t,))
         db.execute("""DELETE FROM freund_einladungen WHERE konto=? AND token_hash NOT IN
                       (SELECT token_hash FROM freund_einladungen WHERE konto=? ORDER BY erstellt DESC, rowid DESC LIMIT ?)""",
@@ -398,7 +402,7 @@ def revoke_invitations(db, account):
 def withdraw_invitation(h, db, me):
     """Withdraws all open invitations of the own account (link sent or QR code shown and no longer wanted)."""
     h.login_only(me)
-    if not h.app.limits.erlaubt('fz:' + me['name'], 3600, FRIEND_INVITATION_PER_HOUR):
+    if not h.app.limits_account.erlaubt('fz:' + me['name'], 3600, FRIEND_INVITATION_PER_HOUR):
         raise Fehler(429, 'Zu viele Versuche, bitte später erneut versuchen.', {'Retry-After': '600'})
     n = revoke_invitations(db, me['name'])
     h.protokoll(f'freund-einladung zurueckgezogen konto={h.app.account_hash(me["name"])} anzahl={n}')
@@ -461,6 +465,7 @@ def accept_invitation(h, db, me):
     h.app.check_storage(db)
     db.execute('BEGIN IMMEDIATE')
     try:
+        h.app.require_account(db, name)
         z = _invitation_read(db, token)
         if not z:
             raise _invitation_invalid(h)
@@ -499,6 +504,8 @@ def dispatch(h, db, me, admin, method, path, q):
             b = h.body()
             if not isinstance(b, dict):
                 raise Fehler(400, 'Body ungültig.')
+            db.execute('BEGIN IMMEDIATE')
+            h.app.require_account(db, name)
             k = db.execute('SELECT anzeigename, voller_name, spitzname FROM konten WHERE name=?', (name,)).fetchone()
             full_name = name_text(b['voller_name'], 'voller_name', 80) if 'voller_name' in b else k['voller_name']
             nickname = name_text(b['spitzname'], 'spitzname', 32) if 'spitzname' in b else k['spitzname']
@@ -514,15 +521,16 @@ def dispatch(h, db, me, admin, method, path, q):
                     refuse_reserved(new)
             db.execute('UPDATE konten SET voller_name=?, spitzname=?, anzeigename=?, geaendert=? WHERE name=?',
                        (full_name, nickname, display, now(), name))
+            db.execute('COMMIT')
             return 200, {'konto': name, 'anzeigename': display, 'voller_name': full_name, 'spitzname': nickname, 'bild': image_url(db, name)}, None
         raise Fehler(405, 'Methode nicht erlaubt.')
     if path == '/ich/bild':
         if method == 'PUT':
-            if not h.app.limits.erlaubt('b:' + name, 3600, IMAGE_UPLOADS_PER_HOUR):
+            if not h.app.limits_account.erlaubt('b:' + name, 3600, IMAGE_UPLOADS_PER_HOUR):
                 raise Fehler(429, 'Zu viele Bilder, bitte später erneut versuchen.', {'Retry-After': '600'})
             h.app.check_storage(db)
             data = raw_body(h, IMAGE_MAX)
-            return 200, {'bild': save_image(db, name, data)}, None
+            return 200, {'bild': save_image(h.app, db, name, data)}, None
         if method == 'DELETE':
             db.execute('DELETE FROM profilbilder WHERE konto=?', (name,))
             return 200, {'bild': None}, None
@@ -574,7 +582,7 @@ def dispatch(h, db, me, admin, method, path, q):
                 return 200, {'alle': [dict(r) for r in rows]}, None
             return 200, friends_list(db, name), None
         if method == 'POST':
-            if not h.app.limits.erlaubt('f:' + name, 3600, FRIEND_REQUESTS_PER_HOUR):
+            if not h.app.limits_account.erlaubt('f:' + name, 3600, FRIEND_REQUESTS_PER_HOUR):
                 raise Fehler(429, 'Zu viele Anfragen, bitte später erneut versuchen.', {'Retry-After': '600'})
             b = h.body()
             target = account_name(b.get('name') if isinstance(b, dict) else None)
@@ -587,6 +595,7 @@ def dispatch(h, db, me, admin, method, path, q):
             x, y = pair(name, target)
             db.execute('BEGIN IMMEDIATE')
             try:
+                h.app.require_account(db, name)
                 f = db.execute('SELECT status, von FROM freundschaften WHERE a=? AND b=?', (x, y)).fetchone()
                 if not f:
                     if request_allowed(db, name, target):    # otherwise silently the same answer

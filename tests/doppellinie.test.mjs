@@ -1,23 +1,25 @@
-// No double divider above the footer: overview pages have the footer's line at the bottom,
-// the last list entry must not draw its own above it.
+// The pages to choose a game have no footer: the room belongs to the games. The legal links are on the login page and,
+// at every window height, on the profile, which every selection page links in one tap from the start page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lies, htmlDateien } from './hilfe.mjs';
+import { lies } from './hilfe.mjs';
 
-const opt = { skip: process.env.DARTS_WURZEL ? 'gebaute Fassung: geprüft wird die Quelle' : false };
-const LISTEN = ['index', 'scoring', 'checkout', 'party'];
+const SELECTION = ['index', 'scoring', 'checkout', 'party'];
 
-test('Übersichtsseiten: letzter Listeneintrag ohne Unterlinie, solange die Fußleiste sichtbar ist', opt, () => {
-  const css = lies('assets/vollbild.css');
-  assert.match(css, /@media \(min-height:701px\)\{\.app>main>\.liste>:last-child\{border-bottom:0\}\}/);
-  assert.match(css, /@media \(max-height:700px\)\{[^@]*\.app>footer\{display:none\}/, 'Schwelle 700/701 passt zur Fußleisten-Regel');
+test('the selection pages have a list and no footer', () => {
+  for (const name of SELECTION) {
+    const page = lies(`${name}.html`);
+    assert.match(page, /<nav class="liste"/, name);
+    assert.doesNotMatch(page, /<footer|legal-links/, name);
+  }
 });
 
-test('Die vier Übersichtsseiten haben ein nav.liste direkt in main und eine Fußleiste mit Oberlinie', () => {
-  for (const name of LISTEN) {
-    const h = lies(`${name}.html`);
-    assert.match(h, /<nav class="liste"/, name);
-    assert.match(h, /footer\{[^}]*border-top:1px solid/, name);
-  }
-  assert.ok(htmlDateien().length >= LISTEN.length);
+test('the last entry of a list has no divider below it at any height', () => {
+  assert.match(lies('assets/vollbild.css'), /\n\.app>main>\.liste>:last-child\{border-bottom:0\}/);
+});
+
+test('the profile has the legal links and no window height hides them', () => {
+  assert.match(lies('profil.html'), /<nav class="legal-links"[\s\S]*\/datenschutz\/[\s\S]*\/impressum\/[\s\S]*github\.com/);
+  assert.doesNotMatch(lies('assets/vollbild.css'), /footer[^{}]*\{[^}]*display:none/);
+  assert.match(lies('index.html'), /<a class="profil-link"[^>]*href="\/profil"/);
 });

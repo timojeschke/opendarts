@@ -66,6 +66,11 @@ class Guest:
         return db.execute('''SELECT k.name, k.anzeigename FROM gastfreigaben f JOIN konten k ON k.name=f.gast
                              WHERE f.gastgeber=? AND f.bis>? AND k.aktiv=1 ORDER BY k.anzeigename''', (host, self.now())).fetchall()
 
+    def approval_starts(self, db, host):
+        """{guest: time the approval began} for the active approvals of the host."""
+        return {z['gast']: z['bis'] - GUEST_APPROVAL_DURATION
+                for z in db.execute('SELECT gast, bis FROM gastfreigaben WHERE gastgeber=? AND bis>?', (host, self.now()))}
+
     def revoke(self, db, name):
         """Deletes all approvals (as guest and as host) and open guest codes of an account. Callers: password change, reset,
         deactivate, end sessions. An approval must not survive these events: otherwise a foreign device or an
@@ -102,10 +107,11 @@ class Guest:
     def create_code(self, h, db, me):
         """New 9-digit code for the host. A new code invalidates the old one (at most one code per host)."""
         F = self.F
-        if not self.app.limits.erlaubt('gc:' + me['name'], GUEST_IP_WINDOW, GUEST_CREATE_MAX):
+        if not self.app.limits_account.erlaubt('gc:' + me['name'], GUEST_IP_WINDOW, GUEST_CREATE_MAX):
             raise F(429, 'Zu viele neue Codes, bitte etwas warten.', {'Retry-After': '300'})
         self.app.check_storage(db)
         db.execute('BEGIN IMMEDIATE')
+        self.app.require_account(db, me['name'])
         t = self.now()
         # Remove own old code as well as expired and unreadable codes
         db.execute('DELETE FROM gastcodes WHERE gastgeber=? OR (gast IS NULL AND laeuft_ab<=?) OR (gast IS NOT NULL AND angenommen<=?)',
@@ -148,6 +154,7 @@ class Guest:
         hash_ = self.guest_hash(code)
         self.app.check_storage(db)
         db.execute('BEGIN IMMEDIATE')
+        h.app.require_account(db, me['name'])
         t = self.now()
         z = db.execute('''SELECT c.gastgeber, k.anzeigename FROM gastcodes c JOIN konten k ON k.name=c.gastgeber
                           WHERE c.code_hash=? AND c.gast IS NULL AND c.laeuft_ab>? AND k.aktiv=1''', (hash_, t)).fetchone()

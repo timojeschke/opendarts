@@ -381,7 +381,8 @@ class TestGuestCodeRules(GuestBase):
             self.accept(code)
             self.accept('000000000')
         self.assertTrue(buffer)
-        self.assertFalse([z for z in buffer if code in z or re.search(r'\d{9}', z)])
+        # Whole number only: a hashed network group may contain nine digits in a row by chance.
+        self.assertFalse([z for z in buffer if code in z or re.search(r'\b\d{9}\b', z)])
 
     def test_pepper_survives_restart(self):
         code = self.code()

@@ -22,6 +22,7 @@ async function kopfZeigen(){ const k=ICH.konto, nr=++kopfNr; let geladen=null;
   const teile=String(kopf.spitzname||kopf.anzeigename||kopf.name).trim().split(/\s+/);
   $('pSpitz').textContent=teile[0]; $('pSpitz2').textContent=teile.slice(1).join(' ');
   $('pKonto').textContent='@'+(kopf.konto||kopf.name);
+  $('rowName').hidden=!!(ICH.geraet||ICH.admin||ICH.rolle==='admin');   // the API refuses both
   $('abTd').hidden=!!ICH.geraet; if(!ICH.geraet) tdLaden() }   /* Consent only in the own login session (API: 403 on the paired device) */
 
 // ---------- Profile and picture ----------
@@ -161,6 +162,14 @@ $('fPw').onsubmit=async e=>{ e.preventDefault(); const a=$('pwAlt').value, n=$('
   try{ await Konto.passwortAendern(a,n); m.textContent=Sprache.t('Passwort geändert.'); m.classList.add('ok'); setTimeout(()=>zu('dlgPw'),1000) }
   catch(x){ m.textContent=x.code===403?Sprache.t('Das aktuelle Passwort stimmt nicht.'):x.code===400?Sprache.t('Das neue Passwort passt nicht (8 bis 200 Zeichen).'):Sprache.t('Ändern fehlgeschlagen.') }
   finally{ $('pwOk').disabled=false } };
+// ---------- Account: username ----------
+$('rowName').onclick=()=>{ $('fName').reset(); $('mName').textContent=''; $('mName').classList.remove('ok'); $('bnOk').disabled=false; offen('dlgName') };
+$('fName').onsubmit=async e=>{ e.preventDefault(); const n=$('bnNeu').value, p=$('bnPw').value, m=$('mName'); m.classList.remove('ok');
+  if(!n.trim()||!p){ m.textContent=Sprache.t('Bitte Benutzername und Passwort eingeben.'); return }
+  $('bnOk').disabled=true;
+  try{ const r=await Konto.benutzernameAendern(n,p); m.textContent=Sprache.t('Benutzername geändert: @{name}',{name:r.konto}); m.classList.add('ok'); setTimeout(()=>location.reload(),2000) }
+  catch(x){ $('bnOk').disabled=false
+    m.textContent=x.code===403?Sprache.t('Das aktuelle Passwort stimmt nicht.'):[400,409,429].includes(x.code)&&!/^HTTP \d+$/.test(x.message)?x.message:Sprache.t('Ändern fehlgeschlagen.') } };
 $('bAb').onclick=async()=>{ await Konto.abmelden(); location.replace('/login') };
 
 // ---------- Delete account (7 days grace) ----------

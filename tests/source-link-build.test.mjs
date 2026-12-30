@@ -15,7 +15,7 @@ function build(commit) {
   try {
     const run = spawnSync(process.execPath, [join(REPO, 'scripts/build.mjs'), target], { env: { ...process.env, SOURCE_COMMIT: commit }, encoding: 'utf8', timeout: 120000 });
     const links = (page) => [...readFileSync(join(target, page), 'utf8').matchAll(/href="([^"]*)"/g)].map((found) => found[1]).filter((address) => address.startsWith(REPOSITORY));
-    return { status: run.status, links: run.status === 0 ? [links('index.html'), links('login.html')] : [] };
+    return { status: run.status, links: run.status === 0 ? [links('profil.html'), links('login.html')] : [] };
   } finally { rmSync(target, { recursive: true, force: true }); }
 }
 

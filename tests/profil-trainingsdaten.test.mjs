@@ -16,7 +16,7 @@ class El {
   focus() { this.fokus++; }
   get classList() { return { toggle: (k, an) => { an ? this.klassen.add(k) : this.klassen.delete(k); }, add: (k) => this.klassen.add(k), remove: (k) => this.klassen.delete(k) }; }
 }
-const IDS = ['abTd', 'tdSchalter', 'tdStand', 'tdAnzahl', 'tdZaehler', 'tdLoeschen', 'mTd', 'mTdDlg', 'tdOk', 'tdAb', 'wTd', 'pBild', 'kopfBild', 'pSpitz', 'pSpitz2', 'pKonto'];
+const IDS = ['abTd', 'tdSchalter', 'tdStand', 'tdAnzahl', 'tdZaehler', 'tdLoeschen', 'mTd', 'mTdDlg', 'tdOk', 'tdAb', 'wTd', 'pBild', 'kopfBild', 'pSpitz', 'pSpitz2', 'pKonto', 'rowName'];
 const fluss = async () => { for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); };
 
 function baue({ anfrage, ich = { konto: 'tom' }, profil = { konto: 'tom', anzeigename: 'Tom' } } = {}) {
@@ -135,4 +135,14 @@ test('Eigene Anmeldung: Zeile sichtbar und Daten geladen; gekoppeltes Gerät: au
   geraet.el.abTd.hidden = false; await geraet.kopfZeigen(); await fluss();
   assert.equal(geraet.el.abTd.hidden, true);
   assert.equal(geraet.aufrufe.length, 0);
+});
+
+test('Username row: only for a player signed in with the own login', async () => {
+  const anfrage = async () => ({ an: false, anzahl: 0 });
+  for (const [ich, hidden] of [[{ konto: 'tom' }, false], [{ konto: 'tom', geraet: true }, true], [{ konto: 'tom', admin: true }, true], [{ konto: 'tom', rolle: 'admin' }, true]]) {
+    const { el, kopfZeigen } = baue({ anfrage, ich });
+    el.rowName.hidden = !hidden;
+    await kopfZeigen(); await fluss();
+    assert.equal(el.rowName.hidden, hidden, JSON.stringify(ich));
+  }
 });

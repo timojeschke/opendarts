@@ -13,8 +13,8 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 .app>main:has(>.liste)>:not(.liste){flex:none}
 /* Spacing so the scrollbar does not stick to the buttons */
 main>.liste{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:clamp(10px,1.4vw,20px)}
-/* The footer already has the divider; the last list entry needs no second one above it (double line above OPENDARTS). From 700 px height the footer is visible, below that not. */
-@media (min-height:701px){.app>main>.liste>:last-child{border-bottom:0}}
+/* A divider separates two entries: the last one has none */
+.app>main>.liste>:last-child{border-bottom:0}
 main:has(>.liste) h1{font-size:clamp(30px,min(8vw,7.5dvh),96px)}
 main:has(>.liste) .band-g{margin-top:clamp(6px,1.8dvh,28px)}
 main:has(>.liste) .band-r{margin-bottom:clamp(8px,2.4dvh,48px)}
@@ -25,7 +25,6 @@ main:has(>.liste) .zurueck{margin:0 0 clamp(0px,1dvh,14px)}
 .spiel,.spiel.bald,div.spiel{padding:clamp(6px,1.8dvh,24px) 0}
 .app>footer{padding:clamp(4px,1.4dvh,18px) 24px}
 @media (max-height:700px){
-  .app>footer{display:none}
   main:has(>.liste) .band-g{display:none}
   .spiel .stand{margin-top:4px}
   .kat{padding:6px 0}
@@ -398,6 +397,8 @@ span.mitknopf{display:grid;place-items:center}
 
 /* Footer above the notice band "NICHT ANGEMELDET" instead of below it */
 body:has(>#kontoBand) .app>footer{margin-bottom:80px}
+/* Pages without a footer: the list ends above the band, so every entry can be scrolled free of it */
+body:has(>#kontoBand) .app>main:has(>.liste){margin-bottom:80px}
 
 /* Phone and tablet: the dot grid there lies behind headings and lists and makes them unreadable */
 @media (max-width:1199px),(max-height:600px){ .deko .raster{display:none} }
@@ -553,4 +554,24 @@ body.ohneboard .kopf-bm .textknopf{color:var(--grau2);pointer-events:none}
 /* Statistics tables on phones: the column heads get a smaller size so that neighbouring heads keep a gap ("PUNKTE" next to "SINGLE") */
 @media (max-width:560px){
   .st-tabelle .z.k{font-size:13px;letter-spacing:1px}
+}
+
+/* Throw boxes on all game pages: a large number with its value beside it. The selectors outrank the sizes of the pages and of the
+   phone input, so the sizes of the large boxes stand only here. Low screens (phone landscape) keep their flat boxes. */
+@media (min-height:521px){
+  body main.feld .wuerfe .wurf:not(.korr){flex-direction:row;column-gap:clamp(5px,.9vw,14px)}
+  body main.feld .wuerfe .wurf:not(.korr) b{font-size:min(clamp(40px,6.2dvh,68px),33cqw);line-height:.95;letter-spacing:0}
+  body main.feld .wuerfe .wurf:not(.korr) small{font-size:clamp(14px,2.1dvh,24px);line-height:1.1;min-height:0}
+}
+/* A taller box needs spare height. Below this the pages keep their own height, or lists and the number pad would move out of view. */
+@media (min-height:700px){
+  body main.feld .wuerfe .wurf{height:clamp(52px,7.6dvh,86px)}
+}
+/* Cricket on a phone: the mark panel is tall, so a box of full height would press the number keys below 54 px. */
+@media (min-height:700px) and (max-width:699px) and (max-aspect-ratio:4/5){
+  body main.feld:has(.ck-tafel) .wuerfe .wurf{height:clamp(50px,7.2dvh,72px)}
+}
+/* In the lowest boxes a 40px number would touch the edge. */
+@media (min-height:521px) and (max-height:650px){
+  body main.feld .wuerfe .wurf:not(.korr) b{font-size:min(36px,33cqw)}
 }

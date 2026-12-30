@@ -344,17 +344,21 @@ class TrainingData:
                 raise F(400, 'Feld fassung ungültig.')
             if version != TD_VERSION:
                 raise F(409, 'Der Einwilligungstext hat sich geändert, bitte die aktuelle Fassung lesen und neu zustimmen.')
+        db.execute('BEGIN IMMEDIATE')
+        h.app.require_account(db, me['name'])   # also for the withdrawal: it must not report success while the consent moved on to the new name
+        if enabled:
             db.execute('''INSERT INTO td_einwilligung(konto, seit, fassung) VALUES(?,?,?)
                           ON CONFLICT(konto) DO UPDATE SET seit=excluded.seit, fassung=excluded.fassung WHERE fassung<>excluded.fassung''',
                        (me['name'], self.now(), TD_VERSION))
-            h.protokoll(f"trainingsdaten einwilligung an konto={h.app.account_hash(me['name'])}")
         else:
             db.execute('DELETE FROM td_einwilligung WHERE konto=?', (me['name'],))
-            h.protokoll(f"trainingsdaten einwilligung aus konto={h.app.account_hash(me['name'])}")
+        db.execute('COMMIT')
+        h.protokoll(f"trainingsdaten einwilligung {'an' if enabled else 'aus'} konto={h.app.account_hash(me['name'])}")
         return self.status(db, me)
 
     def delete(self, h, db, me):
         db.execute('BEGIN IMMEDIATE')
+        h.app.require_account(db, me['name'])
         rows = self.remove_rows_from_db(db, me['name'])
         db.execute('COMMIT')   # commit the rows first, then the files: if COMMIT fails, rows and images stay together
         self.complete_deletions()
@@ -413,7 +417,7 @@ class TrainingData:
                 return [self.reencode(data, i) for i, data in enumerate(raw)]
             except F as e:
                 if e.status in (400, 413):   # only the decoding failed: costs computing time, counts per account (header errors do not)
-                    self.app.limits.erlaubt('tdf:' + account, TD_FAIL_WINDOW, self.app.td_fail_max + 1)
+                    self.app.limits_account.erlaubt('tdf:' + account, TD_FAIL_WINDOW, self.app.td_fail_max + 1)
                 raise
             finally:
                 self.decode_slots.release()
@@ -462,7 +466,7 @@ class TrainingData:
         F = self.F
         if not self.has_consent(db, me['name']):
             raise F(403, 'Keine Einwilligung für Trainingsdaten.')
-        if not self.app.limits.erlaubt('td:' + me['name'], 60, TD_PER_MINUTE):
+        if not self.app.limits_account.erlaubt('td:' + me['name'], 60, TD_PER_MINUTE):
             raise F(429, 'Zu viele Anfragen, bitte kurz warten.', {'Retry-After': '30'})
         self.quota_precheck(db, me['name'])   # Failure counter, daily quota, space: everything that works without the body, before reading the body
         if not self.slots.acquire(blocking=False):
@@ -489,7 +493,7 @@ class TrainingData:
     def quota_precheck(self, db, account):
         """Read without a lock, before the costly decoding: if the daily quota is already full, 429 at once; if the total limit or
         free disk space is reached, 507. The binding check (with the bytes of the new images) stays under BEGIN IMMEDIATE."""
-        if self.app.limits.full('tdf:' + account, TD_FAIL_WINDOW, self.app.td_fail_max):   # too many broken images: do not decode at all
+        if self.app.limits_account.full('tdf:' + account, TD_FAIL_WINDOW, self.app.td_fail_max):   # too many broken images: do not decode at all
             raise self.F(429, 'Zu viele fehlgeschlagene Bilder, bitte später erneut versuchen.', {'Retry-After': str(TD_FAIL_WINDOW)})
         t = self.now()
         count, bytes_ = db.execute('SELECT COUNT(*), COALESCE(SUM(bytes), 0) FROM td_aufnahmen WHERE konto=? AND zeit>?',

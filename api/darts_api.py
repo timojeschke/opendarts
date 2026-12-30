@@ -42,6 +42,8 @@ import online  # Online matches (api/online.py)
 import gast  # Fellow players with an account via QR code (api/gast.py)
 import abzeichen  # Badges and collections (api/abzeichen.py)
 import key_figures  # Totals for the admin page (api/key_figures.py)
+import known_device  # Cookie for a browser that signed in before (api/known_device.py)
+import rename  # Renaming the own account and former names (api/rename.py)
 import trainingsdaten  # Donate training data: camera images with throw result (api/trainingsdaten.py)
 import texte_en  # English error texts and mails (api/texte_en.py)
 
@@ -64,6 +66,8 @@ LOGIN_GROUP_MAX = 60   # login attempts per IP group and IP_WINDOW; above it the
 FAILED_ROWS_MAX = 20000   # rows in fehlversuche (at most about 5 MiB); above it the oldest unlocked rows go
 ACCOUNT_FAIL_WINDOW = 15 * 60   # soft limit per account across all IPs (memory only): this many failed attempts per window → 429
 ACCOUNT_FAIL_MAX = 50
+DEVICE_FAIL_WINDOW = 15 * 60   # known device (api/known_device.py): failed attempts per cookie (memory only). After ...
+DEVICE_FAIL_MAX = 5            # ... this many in the window the cookie counts for nothing and the limit per account applies again
 SCRYPT_PARALLEL = 2   # at most this many scrypt computations at once (128 MiB each; the unit has MemoryMax=768M)
 SCRYPT_LOGIN_RESERVE = 1   # at least this many slots stay reserved for login alone: registration and reset are reachable without sign-in
 SCRYPT_WAIT = 2.0    # Seconds to wait for a free slot, then 429
@@ -171,10 +175,12 @@ CODE_REISSUE_INTERVAL = 60 * 1000        # earliest time after issuing at which 
 CAPTCHA_BUFFER = 300                # Seconds: used captchas stay stored this long beyond their expiry
 # Hard upper limit per counter class in memory. Each class has its own table: if the mail or captcha table fills up,
 # login stays untouched. If a table is full, new keys stay out (mail/captcha/code: 429 or no mail; otherwise
-# global budgets like mail:global: could be displaced). Exceptions: when full, the login table and the failed-attempts
-# table (kf:) evict the longest unused key (EvictingCounter), so a flood of foreign IPs or names neither blocks login
+# global budgets like mail:global: could be displaced). Exceptions: when full, the login, account, known-device and
+# failed-attempts (kf:) tables evict the longest unused key (EvictingCounter), so a flood of foreign IPs or names neither blocks login
 # for everyone nor switches off the limit per account. The lock per account and IP lives in the DB (fehlversuche).
-COUNTER_MAX_LOGIN = 50000           # ip:, k:, s:, pw:
+COUNTER_MAX_LOGIN = 50000           # ip:, ei:, pw: and the other counters per address or network
+COUNTER_MAX_ACCOUNT = 50000         # k:, s:, kl: and the other counters per account: only signed-in requests fill this table
+COUNTER_MAX_DEVICE = 50000          # failed attempts per known-device cookie: only a signed cookie fills this table
 COUNTER_MAX_FAILED_ATTEMPTS = 50000    # kf:
 COUNTER_MAX_MAIL = 50000            # limits_mail (non-evicting): mkc:, mail:global:, warn:; limits_ip_mail (evicting): reg:, pv:
 # Everything a stranger can fill with new networks (50001 /64 keys) lives in evicting tables: cap:, cp:, reg:, pv:, m:, ma:, mk:, md:
@@ -261,8 +267,17 @@ def jetzt():
 
 
 _profil.bind(Fehler, jetzt)
+rename.bind(Fehler, lambda: jetzt(), js)
 abzeichen.bind(Fehler)
 key_figures.bind(Fehler, jetzt)
+
+
+def check_accounts_once(players):
+    """The accounts of the players of a game; refuses a game that names one twice."""
+    accounts = [p['konto'] for p in players if p['konto']]
+    if len(set(accounts)) != len(accounts):
+        raise Fehler(400, 'Ein Konto ist mehrfach eingetragen.')
+    return accounts
 
 
 def stored_game_bytes(db, selection, params):
@@ -742,9 +757,6 @@ def check_game(b):
             raise Fehler(400, f'spieler[{i}].stufe ungültig.')
         players.append({'name': text(s.get('name'), f'spieler[{i}].name', 1, 40), 'konto': account, 'bot': bool(s.get('bot')),
                         'stufe': level, 'ergebnis': check_result(s.get('ergebnis'), f'spieler[{i}].ergebnis')})
-    accounts = [s['konto'] for s in players if s['konto']]
-    if len(set(accounts)) != len(accounts):
-        raise Fehler(400, 'Ein Konto ist mehrfach eingetragen.')
     throw_list = b.get('wuerfe', [])
     if not isinstance(throw_list, list) or len(throw_list) > 6000:
         raise Fehler(400, 'Feld wuerfe ungültig (höchstens 6000).')
@@ -871,8 +883,15 @@ class Counter:
         with self.lock:
             self.data.pop(key, None)
 
-    def erlaubt(self, key, window, maximum):
-        t = time.monotonic()
+    def take_back(self, key, stamp):
+        """Removes the entry that erlaubt() added under this stamp; other entries of the key stay."""
+        with self.lock:
+            entries = self.data.get(key, [])
+            if stamp in entries:
+                entries.remove(stamp)
+
+    def erlaubt(self, key, window, maximum, stamp=None):
+        t = time.monotonic() if stamp is None else stamp
         with self.lock:
             if key not in self.data and len(self.data) >= self.max_keys and not self.make_room(t):
                 return False   # Memory protected: new keys stay out until old ones have expired
@@ -951,7 +970,9 @@ class App:
         self.base_url = (base_url or entries[0]).rstrip('/')
         self.cookie_secure = cookie_secure
         # Separate counters per class (own upper limit): an overflow in mail or captcha never hits login.
-        self.limits = EvictingCounter(COUNTER_MAX_LOGIN)      # Login and sessions: ip:, k:, s:, pw: (evicting, never rejects)
+        self.limits = EvictingCounter(COUNTER_MAX_LOGIN)      # per address or network: ip:, ei:, pw: (evicting, never rejects)
+        self.limits_account = EvictingCounter(COUNTER_MAX_ACCOUNT)   # per account: k:, s:, kl: … (no address can push them out)
+        self.limits_device = EvictingCounter(COUNTER_MAX_DEVICE)     # failed attempts per known-device cookie
         self.limits_fail = EvictingCounter(COUNTER_MAX_FAILED_ATTEMPTS)      # kf:
         self.limits_mail = Counter(COUNTER_MAX_MAIL)              # Registration, forgot password, account counters and SMTP cap (never evicted)
         self.limits_input = EvictingCounter(COUNTER_MAX_GROUP)   # m:, mk:, mdn: (per network; fillable, hence evicting)
@@ -973,6 +994,7 @@ class App:
             self.online.migriere(_db)
             self.gast.migriere(_db)
             self.trainingsdaten.migriere(_db)
+            rename.migriere(_db)
         finally:
             _db.close()
         db = self.db()
@@ -992,6 +1014,13 @@ class App:
 
     def db(self):
         return open_db(self.db_path)
+
+    @staticmethod
+    def require_account(db, name):
+        """Call under the write lock: the account may have been renamed or purged since the session was checked. Its former
+        name must get no new rows."""
+        if not db.execute('SELECT 1 FROM konten WHERE name=?', (name,)).fetchone():
+            raise Fehler(401, 'Nicht angemeldet.')
 
     def check_storage(self, db):
         """Central limit for requests that create user data (game, storage, profile picture, online invitation, registration).
@@ -1270,7 +1299,7 @@ class App:
         db = self.db()
         try:
             db.execute('BEGIN IMMEDIATE')
-            if db.execute('SELECT 1 FROM konten WHERE name=?', (name,)).fetchone():
+            if rename.name_taken(db, name):
                 db.execute('ROLLBACK')
                 raise Fehler(409, 'Diesen Kontonamen gibt es schon.')
             t = jetzt()
@@ -1382,9 +1411,11 @@ class App:
                     db.execute(f'UPDATE {table} SET konto=NULL, spieler_name=? WHERE konto=?', (GUEST_NAME, name))
                 db.execute('DELETE FROM online_ereignisse WHERE konto=? OR match IN (SELECT id FROM online_matches WHERE von=? OR an=?)', (name, name, name))
                 db.execute('DELETE FROM online_matches WHERE von=? OR an=?', (name, name))
-                for table, column in (('einstellungen', 'konto'), ('profile', 'konto')):
-                    db.execute(f'DELETE FROM {table} WHERE {column}=?', (name,))
-                db.execute('DELETE FROM fehlversuche WHERE name IN (?,?)', (name, hashed_lock_name(k['mail'] or '')))
+                for owned in (name, *rename.unused_former_names(db, name)):
+                    db.execute('DELETE FROM einstellungen WHERE konto=?', (owned,))
+                    db.execute('DELETE FROM profile WHERE konto=?', (owned,))
+                    db.execute('DELETE FROM fehlversuche WHERE name=?', (owned,))
+                db.execute('DELETE FROM fehlversuche WHERE name=?', (hashed_lock_name(k['mail'] or ''),))
                 if k['mail']:
                     db.execute('DELETE FROM mailcodes WHERE mail=?', (k['mail'],))
                 db.execute('DELETE FROM konten WHERE name=? AND aktiv=0 AND loeschen_ab<=?', (name, jetzt()))   # CASCADE: sessions, friends, guests, picture, ...
@@ -1463,7 +1494,14 @@ class App:
         return token
 
     def cookie(self, token, max_age):
-        parts_ = [f'{COOKIE}={token}', 'HttpOnly', 'SameSite=Lax', 'Path=/', f'Max-Age={max_age}']
+        return self.set_cookie(f'{COOKIE}={token}', '/', max_age)
+
+    def known_device_cookie(self, account, password_hash):
+        value = known_device.new_value(self.key, account, password_hash, jetzt())
+        return self.set_cookie(f'{known_device.COOKIE}={value}', known_device.COOKIE_PATH, known_device.LIFETIME_S)
+
+    def set_cookie(self, pair, path, max_age):
+        parts_ = [pair, 'HttpOnly', 'SameSite=Lax', f'Path={path}', f'Max-Age={max_age}']
         if self.cookie_secure:
             parts_.insert(2, 'Secure')
         return '; '.join(parts_)
@@ -1572,16 +1610,27 @@ class Handler(BaseHTTPRequestHandler):
             raise Fehler(403, 'Herkunft nicht erlaubt.')
 
     def token(self):
+        value = self.request_cookie(COOKIE)
+        return value if value and 10 <= len(value) <= 100 else None
+
+    def known_device_id(self, account, password_hash):
+        """Device id of this browser's cookie if it is valid for exactly this account and password, otherwise None."""
+        return known_device.device_id(self.app.key, self.device_cookie_value(), account, password_hash, jetzt())
+
+    def device_cookie_value(self):
+        return self.request_cookie(known_device.COOKIE, known_device.HEADER_MAX)
+
+    def request_cookie(self, name, header_max=None):
         raw = self.headers.get('Cookie')
-        if not raw:
+        if not raw or (header_max and len(raw) > header_max):
             return None
         try:
             c = SimpleCookie()
             c.load(raw)
         except Exception:
             return None
-        m = c.get(COOKIE)
-        return m.value if m and 10 <= len(m.value) <= 100 else None
+        m = c.get(name)
+        return m.value if m else None
 
     def session(self, db):
         """Returns (account row, token) or (None, None). Refreshes on a sliding basis."""
@@ -1680,7 +1729,7 @@ class Handler(BaseHTTPRequestHandler):
             return 204, None, {'X-Darts-Konto': me['name']}
         if not me:
             raise Fehler(401, 'Nicht angemeldet.')
-        if not self.app.limits.erlaubt('k:' + me['name'], 60, ACCOUNT_REQUESTS_PER_MINUTE):
+        if not self.app.limits_account.erlaubt('k:' + me['name'], 60, ACCOUNT_REQUESTS_PER_MINUTE):
             raise Fehler(429, 'Zu viele Anfragen, bitte kurz warten.', {'Retry-After': '30'})
         admin = me['rolle'] == 'admin'
         r = _profil.dispatch(self, db, me, admin, method, path, q)   # Profile & friends (api/profil.py)
@@ -1710,8 +1759,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.change_password(db, me)
         if path == '/ich/loeschen' and method == 'POST':
             return self.delete_account(db, me)
+        if path == '/ich/name' and method == 'POST':
+            return self.rename_own_account(db, me)
         if path == '/ich/sprache' and method == 'PUT':
-            if not self.app.limits.erlaubt('sp:' + me['name'], 60, LANGUAGE_PER_MINUTE):   # paired devices may also set the language
+            if not self.app.limits_account.erlaubt('sp:' + me['name'], 60, LANGUAGE_PER_MINUTE):   # paired devices may also set the language
                 raise Fehler(429, 'Zu viele Anfragen, bitte kurz warten.', {'Retry-After': '30'})
             return self.set_language(db, me)
         if path == '/ich/koppelcode' and method == 'POST':
@@ -1730,12 +1781,15 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 rows = db.execute('SELECT name, anzeigename FROM konten WHERE aktiv=1 AND name=?', (me['name'],)).fetchall() \
                     + self.app.gast.guests(db, me['name'])
-            return 200, {'konten': [dict(r) for r in rows]}, None
+            # The device moves what it stored under a former name to the current one. A host only gets the names a guest gave up
+            # since the approval began: older ones are none of the host's business, and save_game resolves them anyway.
+            former = rename.former_names(db, {} if admin else self.app.gast.approval_starts(db, me['name']))
+            return 200, {'konten': [dict(r, frueher=former[r['name']]) if r['name'] in former else dict(r) for r in rows]}, None
         m = re.fullmatch(r'/(einstellungen|profil)/([a-z0-9]+)', path)
         if m:
             return self.settings_store(db, me, m.group(1), game_name(m.group(2)), method)
         if path == '/spiele' and method == 'POST':
-            if not self.app.limits.erlaubt('s:' + me['name'], 60, GAMES_PER_MINUTE):
+            if not self.app.limits_account.erlaubt('s:' + me['name'], 60, GAMES_PER_MINUTE):
                 raise Fehler(429, 'Zu viele Spiele auf einmal, bitte kurz warten.', {'Retry-After': '30'})
             return self.save_game(db, me, admin)
         if path == '/spiele' and method == 'GET':
@@ -1746,7 +1800,7 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r'/spiele/([A-Za-z0-9-]{8,64})/teilnahme', path)
         if m and method == 'DELETE':
             self.login_only(me)
-            if not self.app.limits.erlaubt('st:' + me['name'], 60, PARTICIPATION_PER_MINUTE):
+            if not self.app.limits_account.erlaubt('st:' + me['name'], 60, PARTICIPATION_PER_MINUTE):
                 raise Fehler(429, 'Zu viele Anfragen, bitte kurz warten.', {'Retry-After': '30'})
             return self.remove_participation(db, me, m.group(1))
         if path == '/statistik' and method == 'GET':
@@ -1758,7 +1812,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise Fehler(403, 'Nur für Admins.')
             return self.administration(db, me, method, path, q)
         known = ('/gesund', '/login', '/einladung', '/captcha', '/registrieren', '/registrieren/bestaetigen', '/passwort-vergessen',
-                   '/passwort-neu', '/sitzung', '/logout', '/ich', '/ich/passwort', '/ich/loeschen', '/ich/sprache', '/ich/koppelcode', '/ich/geraete', '/ich/geraete/abmelden',
+                   '/passwort-neu', '/sitzung', '/logout', '/ich', '/ich/name', '/ich/passwort', '/ich/loeschen', '/ich/sprache', '/ich/koppelcode', '/ich/geraete', '/ich/geraete/abmelden',
                    '/koppeln', '/konten', '/spiele',
                    '/statistik', '/wuerfe')   # /ich/trainingsdaten and /trainingsdaten are answered by trainingsdaten.py itself (405)
         if path in known or re.fullmatch(r'/(einstellungen|profil|spiele)/[^/]+|/spiele/[^/]+/teilnahme', path):
@@ -1779,30 +1833,35 @@ class Handler(BaseHTTPRequestHandler):
         # Failures at an address count for the address alone, known or not: a lock shared with the account name would tell which name owns it
         account = None if mail else account_key(name)
         lock_name = account if account and NAME_RE.match(account) else hashed_lock_name(mail or account)
+        device_value = self.device_cookie_value()   # before the lookup, and below checked once whether the account exists or not
         k = db.execute('SELECT name, anzeigename, rolle, aktiv, passwort_hash, loeschen_ab FROM konten WHERE mail=? OR name=?',
                        (mail, account)).fetchone()
         # Inactive stays blocked, except an account whose self-service deletion is still in its grace period: the right password cancels it
         pending = bool(k and not k['aktiv'] and k['loeschen_ab'] and k['loeschen_ab'] > jetzt())
-        if not self.password_with_lock(db, lock_name, pw, k['passwort_hash'] if k and (k['aktiv'] or pending) else None, crowded):
+        stored = k['passwort_hash'] if k and (k['aktiv'] or pending) else None
+        # Without an account against stand-ins: the time of the answer must not tell whether a mail address has an account
+        device = known_device.device_id(self.app.key, device_value, k['name'] if stored else '', stored or dummy_hash(), jetzt())
+        if not self.password_with_lock(db, lock_name, pw, stored, crowded, device if stored else None):
             raise Fehler(401, 'Name oder Passwort falsch.')
-        outdated = hash_outdated(k['passwort_hash'])
+        outdated = hash_outdated(stored)
         rehashed = hash_password(pw, without_login=crowded) if outdated else None   # before the write lock: it is slow
         db.execute('BEGIN IMMEDIATE')
-        if not self.still_current(db, k['name'], k['passwort_hash'], pending):
+        if not self.still_current(db, k['name'], stored, pending):
             current = db.execute('SELECT passwort_hash FROM konten WHERE name=?', (k['name'],)).fetchone()
             db.execute('ROLLBACK')
             # A parallel sign-in may just have renewed an outdated hash: check once more against the stored one, outside the lock.
             # After a password reset this check fails and the answer stays 401.
-            renewed = outdated and current and current['passwort_hash'] != k['passwort_hash']
+            renewed = outdated and current and current['passwort_hash'] != stored
             if not renewed or not check_password(pw, current['passwort_hash'], without_login=crowded):
                 raise Fehler(401, 'Name oder Passwort falsch.')
-            rehashed = None
+            rehashed, stored = None, current['passwort_hash']
             db.execute('BEGIN IMMEDIATE')
-            if not self.still_current(db, k['name'], current['passwort_hash'], pending):
+            if not self.still_current(db, k['name'], stored, pending):
                 db.execute('ROLLBACK')
                 raise Fehler(401, 'Name oder Passwort falsch.')
         if rehashed:
             db.execute('UPDATE konten SET passwort_hash=? WHERE name=?', (rehashed, k['name']))
+            stored = rehashed
         duration = SESSION_PERMANENT if isinstance(b, dict) and b.get('bleiben') is True else SITZUNG_DAUER
         token = self.app.sitzung_anlegen(db, k['name'], duration)
         db.execute('COMMIT')
@@ -1811,8 +1870,8 @@ class Handler(BaseHTTPRequestHandler):
         reply = {'konto': k['name'], 'anzeigename': k['anzeigename'], 'rolle': k['rolle']}
         if pending:
             reply['loeschung_abgebrochen'] = True
-        return 200, reply, \
-            {'Set-Cookie': self.app.cookie(token, COOKIE_DAUERHAFT_S if duration == SESSION_PERMANENT else duration // 1000)}
+        session_cookie = self.app.cookie(token, COOKIE_DAUERHAFT_S if duration == SESSION_PERMANENT else duration // 1000)
+        return 200, reply, {'Set-Cookie': [session_cookie, self.app.known_device_cookie(k['name'], stored)]}
 
     def crowded_network(self):
         """Counts a sign-in attempt of the network (only what the limit per address let through, so one address cannot use up the
@@ -1834,23 +1893,37 @@ class Handler(BaseHTTPRequestHandler):
                               (jetzt(), name, stored, jetzt())).rowcount == 1
         return db.execute('SELECT 1 FROM konten WHERE name=? AND passwort_hash=? AND aktiv=1', (name, stored)).fetchone() is not None
 
-    def password_with_lock(self, db, name, pw, stored, crowded=False):
+    def password_with_lock(self, db, name, pw, stored, crowded=False, device=None):
         """Checks a password (login and password change alike) and counts failed attempts per account and IP: 5 → 15 minutes block.
         Additionally a soft limit per account across all IPs (memory only). Blocked → 429, same computation time through a dummy check.
-        crowded=True (see crowded_network): the check takes a scrypt slot without sign-in."""
+        crowded=True (see crowded_network): the check takes a scrypt slot without sign-in.
+        device (see known_device_id): while its budget lasts, the limit per account neither blocks nor counts; the lock per
+        account and IP stays. The place in the budget is taken before the check, so parallel requests cannot exceed it."""
         ip, t = self.ip(), jetzt()
         failure = db.execute('SELECT anzahl, gesperrt_bis FROM fehlversuche WHERE name=? AND ip=?', (name, ip)).fetchone()
         if failure and failure['gesperrt_bis'] > t:
             check_password(pw, None, without_login=crowded)  # same duration
             rest = max(1, (failure['gesperrt_bis'] - t) // 60000)
             raise Fehler(429, f'Zu viele Fehlversuche. Bitte in {rest} Minuten erneut versuchen.', {'Retry-After': str(rest * 60)})
-        if self.app.limits_fail.full('kf:' + name, ACCOUNT_FAIL_WINDOW, ACCOUNT_FAIL_MAX):
+        stamp = time.monotonic()
+        if device and not self.app.limits_device.erlaubt(device, DEVICE_FAIL_WINDOW, DEVICE_FAIL_MAX, stamp):
+            device = None
+        if not device and self.app.limits_fail.full('kf:' + name, ACCOUNT_FAIL_WINDOW, ACCOUNT_FAIL_MAX):
             check_password(pw, None, without_login=crowded)
             raise Fehler(429, 'Zu viele Fehlversuche für dieses Konto. Bitte später erneut versuchen.', {'Retry-After': str(ACCOUNT_FAIL_WINDOW)})
-        if check_password(pw, stored, without_login=crowded):
+        try:
+            right = check_password(pw, stored, without_login=crowded)
+        except Fehler:   # server busy: nothing was checked, the place is free again
+            if device:
+                self.app.limits_device.take_back(device, stamp)
+            raise
+        if right:
+            if device:
+                self.app.limits_device.forget(device)
             db.execute('DELETE FROM fehlversuche WHERE name=? AND ip=?', (name, ip))
             return True
-        self.app.limits_fail.erlaubt('kf:' + name, ACCOUNT_FAIL_WINDOW, ACCOUNT_FAIL_MAX)
+        if not device:
+            self.app.limits_fail.erlaubt('kf:' + name, ACCOUNT_FAIL_WINDOW, ACCOUNT_FAIL_MAX)
         count = (failure['anzahl'] if failure and failure['gesperrt_bis'] <= t and failure['anzahl'] < LOCK_ATTEMPTS else 0) + 1
         lock_until = t + LOCK_DURATION if count >= LOCK_ATTEMPTS else 0
         db.execute('INSERT OR REPLACE INTO fehlversuche VALUES(?,?,?,?,?)', (name, ip, 0 if lock_until else count, lock_until, t))
@@ -1865,7 +1938,7 @@ class Handler(BaseHTTPRequestHandler):
                              WHERE e.token_hash=? AND e.benutzt=0 AND e.laeuft_ab>? AND k.aktiv=1''', (sha(token), jetzt())).fetchone()
 
     def check_invitation(self, db, token):
-        if not self.app.limits.erlaubt('ip:' + self.ip(), IP_WINDOW, IP_MAX * 4):
+        if not self.app.limits.erlaubt('ei:' + self.ip(), IP_WINDOW, IP_MAX * 4):
             raise Fehler(429, 'Zu viele Versuche.')
         z = self.invitation_row(db, token)
         if not z:
@@ -1884,14 +1957,23 @@ class Handler(BaseHTTPRequestHandler):
         if not z:
             raise Fehler(404, 'Einladung ungültig oder abgelaufen.')
         db.execute('UPDATE einladungen SET benutzt=1 WHERE token_hash=?', (z['token_hash'],))
-        db.execute('UPDATE konten SET passwort_hash=?, geaendert=? WHERE name=?', (hash_password(pw), jetzt(), z['name']))
+        pw_hash = hash_password(pw)
+        db.execute('UPDATE konten SET passwort_hash=?, geaendert=? WHERE name=?', (pw_hash, jetzt(), z['name']))
         db.execute('DELETE FROM sitzungen WHERE konto=?', (z['name'],))
         db.execute('DELETE FROM koppelcodes WHERE konto=?', (z['name'],))
         self.app.revoke_access(db, z['name'])   # Guest approvals, codes and open friend invitations do not survive this (like the pairing code)
         token = self.app.sitzung_anlegen(db, z['name'])
         db.execute('COMMIT')
         return 200, {'konto': z['name'], 'anzeigename': z['anzeigename'], 'rolle': z['rolle']}, \
-            {'Set-Cookie': self.app.cookie(token, SITZUNG_DAUER // 1000)}
+            {'Set-Cookie': [self.app.cookie(token, SITZUNG_DAUER // 1000), self.app.known_device_cookie(z['name'], pw_hash)]}
+
+    @staticmethod
+    def own_credentials(db, name):
+        """Password hash and mail address of the signed-in account; 401 if it was renamed or purged since the session was checked."""
+        row = db.execute('SELECT passwort_hash, mail FROM konten WHERE name=?', (name,)).fetchone()
+        if not row:
+            raise Fehler(401, 'Nicht angemeldet.')
+        return row
 
     def change_password(self, db, me):
         if not self.app.limits.erlaubt('pw:' + self.ip(), IP_WINDOW, IP_MAX):
@@ -1900,12 +1982,14 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(b, dict) or not isinstance(b.get('alt'), str):
             raise Fehler(400, 'Altes und neues Passwort angeben.')
         new = password_ok(b.get('neu'))
-        k = db.execute('SELECT passwort_hash FROM konten WHERE name=?', (me['name'],)).fetchone()
-        if not self.password_with_lock(db, me['name'], b['alt'][:200], k['passwort_hash']):
+        k = self.own_credentials(db, me['name'])
+        device = self.known_device_id(me['name'], k['passwort_hash'])
+        if not self.password_with_lock(db, me['name'], b['alt'][:200], k['passwort_hash'], False, device):
             raise Fehler(403, 'Altes Passwort falsch.')
         db.execute('BEGIN IMMEDIATE')
+        new_hash = hash_password(new)
         if not db.execute('UPDATE konten SET passwort_hash=?, geaendert=? WHERE name=? AND passwort_hash=? AND aktiv=1',
-                          (hash_password(new), jetzt(), me['name'], k['passwort_hash'])).rowcount:
+                          (new_hash, jetzt(), me['name'], k['passwort_hash'])).rowcount:
             db.execute('ROLLBACK')   # reset or deactivated during the password check: this session is no longer valid
             raise Fehler(401, 'Nicht angemeldet.')
         db.execute('DELETE FROM sitzungen WHERE konto=?', (me['name'],))
@@ -1915,7 +1999,39 @@ class Handler(BaseHTTPRequestHandler):
         db.execute('UPDATE einladungen SET benutzt=1 WHERE konto=?', (me['name'],))   # open invitation links must not overwrite the new password
         token = self.app.sitzung_anlegen(db, me['name'])
         db.execute('COMMIT')
-        return 200, {'ok': True}, {'Set-Cookie': self.app.cookie(token, SITZUNG_DAUER // 1000)}
+        return 200, {'ok': True}, \
+            {'Set-Cookie': [self.app.cookie(token, SITZUNG_DAUER // 1000), self.app.known_device_cookie(me['name'], new_hash)]}
+
+    def rename_own_account(self, db, me):
+        """New account name for the signed-in player: password as for a password change, the new name by the rule of the registration.
+        Every other session and open code ends; this browser gets a new session and a new known-device cookie (it signs the name)."""
+        self.login_only(me)
+        if not self.app.limits.erlaubt('pw:' + self.ip(), IP_WINDOW, IP_MAX):
+            raise Fehler(429, 'Zu viele Versuche, bitte später erneut versuchen.', {'Retry-After': '900'})
+        b = self.body_object()
+        pw = b.get('passwort')
+        if not isinstance(pw, str) or not pw or len(pw) > 200:
+            raise Fehler(400, 'Benutzername und Passwort angeben.')
+        new = account_name_from(b.get('name'))[1]
+        if me['rolle'] == 'admin':
+            raise Fehler(403, 'Der Benutzername eines Admin-Kontos kann nicht geändert werden.')
+        old = me['name']
+        k = self.own_credentials(db, old)
+        device = self.known_device_id(old, k['passwort_hash'])
+        if not self.password_with_lock(db, old, pw, k['passwort_hash'], False, device):
+            raise Fehler(403, 'Passwort falsch.')
+        db.execute('BEGIN IMMEDIATE')
+        # Reset, deactivated or renamed during the password check: this session is no longer valid
+        if not db.execute("SELECT 1 FROM konten WHERE name=? AND passwort_hash=? AND aktiv=1 AND rolle<>'admin'",
+                          (old, k['passwort_hash'])).fetchone():
+            raise Fehler(401, 'Nicht angemeldet.')
+        rename.check_allowed(db, old, new)
+        rename.rename_account(db, old, new)
+        token = self.app.sitzung_anlegen(db, new)
+        db.execute('COMMIT')
+        self.protokoll(f'konto umbenannt konto={self.app.account_hash(old)} neu={self.app.account_hash(new)}')
+        return 200, {'konto': new, 'bisher': old}, \
+            {'Set-Cookie': [self.app.cookie(token, SITZUNG_DAUER // 1000), self.app.known_device_cookie(new, k['passwort_hash'])]}
 
     def delete_account(self, db, me):
         """Own account: marks it for deletion in DELETE_GRACE (inactive at once, a sign-in cancels it); App.purge_due removes the data afterwards.
@@ -1923,7 +2039,7 @@ class Handler(BaseHTTPRequestHandler):
         self.login_only(me)
         if not self.app.limits.erlaubt('pw:' + self.ip(), IP_WINDOW, IP_MAX):
             raise Fehler(429, 'Zu viele Versuche, bitte später erneut versuchen.', {'Retry-After': '900'})
-        if not self.app.limits.erlaubt('kl:' + me['name'], 3600, DELETE_PER_HOUR):
+        if not self.app.limits_account.erlaubt('kl:' + me['name'], 3600, DELETE_PER_HOUR):
             raise Fehler(429, 'Zu viele Versuche, bitte später erneut versuchen.', {'Retry-After': '3600'})
         b = self.body_object()
         name, pw = b.get('name'), b.get('passwort')
@@ -1933,10 +2049,12 @@ class Handler(BaseHTTPRequestHandler):
             raise Fehler(400, 'Der Benutzername stimmt nicht.')
         if self.last_admin(db, me['name'], me['rolle']):
             raise Fehler(409, 'Der letzte aktive Admin kann nicht gelöscht werden.')
-        k = db.execute('SELECT passwort_hash, mail FROM konten WHERE name=?', (me['name'],)).fetchone()
-        if not self.password_with_lock(db, me['name'], pw, k['passwort_hash']):
+        k = self.own_credentials(db, me['name'])
+        device = self.known_device_id(me['name'], k['passwort_hash'])
+        if not self.password_with_lock(db, me['name'], pw, k['passwort_hash'], False, device):
             raise Fehler(403, 'Passwort falsch.')   # not 401: the page reads 401 as "signed out"
         db.execute('BEGIN IMMEDIATE')
+        self.app.require_account(db, me['name'])
         t = jetzt()
         if self.last_admin(db, me['name'], me['rolle']):   # again under the lock: another admin may have left in the meantime
             raise Fehler(409, 'Der letzte aktive Admin kann nicht gelöscht werden.')
@@ -1986,9 +2104,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def create_pair_code(self, db, me):
         """New 9-digit code for the signed-in account. A new code invalidates the old one (at most one open code per account)."""
-        if not self.app.limits.erlaubt('kc:' + me['name'], IP_WINDOW, PAIR_CREATE_MAX):
+        if not self.app.limits_account.erlaubt('kc:' + me['name'], IP_WINDOW, PAIR_CREATE_MAX):
             raise Fehler(429, 'Zu viele neue Codes, bitte etwas warten.', {'Retry-After': '300'})
         db.execute('BEGIN IMMEDIATE')
+        self.app.require_account(db, me['name'])
         t = jetzt()
         # Remove own old code as well as expired and used codes: only valid codes of other accounts remain
         db.execute('DELETE FROM koppelcodes WHERE konto=? OR laeuft_ab<=? OR benutzt=1', (me['name'], t))
@@ -2194,7 +2313,7 @@ class Handler(BaseHTTPRequestHandler):
         # A taken username is reported openly (409): whoever signs up must be able to choose a free name, otherwise
         # registration would not work. Names are not private data (games show them); the answer never reveals the mail address.
         # With bot suspicion this does not apply: the answer is always like in the success case.
-        if not bot and db.execute('SELECT 1 FROM konten WHERE name=?', (account,)).fetchone():
+        if not bot and rename.name_taken(db, account):
             raise Fehler(409, 'Diesen Namen gibt es schon. Ist es dein Konto, melde dich an. Sonst ergänze deinen Namen, zum Beispiel um den zweiten Vornamen.')
         pw_hash = hash_password(pw, without_login=True)   # always compute: same response time whether or not the mail is already taken
         mail_ok = self.mail_limits(db, 'registrierung', MAIL_GLOBAL_REGISTRIERUNG_MAX, mail_count_key(mail), MAIL_GRUPPE_REGISTRIERUNG_MAX, send=not bot)
@@ -2233,7 +2352,7 @@ class Handler(BaseHTTPRequestHandler):
         pw_valid = lambda d: isinstance(pw, str) and 8 <= len(pw) <= 200 and check_password(pw, d.get('passwort_hash'), without_login=True)
         d = self.app.redeem_code(db, 'registrierung', b.get('mail'), b.get('code'), self.group(), {'name': name}, pw_valid)
         mail = b['mail'].strip().lower()
-        if db.execute('SELECT 1 FROM konten WHERE name=?', (d['name'],)).fetchone():
+        if rename.name_taken(db, d['name']):
             db.execute('COMMIT')
             raise Fehler(409, 'Diesen Namen gibt es inzwischen schon. Bitte neu registrieren oder anmelden.')
         if db.execute('SELECT 1 FROM konten WHERE mail=?', (mail,)).fetchone():
@@ -2244,8 +2363,9 @@ class Handler(BaseHTTPRequestHandler):
                    (d['name'], d['anzeigename'], REGISTRATION_ROLE, d['passwort_hash'], t, t, mail, 'en' if d.get('sprache') == 'en' else None))   # German means "never chosen" (NULL)
         token = self.app.sitzung_anlegen(db, d['name'])
         db.execute('COMMIT')
+        device_cookie = self.app.known_device_cookie(d['name'], d['passwort_hash'])
         return 200, {'konto': d['name'], 'anzeigename': d['anzeigename'], 'rolle': REGISTRATION_ROLE}, \
-            {'Set-Cookie': self.app.cookie(token, SITZUNG_DAUER // 1000)}
+            {'Set-Cookie': [self.app.cookie(token, SITZUNG_DAUER // 1000), device_cookie]}
 
     def forgot_password(self, db):
         if not self.app.limits_ip_mail.erlaubt('pv:' + self.ip(), MAIL_WINDOW, VERGESSEN_IP_MAX):
@@ -2307,7 +2427,7 @@ class Handler(BaseHTTPRequestHandler):
         db.execute('COMMIT')
         for lock_name in lock_names:   # the mailbox proved the owner: failed attempts of strangers stop blocking
             self.app.limits_fail.forget('kf:' + lock_name)
-        return 200, {'ok': True, 'konto': k['name']}, None
+        return 200, {'ok': True, 'konto': k['name']}, {'Set-Cookie': self.app.known_device_cookie(k['name'], pw_hash)}
 
     # ----- Administration -----
     def administration(self, db, me, method, path, q):
@@ -2338,8 +2458,9 @@ class Handler(BaseHTTPRequestHandler):
             raise Fehler(405, 'Methode nicht erlaubt.')
         self.app.check_storage(db)
         b = obj(self.body(), kind, 16384)
+        db.execute('BEGIN IMMEDIATE')
+        self.app.require_account(db, me['name'])   # the body may arrive long after the session was checked
         if kind == 'profil':
-            db.execute('BEGIN IMMEDIATE')
             z = db.execute('SELECT daten FROM profile WHERE konto=? AND spiel=?', (me['name'], game)).fetchone()
             old = json.loads(z['daten']) if z else {}
             reset = b.pop('reset', False) is True
@@ -2357,13 +2478,18 @@ class Handler(BaseHTTPRequestHandler):
         t = jetzt()
         db.execute(f'INSERT OR REPLACE INTO {table} VALUES(?,?,?,?)',
                    (me['name'], game, json.dumps(b, ensure_ascii=False, separators=(',', ':')), t))
-        if db.in_transaction:
-            db.execute('COMMIT')
+        db.execute('COMMIT')
         return 200, {'daten': b, 'geaendert': t}, None
 
     # ----- Games -----
     def save_game(self, db, me, admin):
         s = check_game(self.body())
+        # A device may have saved the game before an account was renamed: resolve former names first, then check as usual
+        sent = {p['konto'] for p in s['spieler'] if p['konto']} | {me['name']}
+        names = rename.current_names(db, sent)
+        me = dict(me, name=names[me['name']])
+        for player in s['spieler']:
+            player['konto'] = names.get(player['konto'])
         accounts = [p['konto'] for p in s['spieler'] if p['konto']]
         if not admin and me['name'] not in accounts:
             raise Fehler(403, 'Nur beteiligte Konten oder Admins dürfen ein Spiel senden.')
@@ -2371,7 +2497,9 @@ class Handler(BaseHTTPRequestHandler):
             for p_ in s['spieler']:
                 if p_['konto'] and p_['konto'] != me['name'] and not self.app.gast.approved(db, me['name'], p_['konto'], s['start']):
                     p_['konto'] = None
-            accounts = [p_['konto'] for p_ in s['spieler'] if p_['konto']]
+        # Only now, after foreign accounts are removed: two names that lead to one account (old and new) must not tell a stranger
+        # which names belong together, and a foreign name entered twice without an approval must not cost the player the game.
+        accounts = check_accounts_once(s['spieler'])
         if db.execute('SELECT 1 FROM online_matches WHERE id=?', (s['id'],)).fetchone():   # The server scores online matches itself
             raise Fehler(409, 'Online-Matches werden vom Server gewertet.')
         self.app.check_storage(db)
@@ -2386,6 +2514,8 @@ class Handler(BaseHTTPRequestHandler):
         if not admin and (self.games_today(db, me['name']) >= GAMES_PER_DAY
                           or self.throws_today(db, me['name']) + len(s['wuerfe']) > THROWS_PER_DAY):
             raise Fehler(429, DAY_LIMIT_TEXT, {'Retry-After': '3600'})
+        if rename.current_names(db, sent) != names:   # renamed between the check and the write lock: the device sends again
+            raise Fehler(503, 'Ein Konto wurde gerade umbenannt. Bitte gleich noch einmal.')
         for k in accounts:
             if not db.execute('SELECT 1 FROM konten WHERE name=? AND aktiv=1', (k,)).fetchone():
                 raise Fehler(400, f'Konto {k} gibt es nicht.')
@@ -2712,7 +2842,7 @@ def main(argv=None):
             try:
                 if not db.execute('SELECT 1 FROM konten WHERE name=?', (ns.name,)).fetchone():
                     raise Fehler(404, 'Konto nicht gefunden.')
-                print(_profil.save_image(db, ns.name, data))
+                print(_profil.save_image(app, db, ns.name, data))
             finally:
                 db.close()
             return 0

@@ -29,8 +29,8 @@ test('every login view offers privacy and legal notice in both languages', () =>
   offersSourceCode(nav, 'Quellcode');
 });
 
-test('the start page offers the same legal links and the source code in its footer', () => {
-  const start = liesRoh('index.html'), footer = start.slice(start.indexOf('<footer>'), start.indexOf('</footer>'));
+test('the profile offers the same legal links and the source code in its footer', () => {
+  const profile = liesRoh('profil.html'), footer = profile.slice(profile.indexOf('<footer>'), profile.indexOf('</footer>'));
   offersLegalPages(footer);
   offersSourceCode(footer, 'QUELLCODE');
 });

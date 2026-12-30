@@ -81,7 +81,7 @@ class TestGameBytes(Base):
         self.query('UPDATE konten SET erstellt=? WHERE name=?', api.jetzt() - ms, 'sender')
 
     def send(self, game):
-        self.app.limits.data.clear()   # the per-minute limit is not the subject here
+        self.app.limits_account.data.clear()   # the per-minute limit is not the subject here
         return self.req('POST', '/api/spiele', game, cookie=self.tok)
 
     def big_game(self):
@@ -164,7 +164,7 @@ class OnlineBase(Base):
             self.query('UPDATE konten SET erstellt=? WHERE name=?', api.jetzt(), name)
 
     def call(self, path, body, who):
-        self.app.limits.data.clear()   # the per-minute limits are not the subject here
+        self.app.limits_account.data.clear()   # the per-minute limits are not the subject here
         status, answer, _ = self.req('POST', path, body, cookie=self.tokens[who])
         return status, answer
 
@@ -490,7 +490,7 @@ class TestNewAccountsTotal(OnlineBase):
         self.seed_game('anna', 32 * MIB)
         status, body = self.accept(mid)
         self.assertEqual((status, body['fehler']), (429, other))
-        self.app.limits.data.clear()
+        self.app.limits_account.data.clear()
         path = f'/api/online/{mid}/annehmen'
         english = {'X-Sprache': 'en'}
         ben = self.tokens['ben']

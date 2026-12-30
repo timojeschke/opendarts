@@ -77,8 +77,10 @@ const ABMELDEN = '<nav class="kopf-aktion"><button type="button" class="los raus
 const BILD_ABMELDEN = `<span class="avatar kopf-bild" id="kopfBild" aria-hidden="true"></span>\n  ${ABMELDEN}`;
 
 const spiel = (modus, extra = {}) => ({ header: () => gameHeader({ modus, ...extra }) });
-const statisch = { header: () => appHeader({ logo: 'static' }), fuss: true };
+const statisch = { header: () => appHeader({ logo: 'static' }) };
 
+// The footer with the legal links is on the profile (linked from the start page) and the login page. The pages to choose a
+// game have none: there the room belongs to the games.
 // Per-page options. login.html is missing here because it has its own layout.
 export const PAGES = {
   '100darts.html': spiel('100 <span>Darts</span>'),
@@ -96,7 +98,7 @@ export const PAGES = {
   'shanghai.html': spiel('<span>Shanghai</span>'),
   't20.html': spiel('T20-<span>Training</span>'),
   'x01.html': spiel('Match <span>X01</span>', { info: true }),
-  'index.html': { header: () => appHeader({ wordmark: 'hidden-link', rechts: PROFIL_LINK }), fuss: true },
+  'index.html': { header: () => appHeader({ wordmark: 'hidden-link', rechts: PROFIL_LINK }) },
   'gast.html': { header: () => appHeader({ rechts: WER_PROFIL }), fuss: true },
   'verwaltung.html': { header: () => appHeader({ rechts: ABMELDEN }), fuss: true },
   'profil.html': { header: () => appHeader({ logo: 'none', wordmark: 'home-link', rechts: BILD_ABMELDEN }), fuss: true },

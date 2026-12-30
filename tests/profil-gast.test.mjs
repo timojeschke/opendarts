@@ -1,4 +1,4 @@
-// Profile: section "ANGEMELDET BEI" (approvals as a fellow player) and goodwill in the browser (assets/konto.js, profil.html).
+// Profile: section "ANGEMELDET BEI" (approvals as a fellow player) and sending games in the browser (assets/konto.js, profil.html).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -110,7 +110,7 @@ test('Profil: Knopf BEENDEN erbt .knopf (:active scale .985), neue Regeln bringe
   assert.deepEqual(css.match(/#[0-9a-fA-F]{3,8}\b/g) || [], [], 'nur Variablen, keine neuen Farbwerte');
 });
 
-// ---------- konto.js: goodwill when sending ----------
+// ---------- konto.js: accounts of fellow players when sending ----------
 const lade = (speicher, antworten) => {
   const ls = { ...speicher }, aufrufe = [];
   const antwort = (j, status = 200) => ({ ok: status < 400, status, type: 'basic', headers: { get: () => 'application/json' }, json: async () => j });
@@ -129,20 +129,32 @@ const lade = (speicher, antworten) => {
 const SPIEL = { id: 'a1', spiel: 'x01', modus: '501', start: 1, ende: 2, einstellungen: {}, ergebnis: {}, wuerfe: [], aufnahmen: [],
   spieler: [{ name: 'Wirt', konto: 'wirt' }, { name: 'Lena', konto: 'lena' }] };
 const gesendet = (aufrufe) => JSON.parse(aufrufe.find((a) => a.methode === 'POST' && a.url.endsWith('/spiele')).body).spieler.map((s) => s.konto);
-const ANTW = { konten: { konten: [{ name: 'wirt', anzeigename: 'Wirt' }] }, spiele: { id: 'a1', neu: true } };
+const ANTW = { '/ich': { konto: 'wirt', rolle: 'spieler' }, konten: { konten: [{ name: 'wirt', anzeigename: 'Wirt' }] }, spiele: { id: 'a1', neu: true } };
 const STD = 3600 * 1000;
 
-test('senden: Gast mit abgelaufener Freigabe in der Kulanz behält sein Konto im Spiel, danach nicht mehr', async () => {
-  const q = JSON.stringify([SPIEL]);
-  const innen = lade({ 'tjkonto.queue': q, 'tjkonto.gaeste': JSON.stringify({ lena: Date.now() - 1 * STD }) }, ANTW);
-  await innen.Konto.senden();
-  assert.deepEqual(gesendet(innen.aufrufe), ['wirt', 'lena'], 'ein Spiel über den Ablauf hinaus behält die Zuordnung');
-  const aussen = lade({ 'tjkonto.queue': q, 'tjkonto.gaeste': JSON.stringify({ lena: Date.now() - 4 * STD }) }, ANTW);
-  await aussen.Konto.senden();
-  assert.deepEqual(gesendet(aussen.aufrufe), ['wirt', null], 'nach der Kulanz fällt das unbekannte Konto weg');
-  const fremd = lade({ 'tjkonto.queue': q }, ANTW);
-  await fremd.Konto.senden();
-  assert.deepEqual(gesendet(fremd.aufrufe), ['wirt', null], 'ohne gemerkten Gast wie bisher');
+test('sending keeps the account of a guest the account list does not name: the server decides', async () => {
+  const { Konto, aufrufe } = lade({ 'tjkonto.queue': JSON.stringify([SPIEL]) }, ANTW);
+  await Konto.senden();
+  assert.deepEqual(gesendet(aufrufe), ['wirt', 'lena']);
+});
+
+test('sending as an admin drops an account the account list does not name, the server would refuse the game', async () => {
+  const { Konto, aufrufe } = lade({ 'tjkonto.queue': JSON.stringify([SPIEL]), 'tjkonto.ich': JSON.stringify({ konto: 'wirt', admin: true }) }, ANTW);
+  await Konto.senden();
+  assert.deepEqual(gesendet(aufrufe), ['wirt', null]);
+});
+
+test('sending right after the login of an admin asks who this is and drops the unknown account', async () => {
+  const host = SPIEL.spieler[0].konto;
+  const answers = { ...ANTW, '/ich': { konto: host, admin: true } };
+  answers.login = {};
+  const { Konto, aufrufe, ls } = lade({ 'tjkonto.queue': JSON.stringify([SPIEL]) }, answers);
+  await fluss();
+  delete ls['tjkonto.ich'];   // the session has expired: this is what the page does on a 401
+  await Konto.anmelden(host);
+  await fluss();
+  assert.deepEqual(gesendet(aufrufe), [host, null]);
+  assert.deepEqual(JSON.parse(ls['tjkonto.queue']), []);
 });
 
 test('senden: Spiel, das während des Sendens endet, bleibt in der Warteschlange', async () => {

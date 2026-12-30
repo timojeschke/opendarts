@@ -20,6 +20,13 @@ FEHLER = {
     'Nicht angemeldet.': 'Not signed in.',
     'Interner Fehler.': 'Internal error.',
     'Nur für Admins.': 'Admins only.',
+    # Change the username
+    'Das ist schon dein Benutzername.': 'That is already your username.',
+    'Diesen Namen gibt es schon. Bitte wähle einen anderen.': 'This name already exists. Please choose another one.',
+    'Du hast deinen Benutzernamen vor Kurzem geändert. Das geht wieder ab dem {}.': 'You changed your username recently. You can change it again from {0}.',
+    'Solange ein Online-Match läuft oder angeboten ist, kann der Benutzername nicht geändert werden.': 'You cannot change your username while an online match is running or offered.',
+    'Der Benutzername eines Admin-Kontos kann nicht geändert werden.': 'The username of an admin account cannot be changed.',
+    'Ein Konto wurde gerade umbenannt. Bitte gleich noch einmal.': 'An account has just been renamed. Please try again in a moment.',
     'Fremde Konten nur für Admins.': 'Other accounts are for admins only.',
     'Herkunft nicht erlaubt.': 'Origin not allowed.',
     'Content-Length fehlt.': 'Content-Length is missing.',
