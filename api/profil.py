@@ -18,6 +18,8 @@ import secrets
 import threading
 import unicodedata
 
+import rename  # an account named in a path may have been renamed
+
 try:  # Pillow only on the server or CI; without Pillow the upload is off
     from PIL import Image, ImageOps
     Image.MAX_IMAGE_PIXELS = 2048 * 2048
@@ -610,23 +612,27 @@ def dispatch(h, db, me, admin, method, path, q):
         raise Fehler(405, 'Methode nicht erlaubt.')
     m = re.fullmatch(r'/freunde/([a-z0-9._-]{2,32})(?:/(annehmen|ablehnen))?', path)
     if m:
-        other, action = m.group(1), m.group(2)
-        x, y = pair(name, other)
+        sent_name, action = m.group(1), m.group(2)
         if action and method == 'POST':
-            f = db.execute("SELECT status, von FROM freundschaften WHERE a=? AND b=?", (x, y)).fetchone()
-            if not f or f['status'] != 'offen' or f['von'] != other:
+            db.execute('BEGIN IMMEDIATE')   # before the look at the request: neither account can be renamed between the look and the answer
+            other, limit = rename.named_in_path(db, sent_name)
+            x, y = pair(name, other)
+            f = db.execute("SELECT status, von, zeit FROM freundschaften WHERE a=? AND b=?", (x, y)).fetchone()
+            if not f or f['status'] != 'offen' or f['von'] != other or f['zeit'] >= limit:
                 raise Fehler(404, 'Keine offene Anfrage.')
             if action == 'annehmen':
                 db.execute("UPDATE freundschaften SET status='ok', zeit=? WHERE a=? AND b=?", (now(), x, y))
             else:
-                db.execute('BEGIN IMMEDIATE')
                 db.execute('DELETE FROM freundschaften WHERE a=? AND b=?', (x, y))
                 db.execute('DELETE FROM freund_ablehnungen WHERE abgelehnt_am<?', (now() - FRIEND_BLOCK_MS,))
                 db.execute('INSERT OR REPLACE INTO freund_ablehnungen VALUES(?,?,?)', (other, name, now()))
-                db.execute('COMMIT')
+            db.execute('COMMIT')
             return 200, friends_list(db, name), None
         if not action and method == 'DELETE':                  # Remove a friend or withdraw an own request
-            db.execute('DELETE FROM freundschaften WHERE a=? AND b=?', (x, y))
+            db.execute('BEGIN IMMEDIATE')
+            other, limit = rename.named_in_path(db, sent_name)
+            db.execute('DELETE FROM freundschaften WHERE a=? AND b=? AND zeit<?', (*pair(name, other), limit))
+            db.execute('COMMIT')
             return 200, friends_list(db, name), None
         raise Fehler(405, 'Methode nicht erlaubt.')
     m = re.fullmatch(r'/verwaltung/konten/([a-z0-9._-]{2,32})/bild', path)
@@ -635,7 +641,10 @@ def dispatch(h, db, me, admin, method, path, q):
             raise Fehler(403, 'Nur für Admins.')
         if method != 'DELETE':
             raise Fehler(405, 'Methode nicht erlaubt.')
-        db.execute('DELETE FROM profilbilder WHERE konto=?', (m.group(1),))
+        db.execute('BEGIN IMMEDIATE')
+        account = rename.current_names(db, [m.group(1)])[m.group(1)]
+        db.execute('DELETE FROM profilbilder WHERE konto=?', (account,))
+        db.execute('COMMIT')
         return 200, {'bild': None}, None
     return None
 

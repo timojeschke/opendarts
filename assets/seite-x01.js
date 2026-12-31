@@ -733,7 +733,7 @@ function statistikZeigen(){ const st=sitzung(), w=st.wuerfe;
   const ende=spielVorbei?ENDE:null, titel=$('stTitel').children;
   titel[0].textContent=ende?ende.wort+'.':Sprache.t('Spiel.'); titel[1].textContent=ende?ende.name+'.':Sprache.t('Beendet.');
   if(ende) titel[1].setAttribute('data-t-aus',''); else titel[1].removeAttribute('data-t-aus');   // The winner's name stays as it is
-  $('stUnter').textContent=(ende?ende.stand+'  ·  ':'')+`${runde.map(p=>p.name.toUpperCase()).join(' & ')}  ·  ${E().start}  ·  ${OUT_NAME[E().out]}  ·  ${min} MIN  ·  ${Sprache.einzahl(w.length+' DARTS')}`;
+  $('stUnter').textContent=(ende?ende.stand+'  ·  ':'')+`${runde.map(p=>p.name.toUpperCase()).join(' & ')}  ·  ${E().start}  ·  ${OUT_NAME[E().out]}  ·  ${min}\u00a0MIN  ·  ${Sprache.einzahl(w.length+' DARTS')}`;
   $('stTabs').innerHTML=`<button data-wer="" role="tab"><span>${Sprache.t('Gesamt')}</span></button>`+(runde.length>1?runde.map(p=>`<button data-wer="${esc(p.name)}" role="tab"><span data-t-aus>${esc(p.name)}</span></button>`).join(''):'');
   $('stWeiter').hidden=spielVorbei;
   $('stat').hidden=false; statTabZeigen('') }
@@ -1228,7 +1228,7 @@ boardPruefen();
   Konto.statDoppelAbstand(wer=>sitzung().wuerfe.filter(w=>!wer||w.wer===wer).map(w=>Object.assign({},w,{ziel:zielVon(w)})));
   const alt=statistikZeigen; statistikZeigen=function(){ try{
     const st=sitzung();
-    if(!window.ONLINE) Konto.melde({ spiel:'x01', modus:`${E().start} ${String(E().out).toUpperCase()}-OUT`, einstellungen:EINST, start:st.start, schluessel:st.start, runde, wuerfe:st.wuerfe, ziel:zielVon,
+    if(!window.ONLINE) Konto.melde({ spiel:'x01', modus:`${E().start} ${String(E().out).toUpperCase()}-OUT`, einstellungen:E(), start:st.start, schluessel:st.start, runde, wuerfe:st.wuerfe, ziel:zielVon,
       aufnahmen:()=>runde.flatMap((p,i)=>pStat(p).aufnahmen.map(a=>({ spieler:i, summe:a.z, darts:a.d||3, bust:!!a.bust }))),
       ergebnis:(p)=>{ const y=pStat(p); return { darts:y.darts, punkte:y.punkte, first9_punkte:y.f9Punkte, first9_darts:y.f9Darts, legs_gewonnen:y.legsGewonnen,
         sets_gewonnen:y.sets||0, hoechstes_finish:y.hochCo||0, sieg:matchSieger===p } } });
@@ -1424,11 +1424,13 @@ const uhrSekunden=st=>Math.ceil(st.rest/1000);
 // Deleted at match end, on a fresh start and when the user leaves the game. A stored state whose settings or
 // players no longer match is discarded. Online matches (?online=) follow the server, demo previews store nothing.
 (() => { if(!window.GameSave||window.ONLINE||/[?&](online|demo)=/.test(location.search)) return;
-  const PAGE='x01';
+  // A tournament match (assets/tournament-link.js) keeps its own state: the stored normal game stays untouched
+  const cup=window.TournamentLink&&TournamentLink.enter(); if(cup&&cup.gone) return;
+  const PAGE=cup?'x01-tournament':'x01';
   // Bots live in the state, not in the settings: they are rebuilt from it, humans must still be selected
-  const fingerprint=()=>JSON.stringify({ e:['start','inn','out','legs','sets','anwurf','bullRegel'].map(k=>[k,E()[k]]), p:D.mit.map(i=>D.profile[i].name) });
+  const fingerprint=()=>JSON.stringify({ e:['start','inn','out','legs','sets','anwurf','bullRegel'].map(k=>[k,E()[k]]), p:D.mit.map(i=>D.profile[i].name), t:cup?cup.key:undefined });
   const running=()=>spielLaeuft&&!spielVorbei&&!gesperrt&&!korrOffen;
-  const over=()=>spielVorbei;
+  const over=()=>spielVorbei&&!cup;   // a tournament match keeps its state until the result is stored (tournament-link.js)
   const state=()=>({ bots:BOTS.map(b=>({bot:true,stufe:b.stufe,name:b.name})), dran:dranIdx, starter:legStarter, leg:legNr,
     g:spiel(), ps:runde.map(p=>pStat(p)), sitz:sitzung(), leglog:LEGLOG, undo:UNDO.slice(-4),
     halt:!!botHalt&&!!P()&&!!P().bot, botRest:(P()&&P().bot&&!botHalt)?Math.max(0,botNaechste-Date.now()):0 });
@@ -1452,8 +1454,9 @@ const uhrSekunden=st=>Math.ceil(st.rest/1000);
   { const alt=korrigieren; korrigieren=function(){ const r=alt.apply(this,arguments); save(); return r } }
   { const alt=korrOk; korrOk=function(){ const r=alt.apply(this,arguments); save(); return r } }
   { const alt=$('sLos').onclick; $('sLos').onclick=function(){ remove(); const r=alt.apply(this,arguments); save(); return r } }
-  { const alt=spielEnde; spielEnde=function(){ remove(); return alt.apply(this,arguments) } }
+  { const alt=spielEnde; spielEnde=function(){ if(!cup) remove(); return alt.apply(this,arguments) } }
   { const alt=$('stNeu').onclick; $('stNeu').onclick=function(){ remove(); return alt&&alt.apply(this,arguments) } }
+  if(cup) return cup.play({ saved:GameSave.read(PAGE,fingerprint(),SHAPE), restore, discard:remove });
   GameSave.clearOnLeave(PAGE);
   const tiles=z=>[['REST',z.g.rest],['LEGS',z.ps[z.dran].legs],['SETS',mitSets()?z.ps[z.dran].sets:null]];
   GameSave.resume(PAGE,fingerprint,SHAPE,{ restore, tiles });

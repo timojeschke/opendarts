@@ -140,13 +140,13 @@ def env_int(name, default, minimum=1, maximum=ENV_MAX):
 REGISTRIERUNG_IP_MAX = env_int('REGISTRIERUNG_IP_MAX', 20)           # Registrations per IP and hour (generous: several people behind one NAT address)
 VERGESSEN_IP_MAX = env_int('VERGESSEN_IP_MAX', 10)               # "Forgot password" per IP and hour
 MAIL_JE_ADRESSE_MAX = env_int('MAIL_JE_ADRESSE_MAX', 3)             # Mails per address (or username) and hour
-MAIL_GLOBAL_REGISTRIERUNG_MAX = env_int('MAIL_GLOBAL_REGISTRIERUNG_MAX', 150)  # SMTP protection, not spam protection: registration mails actually sent in total per hour (like MAIL_GLOBAL_RESET_MAX). One network is bounded by MAIL_GRUPPE_REGISTRIERUNG_MAX, but ten such networks reach the cap: the last third is reserved for networks with few requests (MAIL_RESERVE_SHARE). When reached: warning log once per hour and 503
-MAIL_GLOBAL_RESET_MAX = env_int('MAIL_GLOBAL_RESET_MAX', 150)         # SMTP protection, not spam protection: reset mails actually sent to existing accounts in total per hour. Normal demand (a small group) is below 20, so the cap is at seven times that: it only applies to a distributed attack over dozens of networks. Unknown identifiers never count. When reached: warning log once per hour and 503 for all
+MAIL_GLOBAL_REGISTRIERUNG_MAX = env_int('MAIL_GLOBAL_REGISTRIERUNG_MAX', 150)  # SMTP protection, not spam protection: registration mails counted in total per hour, as soon as one is due, whether or not sending succeeds (like MAIL_GLOBAL_RESET_MAX). One network is bounded by MAIL_GRUPPE_REGISTRIERUNG_MAX, but ten such networks reach the cap: the last third is reserved for networks with few requests (MAIL_RESERVE_SHARE). When reached: warning log once per hour and 503
+MAIL_GLOBAL_RESET_MAX = env_int('MAIL_GLOBAL_RESET_MAX', 150)         # SMTP protection, not spam protection: reset mails due for existing accounts in total per hour, counted whether or not sending succeeds. Normal demand (a small group) is below 20, so the cap is at seven times that: it only applies to a distributed attack over dozens of networks. Unknown identifiers never count. When reached: warning log once per hour and 503 for all
 MAIL_RESERVE_SHARE = 3          # 1/N of each SMTP cap is left to networks with few requests in the running hour ...
 MAIL_RESERVE_REQUESTS = 3       # ... that is, up to this many requests including the current one (so at most 2 mails before)
-MAIL_WARN_SCHWELLE = env_int('MAIL_WARN_SCHWELLE', 100)  # From this many sent mails per purpose and hour the service logs a warning once per hour (without address); it blocks nothing
-MAIL_JE_DOMAIN_NETZ_MAX = env_int('MAIL_JE_DOMAIN_NETZ_MAX', 10)  # Sent mails per (recipient domain, network), purpose and hour: one source does not flood a foreign company
-MAIL_JE_DOMAIN_MAX = env_int('MAIL_JE_DOMAIN_MAX', 60)  # Sent mails per recipient domain across all networks, purpose and hour. Excluded: domains with a confirmed account and large free mail providers (only the global cap applies there)
+MAIL_WARN_SCHWELLE = env_int('MAIL_WARN_SCHWELLE', 100)  # From this many counted mails per purpose and hour the service logs a warning once per hour (without address); it blocks nothing
+MAIL_JE_DOMAIN_NETZ_MAX = env_int('MAIL_JE_DOMAIN_NETZ_MAX', 10)  # Due mails per (recipient domain, network), purpose and hour: one source does not flood a foreign company
+MAIL_JE_DOMAIN_MAX = env_int('MAIL_JE_DOMAIN_MAX', 60)  # Due mails per recipient domain across all networks, purpose and hour. Excluded: domains with a confirmed account and large free mail providers (only the global cap applies there)
 FREE_MAIL_PROVIDERS = frozenset({'gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com', 'me.com', 'gmx.de', 'gmx.net',
                         'web.de', 't-online.de', 'yahoo.com', 'yahoo.de', 'posteo.de', 'mailbox.org',
                         'outlook.de', 'hotmail.de', 'live.de', 'freenet.de', 'gmx.at', 'gmx.ch', 'gmx.com', 'yahoo.co.uk', 'proton.me',
@@ -173,19 +173,21 @@ MAIL_GRUPPE_REGISTRIERUNG_MAX = env_int('MAIL_GRUPPE_REGISTRIERUNG_MAX', 15)  # 
 MAIL_GRUPPE_RESET_MAX = env_int('MAIL_GRUPPE_RESET_MAX', 6)
 CODE_REISSUE_INTERVAL = 60 * 1000        # earliest time after issuing at which the same address gets a new code
 CAPTCHA_BUFFER = 300                # Seconds: used captchas stay stored this long beyond their expiry
-# Hard upper limit per counter class in memory. Each class has its own table: if the mail or captcha table fills up,
-# login stays untouched. If a table is full, new keys stay out (mail/captcha/code: 429 or no mail; otherwise
-# global budgets like mail:global: could be displaced). Exceptions: when full, the login, account, known-device and
-# failed-attempts (kf:) tables evict the longest unused key (EvictingCounter), so a flood of foreign IPs or names neither blocks login
-# for everyone nor switches off the limit per account. The lock per account and IP lives in the DB (fehlversuche).
+# Hard upper limit per counter class in memory. Each class has its own table: if one fills up, the others stay untouched.
+# Most tables evict the longest unused key when full (EvictingCounter: login, account, known device, failed attempts (kf:),
+# captcha, code, the mail counters per IP, network or IP group), so a flood of foreign IPs or names neither blocks everyone nor
+# switches off the limit per account. Only the tables of limits_mail, limits_input_total and limits_global never evict: there new
+# keys stay out until old ones expire (no mail goes out), otherwise budgets like mail:global: could be displaced.
+# The lock per account and IP lives in the DB (fehlversuche).
 COUNTER_MAX_LOGIN = 50000           # ip:, ei:, pw: and the other counters per address or network
 COUNTER_MAX_ACCOUNT = 50000         # k:, s:, kl: and the other counters per account: only signed-in requests fill this table
 COUNTER_MAX_DEVICE = 50000          # failed attempts per known-device cookie: only a signed cookie fills this table
 COUNTER_MAX_FAILED_ATTEMPTS = 50000    # kf:
 COUNTER_MAX_MAIL = 50000            # limits_mail (non-evicting): mkc:, mail:global:, warn:; limits_ip_mail (evicting): reg:, pv:
-# Everything a stranger can fill with new networks (50001 /64 keys) lives in evicting tables: cap:, cp:, reg:, pv:, m:, ma:, mk:, md:
+# What a stranger can fill with new networks alone (50001 /64 keys) lives in evicting tables: cap:, cp:, reg:, pv:, m:, mk:, mdn:.
+# ma: and md: never evict; a new key arises there only for a mail that passed the SMTP cap.
 COUNTER_MAX_CODE = 50000            # cp: (code inputs without captcha: own table, a flood blocks no mails)
-COUNTER_MAX_GLOBAL = 8              # kpf:*, gpf:* (global budgets: own table, no foreign key can displace or lock them out)
+COUNTER_MAX_GLOBAL = 8              # kpf:* (global budget: own table, no foreign key can displace or lock them out)
 COUNTER_MAX_CAPTCHA = 50000         # cap:
 COUNTER_MAX_GROUP = 50000          # capg: and mg: (budgets per IP group), each its own table; when full the oldest key is evicted (LRU), never a block for everyone
 COUNTER_CLEANUP_INTERVAL = 60.0   # Seconds: how rarely the O(n) cleanup runs once the upper limit is reached
@@ -1645,7 +1647,7 @@ class Handler(BaseHTTPRequestHandler):
         if not z:
             return None, None
         if t - z['zuletzt'] > SESSION_REFRESH:
-            # The lifetime is kept (30 days or permanent = one year), extended on a sliding basis
+            # The lifetime is kept (30 days, or permanent = 100 years), extended on a sliding basis
             permanent = z['laeuft_ab'] - z['zuletzt'] > SITZUNG_DAUER + 24 * 3600 * 1000
             duration = SESSION_PERMANENT if permanent else SITZUNG_DAUER
             db.execute('UPDATE sitzungen SET zuletzt=?, laeuft_ab=? WHERE token_hash=?', (t, t + duration, z['token_hash']))
@@ -2200,7 +2202,7 @@ class Handler(BaseHTTPRequestHandler):
             raise Fehler(429, 'Zu viele Anfragen aus diesem Netz. Bitte später erneut versuchen.', {'Retry-After': '3600'})
 
     def smtp_cap(self, purpose, maximum):
-        """SMTP cap per purpose (counts only mails actually sent): reached → warning log once per hour (without address) and 503. A
+        """SMTP cap per purpose (checks only; the counter holds the mails that were due, sent or not): reached → warning log once per hour (without address) and 503. A
         network with more than MAIL_RESERVE_REQUESTS requests in the hour already gets 503 when only the reserve is left. The choice
         depends on the requests of the network, never on whether an account exists. Call after group_budget."""
         l = self.app.limits_mail
@@ -2235,7 +2237,7 @@ class Handler(BaseHTTPRequestHandler):
         return False, domain
 
     def count_total(self, key, maximum):
-        """Counts a sent mail in limits_input_total. New key with a full table: rejected (fail closed), log line once per hour (without address)."""
+        """Counts a due mail in limits_input_total. New key with a full table: rejected (fail closed), log line once per hour (without address)."""
         t = self.app.limits_input_total
         if t.erlaubt(key, MAIL_WINDOW, maximum):
             return True
@@ -2255,10 +2257,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def mail_limits(self, db, purpose, max_global, key, max_group, send=True):
         """Mail limits of registration. First the budget of the IP group (counts every request, known and unknown address alike): full → 429.
-        Then the SMTP cap (sent mails only): full → 503 for all, with warning log. Limits per address: per (address, network) MAX_JE_ADRESSE and
+        Then the SMTP cap (due mails only): full → 503 for all, with warning log. Limits per address: per (address, network) MAIL_JE_ADRESSE_MAX and
         a higher cap across all networks; if one is reached → False: the caller sends no mail and still answers as in the success case
         (no 429, so nothing can be read off the limit). Otherwise the cap counts here, before any branch on known or
-        unknown address; True = the mail may go out. senden=False (bot suspicion): only the group budget counts, never a cap or address counter;
+        unknown address; True = the mail may go out. send=False (bot suspicion): only the group budget counts, never a cap or address counter;
         the result is always False."""
         self.group_budget(purpose, max_group)
         if not send:
@@ -2272,7 +2274,7 @@ class Handler(BaseHTTPRequestHandler):
         free, domain = self.check_domain(db, purpose, key)
         if not free:
             return False
-        # Only now, when actually sending, do the limits across all networks count: attempts without mail burn no foreign address or domain,
+        # Only now, when a mail is due, do the limits across all networks count: attempts without mail burn no foreign address or domain,
         # and new keys arise at most as often as the SMTP cap allows mails.
         if not self.count_total(f'ma:{purpose}:{key}', MAIL_JE_ADRESSE_GESAMT_MAX):
             return False
@@ -2382,7 +2384,7 @@ class Handler(BaseHTTPRequestHandler):
         self.app.check_captcha(db, b.get('captcha'), self.ip())
         bot = self.bot_suspected(b)
         # Reset is never limited globally, but per network and per account: the network budget counts every input (known or unknown, no
-        # account oracle). Only the SMTP cap is global; it counts only mails actually sent and is checked before every branch.
+        # account oracle). Only the SMTP cap is global; it counts only due mails and is checked before every branch.
         self.group_budget('reset', MAIL_GRUPPE_RESET_MAX)
         mail_ok = False
         if not bot:

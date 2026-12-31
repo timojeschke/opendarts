@@ -500,6 +500,9 @@ button:focus{outline:none} button:focus-visible,a:focus-visible{outline:2px soli
 .walze.steht{animation:einrasten .3s var(--kurve);color:var(--weiss)}
 .walze.steht .walze-band{filter:none}
 /* Leave prompt */
+html.cup-match #setup{visibility:hidden!important}   /* a tournament match has no start dialog */
+html.cup-match #stat a[data-auswahl]{display:none}
+.cup-unsaved{margin:0;padding:var(--s2);text-align:center;color:var(--rot-hell);font-size:16px}
 #verlDlg{z-index:36}   /* above the statistics: NEW GAME of an online match asks there */
 #verlDlg .v-text{font-size:14px;line-height:1.5;color:var(--grau);margin:0 0 var(--s3)}
 #verlDlg .v-knoepfe{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linie2)}
@@ -911,6 +914,8 @@ body.fern-dran .dran-hinweis{background:#333}
 
 <script src="assets/caller.js"></script>
 <script src="assets/efx.js"></script>
+<script src="assets/tournament-pairings.js"></script><script src="assets/tournament-table.js"></script><script src="assets/tournament-knockout.js"></script><script src="assets/tournament-schedule.js"></script><script src="assets/tournament-restore.js"></script><script src="assets/tournament.js"></script>
+<script src="assets/tournament-store.js"></script><script src="assets/tournament-link.js"></script>
 <script src="assets/seite-x01.js"></script>
 </body>
 </html>

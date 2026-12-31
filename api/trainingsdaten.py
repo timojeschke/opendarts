@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Donate training data for the darts API: camera images from the board (up to 3 JPEG) with the throw result. Standard library only.
+"""Donate training data for the darts API: camera images from the board (up to 3 JPEG) with the throw result. Standard library and Pillow.
 
 Purpose: to train an own dart detection later. Only data with explicit consent per account exists (td_einwilligung,
 bound to one text version: TD_VERSION). The account on the board (uploader) may upload for itself or for a guest with an active

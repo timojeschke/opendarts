@@ -1,5 +1,5 @@
 // Press feedback: every button reacts visibly when pressed.
-// The rule sits centrally in assets/opendarts.css; each of the 23 pages loads this file. The measurement on the rendering (Playwright, :active against rest state) runs outside the tests.
+// The rule sits centrally in assets/opendarts.css; each of the 24 pages loads this file. The measurement on the rendering (Playwright, :active against rest state) runs outside the tests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,9 +10,9 @@ const nurQuelle = { skip: process.env.DARTS_WURZEL ? 'gebaute Fassung ist minifi
 const css = () => readFileSync(join(WURZEL, 'assets/opendarts.css'), 'utf8');
 const KLICKBAR = 'button,a[href],[role=button],[role=tab],[role=switch],summary,.kat,.spiel,.wurf,.regler svg';
 
-test('alle 23 Seiten laden assets/opendarts.css genau einmal, nach allen Seitenstilen', () => {
+test('alle 24 Seiten laden assets/opendarts.css genau einmal, nach allen Seitenstilen', () => {
   const seiten = htmlDateien();
-  assert.equal(seiten.length, 23);
+  assert.equal(seiten.length, 24);
   for (const d of seiten) {
     const h = lies(d);
     const treffer = h.match(/<link[^>]+href="\/?assets\/opendarts\.css[^"]*"/g) || [];

@@ -16,6 +16,8 @@ import math
 import re
 import secrets
 
+import rename  # a host named in the path may have been renamed
+
 GUEST_CODE_DURATION = 180 * 1000          # Code is valid for at most 3 minutes, acceptable once
 GUEST_CODE_READABLE = 10 * 60 * 1000     # The host still sees the guest this long after acceptance (GET /code)
 GUEST_APPROVAL_DURATION = 12 * 3600 * 1000
@@ -183,5 +185,9 @@ class Guest:
     def end_approval(self, db, me, host):
         """Ends the approval at once. If there is none, the result is the same (204)."""
         if NAME_RE.fullmatch(host):
-            db.execute('DELETE FROM gastfreigaben WHERE gastgeber=? AND gast=?', (host, me['name']))
+            db.execute('BEGIN IMMEDIATE')   # the host cannot be renamed between the lookup and the deletion
+            account, limit = rename.named_in_path(db, host)
+            db.execute('DELETE FROM gastfreigaben WHERE gastgeber=? AND gast=? AND bis<?',   # began at bis - duration
+                       (account, me['name'], limit + GUEST_APPROVAL_DURATION))
+            db.execute('COMMIT')
         return 204, None, None

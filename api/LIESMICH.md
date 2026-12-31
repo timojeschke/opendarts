@@ -116,7 +116,7 @@ limit_req zone=strict burst=5 nodelay;
     Deactivating and resetting by the admin also delete all sessions.
 - **Known device (`api/known_device.py`):** a second cookie for a browser that has signed in to this account before. It signs nobody in.
   - Cookie `darts_bekannt`: HttpOnly, Secure, SameSite=Lax, Path=/api/, Max-Age 180 days (the server checks the expiry as well). Value: random device id, expiry and an HMAC-SHA256 with the server key over a fixed purpose, the account, the id, the expiry and the password hash. It holds no account name, and nothing of it is stored in the DB or logged.
-  - Set after a sign-in, a confirmed registration, a redeemed invitation, a password reset, a password change in the session and a change of the username (the signature covers the account name, so the old cookie stops counting); not after pairing or a session handover, which ask for no password. Logout keeps it.
+  - Set after a sign-in, a confirmed registration, a redeemed invitation, a password reset, a password change in the session and a change of the username (the signature covers the account name, so the old cookie stops counting); not where a session starts without a password (pairing, for example). Logout keeps it.
   - A new password (change, reset, invitation) and a reset by the admin end all cookies of the account. So does the silent re-hash of an outdated hash for the other browsers of the account.
   - Signing out everywhere and deactivating the account by the admin do not end the cookie: it signs nobody in, a new password ends it.
   - A browser holds one such cookie; signing in to a second account replaces it. It expires 180 days after it was set, also while a permanent session keeps being extended.
@@ -587,11 +587,13 @@ Tables `td_einwilligung` (`konto`, `seit`, `fassung`) and `td_aufnahmen` (labels
   - `POST /api/spiele` books games that a device saved under a former name on the renamed account. The permission checks run on the current names. A game that names one account twice is refused (400) only after foreign accounts are removed, so the answer does not tell a stranger which names belong together.
   - `GET /api/konten` lists former names (`frueher`) as follows: all of them for the account itself and for admins; for a host only those a guest gave up since the current approval began.
   - A request whose account is renamed or purged after the session check stores nothing under the former name. Creating or changing data of the account, withdrawing the training-data consent and deleting the training data answer 401. A finished game is booked on the renamed account. Other deletions and the language setting have no effect, whatever they answer.
+  - A page loaded before a rename may still name the OTHER account by its former name. Ending a guest approval, removing a friend, withdrawing, accepting or declining a request and the admin's deletion of a picture reach the renamed account; status codes and answers stay the same. A name that an account has today is never redirected. Apart from the admin's deletion of a picture, a former name reaches only what began before it was given up (a request or friendship by its time, which accepting a request renews; a guest approval by its latest start). For anything made later, or in the same millisecond, the answer is the one for an unknown name and nothing changes: otherwise a guess would be confirmed. Sending a request or an online invitation to a former name does not reach anybody.
   - Renaming makes earlier known-device cookies of the account invalid, because the account name is part of their signature. They count again if the owner returns to the former name with the same password.
   - Kept until the account is purged (then removed together with it, as is anything still stored under an unused former name).
 - Limit: one change per account in 30 days. While an online match is running or offered, the refusal names the match, whatever name was asked for.
 - `PUT /api/einstellungen/{spiel}` and `PUT /api/profil/{spiel}` check under the write lock that the account still has its name (else 401): a request whose body arrives after the rename stores nothing.
 - A new table that stores account names has to be handled in `api/rename.py`; `api/test_rename.py` fails for a table it does not know.
+- A new statement that writes stands after `require_account`, or its function is listed with a reason in `api/test_write_guard.py`; that test fails for any other.
 
 ## Account deletion (self-service, 7 days grace)
 

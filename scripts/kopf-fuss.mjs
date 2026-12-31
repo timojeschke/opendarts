@@ -105,6 +105,7 @@ export const PAGES = {
   'checkout.html': statisch,
   'party.html': statisch,
   'scoring.html': statisch,
+  'turnier.html': { header: () => appHeader({ rechts: '<span class="cup-title">TURNIER</span>\n  <button type="button" class="cup-menu" id="cupMenu" hidden>MENÜ</button>' }) },
 };
 
 export const headerBlock = (seite) => `${HEADER_START}\n<header class="kopfleiste">\n${PAGES[seite].header().join('\n')}\n</header>\n${HEADER_END}`;

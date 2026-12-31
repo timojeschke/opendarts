@@ -4,12 +4,24 @@ Call: python3 tests/e2e_einst_b.py  (prints a JSON line at the end, exit 0 only 
 Checks on all 15 game pages the tab assignment by fixed identifiers, a page without a controls section, keyboard (arrows, Home, End, Escape),
 the language section (click -> PUT /api/ich/sprache, then Sprache.setze), the motion (170/280 ms, delay 60 ms, off with reduced motion)
 and overflow. Own free port from 18000, server is stopped, the API is a browser stub."""
-import json, socket, subprocess, sys, time, urllib.request
+import json, socket, subprocess, sys, time, traceback, urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SEITEN = "x01 cricket killer atc shanghai baseball halveit 100darts t20 61 121 random doppelrunde leiter170 bobs27".split()
 befunde, ergebnis = [], {}
+seitenfehler, failed_requests = [], []
+STUBBED = "http://localhost:318"   # the local detection address the stub refuses on purpose
+
+
+def note_failed_request(request):
+    if not request.url.startswith(STUBBED):
+        failed_requests.append("%s: %s" % (request.url, request.failure))
+
+
+def diagnosis():
+    """What the browser saw go wrong, for a failed run only."""
+    return ["requestfailed: %s" % failed_requests, "first pageerror: %s" % (seitenfehler[0] if seitenfehler else None)]
 
 
 def frei(ab=18000):
@@ -73,13 +85,12 @@ def main():
         basis = "http://127.0.0.1:%d/" % port
         with sync_playwright() as p:
             b = p.chromium.launch()
-            seitenfehler = []
 
             def neu(w, h, reduziert=True, sprache=None, puts=None):
                 k = b.new_context(viewport={"width": w, "height": h}, locale="de-DE", reduced_motion="reduce" if reduziert else "no-preference")
                 if sprache:
                     k.add_init_script("localStorage.setItem('tjdarts.sprache','%s')" % sprache)
-                s = k.new_page(); s.on("pageerror", lambda e: seitenfehler.append(str(e))); stub(s, puts if puts is not None else [])
+                s = k.new_page(); s.on("pageerror", lambda e: seitenfehler.append(str(e))); s.on("requestfailed", note_failed_request); stub(s, puts if puts is not None else [])
                 return s
 
             def oeffnen(s, seite):
@@ -227,8 +238,15 @@ def main():
                     s.context.close()
             pruefe(seitenfehler == [], "Seitenfehler: %s" % seitenfehler)
             b.close()
+    except Exception:
+        # The caller shows the end of stderr: the diagnosis goes after the traceback
+        traceback.print_exc()
+        print("\n".join(diagnosis()), file=sys.stderr)
+        sys.exit(1)
     finally:
         srv.terminate()
+    if befunde:
+        befunde.extend(diagnosis())
     print(json.dumps({"befunde": befunde, "ergebnis": ergebnis}, ensure_ascii=False))
     sys.exit(1 if befunde else 0)
 

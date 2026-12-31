@@ -9,7 +9,7 @@ import { SpracheDe } from './sprache-de.mjs';
 
 // Pages with bots; 61 and 121 have none and stay untouched.
 const MIT_BOTS = ['100darts', 'atc', 'baseball', 'bobs27', 'cricket', 'doppelrunde', 'halveit', 'killer', 'leiter170', 'random', 'shanghai', 't20', 'x01'];
-const OHNE_BOTS = ['121', '61', 'checkout', 'gast', 'index', 'login', 'party', 'profil', 'scoring', 'verwaltung'];
+const OHNE_BOTS = ['121', '61', 'checkout', 'gast', 'index', 'login', 'party', 'profil', 'scoring', 'turnier', 'verwaltung'];
 const FAKTOR = 2.5, STREUUNG = 700, MIN = 1, MAX = 4;
 
 function regler() { return { value: '', min: '', max: '', step: '', oninput: null, style: { werte: {}, setProperty(k, v) { this.werte[k] = v; } } }; }

@@ -23,6 +23,7 @@ OLD, NEW = 'max.muster', 'moritz.beispiel'
 NEW_TYPED = 'Moritz Beispiel'
 THIRD_TYPED = 'Dritter Name'
 DAY = 24 * 3600 * 1000
+APPROVAL = 12 * 3600 * 1000   # how long the permission of a host for a guest lasts
 # Tables that never hold an account name. Every other table must be filled by `populate`, so a new table fails the guard below
 # until it is either listed here or filled there (and then found unmoved, unless rename.py handles it).
 TABLES_WITHOUT_ACCOUNT = {'meta', 'captcha_benutzt', 'nutzer_tage', 'uebergaben', 'td_summe', 'td_loeschungen'}
@@ -41,6 +42,16 @@ class RenameBase(Basis):
         db.row_factory = sqlite3.Row
         try:
             return db.execute(statement, values).fetchall()
+        finally:
+            db.close()
+
+    def write_attempt_is_locked_out(self):
+        db = sqlite3.connect(self.db, timeout=0, isolation_level=None)
+        try:
+            db.execute('BEGIN IMMEDIATE')
+            return False
+        except sqlite3.OperationalError:
+            return True
         finally:
             db.close()
 
@@ -352,6 +363,24 @@ class TestRenamedAfterTheSessionCheck(RenameBase):
                 st, j, changed = self.answer_and_changes(method, path, body)
                 self.assertEqual((st, changed), (401, set()), j)
             self.back_to_the_first_name()
+
+    def test_answering_a_friend_request_reads_it_under_the_write_lock(self):
+        """Otherwise a rename of either account fits between the look at the request and the answer to it."""
+        connect, locked_out = self.app.db, []
+
+        def traced_connection():
+            db = connect()
+            db.set_trace_callback(lambda statement: statement.startswith('SELECT status, von, zeit FROM freundschaften')
+                                  and locked_out.append(self.write_attempt_is_locked_out()))
+            return db
+        for action in ('ablehnen', 'annehmen'):
+            with self.subTest(action):
+                self.sql('DELETE FROM freund_ablehnungen')
+                self.req('POST', '/api/freunde', {'name': OLD}, self.other)
+                locked_out.clear()
+                with mock.patch.object(self.app, 'db', traced_connection):
+                    st, j, _ = self.req('POST', f'/api/freunde/erika.beispiel/{action}', {}, self.player)
+                self.assertEqual((st, locked_out), (200, [True]), j)
 
     def test_uploaded_picture_answers_signed_out(self):
         st, j, changed = self.answer_and_changes('PUT', '/api/ich/bild', roh=png(), typ='application/octet-stream')
@@ -671,8 +700,6 @@ class TestLateGames(RenameBase):
 
 class TestGuestSeesFormerNames(RenameBase):
     """GET /api/konten of a host: only names the guest gave up since the approval began."""
-    APPROVAL = 12 * 3600 * 1000
-
     def approve(self):
         code = self.req('POST', '/api/gast/code', {}, cookie=self.other)[1]['code']
         self.assertEqual(self.req('POST', '/api/gast/annehmen', {'code': code}, cookie=self.player)[0], 200)
@@ -689,7 +716,7 @@ class TestGuestSeesFormerNames(RenameBase):
     def test_boundary_is_the_start_of_the_approval(self):
         self.approve()
         cookie = self.renamed()
-        start = self.sql('SELECT bis FROM gastfreigaben')[0]['bis'] - self.APPROVAL
+        start = self.sql('SELECT bis FROM gastfreigaben')[0]['bis'] - APPROVAL
         for seit, seen in ((start, [OLD]), (start - 1, None)):
             with self.subTest(seit=seit - start):
                 self.sql('UPDATE fruehere_namen SET seit=?', seit)
@@ -798,6 +825,236 @@ class TestAfterwards(RenameBase):
         self.assertIn('konto umbenannt', log.getvalue())
         self.assertNotIn(OLD, log.getvalue())
         self.assertNotIn(NEW, log.getvalue())
+
+
+class TestOtherAccountRenamed(RenameBase):
+    """A page loaded before a rename still sends the former name of the OTHER account. The change has to reach that account."""
+
+    # way: (method, path, acting cookie, status when it applies, status for a name nobody has)
+    WAYS = {
+        'end the approval of a host': ('DELETE', '/api/gast/freigaben/{}', 'other', 204, 204),
+        'remove a friend': ('DELETE', '/api/freunde/{}', 'other', 200, 200),
+        'accept a request': ('POST', '/api/freunde/{}/annehmen', 'other', 200, 404),
+        'decline a request': ('POST', '/api/freunde/{}/ablehnen', 'other', 200, 404),
+        'admin deletes a picture': ('DELETE', '/api/verwaltung/konten/{}/bild', 'admin', 200, 200),
+    }
+
+    def setUp(self):
+        super().setUp()
+        self.admin = self.konto('mia.beispiel', 'admin', anzeige='Anzeige Mia')
+
+    def seed(self, way, name):
+        """What the way changes, between `name` and erika (the one who acts)."""
+        first, second = sorted((name, 'erika.beispiel'))
+        if way == 'end the approval of a host':
+            self.sql('INSERT INTO gastfreigaben VALUES(?,?,?)', name, 'erika.beispiel', api.jetzt() + APPROVAL - 1000)   # began a second ago
+        elif way == 'remove a friend':
+            self.sql("INSERT INTO freundschaften VALUES(?,?,'ok',?,1)", first, second, name)
+        elif way == 'admin deletes a picture':
+            self.sql('INSERT INTO profilbilder VALUES(?,?,?,?,1)', name, 'image/jpeg', b'x', 'h')
+        else:
+            self.sql("INSERT INTO freundschaften VALUES(?,?,'offen',?,1)", first, second, name)
+
+    def state(self):
+        queries = {'approval': 'SELECT gastgeber FROM gastfreigaben', 'picture': 'SELECT konto FROM profilbilder',
+                   'friendship': "SELECT CASE WHEN a='erika.beispiel' THEN b ELSE a END || ' ' || status FROM freundschaften",
+                   'rejection': 'SELECT von FROM freund_ablehnungen'}
+        return {kind: sorted(row[0] for row in self.sql(query)) for kind, query in queries.items()}
+
+    def after(self, way, name):
+        """The state once the way has reached the account that is called `name` today."""
+        empty = {'approval': [], 'picture': [], 'friendship': [], 'rejection': []}
+        if way == 'accept a request':
+            return dict(empty, friendship=[f'{name} ok'])
+        return dict(empty, rejection=[name]) if way == 'decline a request' else empty
+
+    def send(self, way, name):
+        method, path, actor, _, _ = self.WAYS[way]
+        return self.req(method, path.format(name), {}, cookie=getattr(self, actor))
+
+    def for_each_way(self, check):
+        """Runs `check(way)` for every way, each on an empty database."""
+        for index, way in enumerate(self.WAYS):
+            with self.subTest(way):
+                if index:
+                    self.tearDown()
+                    self.doCleanups()
+                    self.setUp()
+                check(way)
+
+    def test_former_name_reaches_the_renamed_account(self):
+        def check(way):
+            self.seed(way, OLD)
+            self.renamed()
+            st, j, _ = self.send(way, OLD)
+            self.assertEqual((st, self.state()), (self.WAYS[way][3], self.after(way, NEW)), j)
+            if way != 'accept a request':   # a new friend is listed under today's name
+                self.assertNotIn(NEW, json.dumps(j))
+        self.for_each_way(check)
+
+    def test_account_that_was_not_renamed_is_reached_as_before(self):
+        def check(way):
+            self.seed(way, OLD)
+            st, j, _ = self.send(way, OLD)
+            self.assertEqual((st, self.state()), (self.WAYS[way][3], self.after(way, OLD)), j)
+        self.for_each_way(check)
+
+    def test_unknown_name_changes_nothing(self):
+        def check(way):
+            self.seed(way, OLD)
+            self.renamed()
+            before = self.state()
+            st, j, _ = self.send(way, 'niemand')
+            self.assertEqual((st, self.state()), (self.WAYS[way][4], before), j)
+        self.for_each_way(check)
+
+    def test_name_that_an_account_has_today_is_not_redirected(self):
+        """After a step back to a version without reservations another account can carry a former name."""
+        def check(way):
+            self.renamed()
+            reserved = tuple(self.sql(f'SELECT * FROM {FORMER_NAMES_TABLE}')[0])
+            self.sql(f'DELETE FROM {FORMER_NAMES_TABLE}')
+            self.konto(OLD, anzeige='Anzeige Nachfolger')
+            self.sql(f'INSERT INTO {FORMER_NAMES_TABLE} VALUES(?,?,?)', *reserved)
+            self.seed(way, NEW)
+            untouched = self.state()
+            self.seed(way, OLD)
+            st, j, _ = self.send(way, OLD)
+            expected = {kind: sorted(untouched[kind] + self.after(way, OLD)[kind]) for kind in untouched}
+            self.assertEqual((st, self.state()), (self.WAYS[way][3], expected), j)
+        self.for_each_way(check)
+
+    def test_name_is_resolved_and_changed_under_one_write_lock(self):
+        watched = ('SELECT konto FROM fruehere_namen', 'DELETE FROM', 'UPDATE freundschaften')
+
+        def check(way):
+            connect, seen = self.app.db, []
+
+            def traced_connection():
+                db = connect()
+                db.set_trace_callback(lambda statement: statement.startswith(watched)
+                                      and seen.append((statement.split()[0], self.write_attempt_is_locked_out())))
+                return db
+            self.seed(way, OLD)
+            self.renamed()
+            with mock.patch.object(self.app, 'db', traced_connection):
+                st, j, _ = self.send(way, OLD)
+            self.assertEqual(st, self.WAYS[way][3], j)
+            self.assertEqual(seen[0], ('SELECT', True), seen)
+            self.assertGreater(len(seen), 1, seen)
+            self.assertTrue(all(locked for _, locked in seen[:2]), seen)
+        self.for_each_way(check)
+
+    def test_own_request_sent_after_the_rename_is_not_withdrawn_under_the_former_name(self):
+        """Anyone can send a request to a guessed account: withdrawing it under a former name would confirm the guess."""
+        self.renamed()
+        given_up = self.sql(f'SELECT seit FROM {FORMER_NAMES_TABLE}')[0][0]
+        for sent, withdrawn in ((given_up - 1, True), (given_up, False), (given_up + 1, False)):
+            with self.subTest(sent=sent - given_up):
+                self.sql('DELETE FROM freundschaften')
+                self.sql("INSERT INTO freundschaften VALUES(?,?,'offen','erika.beispiel',?)", *sorted((NEW, 'erika.beispiel')), sent)
+                st, j, _ = self.req('DELETE', f'/api/freunde/{OLD}', {}, self.other)
+                self.assertEqual((st, self.state()['friendship']), (200, [] if withdrawn else [f'{NEW} offen']), j)
+
+    def test_current_name_withdraws_the_own_request_even_if_it_is_also_reserved(self):
+        self.sql(f'INSERT INTO {FORMER_NAMES_TABLE} VALUES(?,?,1)', OLD, 'mia.beispiel')
+        self.sql("INSERT INTO freundschaften VALUES(?,?,'offen','erika.beispiel',2)", *sorted((OLD, 'erika.beispiel')))
+        self.assertEqual(self.req('DELETE', f'/api/freunde/{OLD}', {}, self.other)[0], 200)
+        self.assertEqual(self.state()['friendship'], [])
+
+
+class TestFormerNameAndLaterRelations(RenameBase):
+    """A former name named in a path reaches only what began while the account still carried it. Anything made later never showed
+    that name, so reaching it would confirm a guess about which account gave the name up."""
+
+    # way: (method, path, what exists between the account that renames and erika, status when it applies)
+    WAYS = {
+        'accept a request': ('POST', '/api/freunde/{}/annehmen', 'received request', 200),
+        'decline a request': ('POST', '/api/freunde/{}/ablehnen', 'received request', 200),
+        'delete a received request': ('DELETE', '/api/freunde/{}', 'received request', 200),
+        'withdraw an own request': ('DELETE', '/api/freunde/{}', 'own request', 200),
+        'remove a friend': ('DELETE', '/api/freunde/{}', 'friendship', 200),
+        'end the approval of a host': ('DELETE', '/api/gast/freigaben/{}', 'approval', 204),
+    }
+
+    def make(self, relation, session, name):
+        """Through the API, between the account called `name` (signed in with `session`) and erika."""
+        if relation == 'approval':
+            code = self.req('POST', '/api/gast/code', {}, session)[1]['code']
+            self.assertEqual(self.req('POST', '/api/gast/annehmen', {'code': code}, self.other)[0], 200)
+        elif relation == 'friendship':
+            self.make_friends(session, name, self.other, 'erika.beispiel')
+        else:
+            own = relation == 'own request'
+            wanted = {'name': name if own else 'erika.beispiel'}
+            self.assertEqual(self.req('POST', '/api/freunde', wanted, self.other if own else session)[0], 202)
+
+    def began(self, relation):
+        if relation == 'approval':
+            return self.sql('SELECT bis FROM gastfreigaben')[0][0] - APPROVAL
+        return self.sql('SELECT zeit FROM freundschaften')[0][0]
+
+    def state(self):
+        return [sorted(tuple(row) for row in self.sql(f'SELECT * FROM {table}'))
+                for table in ('freundschaften', 'freund_ablehnungen', 'gastfreigaben')]
+
+    def send(self, way, name):
+        method, path = self.WAYS[way][:2]
+        status, body, _ = self.req(method, path.format(name), {}, cookie=self.other)
+        return status, body
+
+    def assert_like_an_unknown_name(self, way, name):
+        before = self.state()
+        unknown = self.send(way, 'niemand')
+        self.assertEqual((self.send(way, name), self.state()), (unknown, before))
+
+    def assert_applies(self, way, name):
+        before = self.state()
+        status, body = self.send(way, name)
+        self.assertEqual(status, self.WAYS[way][3], body)
+        self.assertNotEqual(self.state(), before)
+
+    def for_each_way(self, check):
+        """Runs `check(way, relation)` for every way, each on an empty database."""
+        for index, (way, (_, _, relation, _)) in enumerate(self.WAYS.items()):
+            with self.subTest(way):
+                if index:
+                    self.tearDown()
+                    self.doCleanups()
+                    self.setUp()
+                check(way, relation)
+
+    def test_relation_made_after_the_rename_is_reached_by_todays_name_only(self):
+        def check(way, relation):
+            session = self.renamed()
+            self.make(relation, session, NEW)
+            self.assert_like_an_unknown_name(way, OLD)
+            self.assert_applies(way, NEW)
+        self.for_each_way(check)
+
+    def test_relation_older_than_the_former_name_is_reached_and_a_tie_is_not(self):
+        def check(way, relation):
+            self.make(relation, self.player, OLD)
+            began = self.began(relation)
+            self.renamed()
+            self.sql('UPDATE fruehere_namen SET seit=?', began)
+            self.assert_like_an_unknown_name(way, OLD)
+            self.sql('UPDATE fruehere_namen SET seit=?', began + 1)
+            self.assert_applies(way, OLD)
+        self.for_each_way(check)
+
+    def test_every_former_name_has_its_own_limit(self):
+        def check(way, relation):
+            session = self.renamed()
+            self.sql('UPDATE fruehere_namen SET seit=1')   # the waiting time until the next change is over
+            self.make(relation, session, NEW)
+            began = self.began(relation)
+            self.renamed(THIRD_TYPED, session)
+            self.sql('UPDATE fruehere_namen SET seit=? WHERE alt=?', began - 1, OLD)
+            self.sql('UPDATE fruehere_namen SET seit=? WHERE alt=?', began + 1, NEW)
+            self.assert_like_an_unknown_name(way, OLD)
+            self.assert_applies(way, NEW)
+        self.for_each_way(check)
 
 
 class TestMail(MailBase):

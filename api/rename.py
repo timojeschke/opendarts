@@ -85,6 +85,15 @@ def current_names(db, names):
     return result
 
 
+def named_in_path(db, name):
+    """(account, limit) for an account named in a path. A former name reaches only what began before `limit`, the moment it was given
+    up: what began later never showed that name, and reaching it would confirm a guess. Today's names have no limit."""
+    account = current_names(db, [name])[name]
+    if account == name:
+        return account, float('inf')
+    return account, db.execute('SELECT seit FROM fruehere_namen WHERE alt=?', (name,)).fetchone()['seit']
+
+
 def former_names(db, not_before):
     """{account: [former names]} without names that an account has again. For the accounts in `not_before` ({account: time}) only the
     names given up from that time on."""

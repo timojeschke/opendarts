@@ -20,6 +20,19 @@ main>.liste:has(>.kat){display:flex;flex-direction:column;gap:round(clamp(24px,2
   .kat>div:nth-child(2){align-self:start}
   .kat .ktitel{font-size:clamp(34px,min(5vw,10dvh),64px)}
   .kat .kspiele{font-size:clamp(14px,min(1.7vw,2.3dvh),28px)}
+  /* The fifth entry (tournament) is one low row across both columns. The four tiles above shrink only down to
+     their content; where that is not enough, the list scrolls. */
+  main>.liste:has(>.kat:nth-child(5)){grid-template-rows:repeat(2,minmax(min-content,1fr)) min-content}
+  .kat:nth-child(5){grid-column:1/-1;align-items:center;grid-template-columns:64px minmax(0,1fr) auto!important;grid-template-rows:auto;grid-template-areas:"nr info pfeil";padding-top:14px!important;padding-bottom:14px!important}
+  .kat:nth-child(5)>div:nth-child(2){align-self:center}
+  .kat:nth-child(5) .ktitel{font-size:clamp(30px,min(4vw,6dvh),48px)}
+  .kat:nth-child(5) .kspiele{margin-top:8px}
+}
+/* Low desktop windows: title and chips of the fifth entry share one line, so that its row takes less height.
+   The list still scrolls where the window is not high enough for all five. */
+@media (min-width:1200px) and (max-height:960px) and (orientation:landscape){
+  .kat:nth-child(5)>div:nth-child(2){display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+  .kat:nth-child(5) .kspiele{margin-top:0}
 }
 @media (max-width:640px){
   .app>main:has(>.liste>.kat){padding-left:12px;padding-right:12px}

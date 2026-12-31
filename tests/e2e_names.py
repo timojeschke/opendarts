@@ -43,6 +43,8 @@ END = {"100darts": "spielEnde(true)", "halveit": "spielEnde(true)", "t20": "spie
        "x01": "spielEnde(runde[0])", "cricket": "siegSetzen(runde[0], '')",
        "atc": "runde[0].s.fertig = 9; pruefeSieg()", "baseball": "GS.ende = true; pruefeSieg()",
        "shanghai": "runde[0].s.shanghai = true; pruefeSieg()", "killer": "runde.slice(1).forEach(p => p.raus = true); pruefeSieg()"}
+# killer draws the numbers at random; with 20 and 18 the visits below (20, 19, 18, 17) end the game, which then stays locked
+START = {"killer": "runde[0].zahl = 1; runde[1].zahl = 2"}
 # every guard between a hostile name and the page: pattern and the replacement that switches it off. The administration has two,
 # the server passes on nothing but a start score and the page writes plain text.
 PLANT = [("assets/seite-*.js", r"const esc=s=>String\(s==null\?'':s\)\.replace\(.*?\);(?=\r?\n)", "const esc=s=>String(s==null?'':s);"),
@@ -79,6 +81,8 @@ def game_surface(name):
             page.reload()
             page.wait_for_function("document.getElementById('sLos').getBoundingClientRect().width > 0", timeout=online.TIMEOUT_MS)
             page.click("#sLos")
+            if name in START:
+                page.evaluate("() => { %s }" % START[name])
             for visit in range(VISITS):
                 page.wait_for_function("!gesperrt", timeout=online.TIMEOUT_MS)
                 page.evaluate("v => { for (let i = 0; i < 3; i++) dart({ n: 20 - v, m: 1 }); const b = document.getElementById('btnNext'); if (b) b.click() }", visit)
