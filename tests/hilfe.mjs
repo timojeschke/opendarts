@@ -14,7 +14,7 @@ export function htmlDateien() {
 // Page text as the tests know it: the page scripts moved out for the CSP are put back at their position
 // (lies = "inlined view"), so tests keep matching on the page source. Use liesRoh for the real file.
 export function lies(name) {
-  return readFileSync(join(WURZEL, name), 'utf8').replace(/<script src="\/?(assets\/[\w-]+\.js)"><\/script>/g,
+  return readFileSync(join(WURZEL, name), 'utf8').replace(/<script src="\/?(assets\/[\w-]+\.js)(?:\?v=\d+)?"><\/script>/g,
     (ganz, pfad) => (SEITENSKRIPT.test(pfad) ? `<script>${readFileSync(join(WURZEL, pfad), 'utf8')}</script>` : ganz));
 }
 

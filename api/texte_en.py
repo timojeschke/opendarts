@@ -22,6 +22,8 @@ FEHLER = {
     'Nur für Admins.': 'Admins only.',
     # Change the username
     'Das ist schon dein Benutzername.': 'That is already your username.',
+    'Feld fuer_konto ungültig.': 'Field fuer_konto invalid.',
+    'Inzwischen ist ein anderes Konto angemeldet. Bitte lade die Seite neu.': 'Another account has signed in meanwhile. Please reload the page.',
     'Diesen Namen gibt es schon. Bitte wähle einen anderen.': 'This name already exists. Please choose another one.',
     'Du hast deinen Benutzernamen vor Kurzem geändert. Das geht wieder ab dem {}.': 'You changed your username recently. You can change it again from {0}.',
     'Solange ein Online-Match läuft oder angeboten ist, kann der Benutzername nicht geändert werden.': 'You cannot change your username while an online match is running or offered.',

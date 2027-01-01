@@ -144,12 +144,18 @@ test('queue limit: game 200 is stored without a notice, game 201 is refused with
   assert.equal(tab.band(), 'SPIEL NICHT GESPEICHERT · WARTESCHLANGE VOLL');
 });
 
-test('full browser storage: the game is reported as not stored and the waiting games stay', () => {
-  const ls = speicher('alt'), tab = lade(voll(ls, 'tjkonto.queue'));
-  assert.equal(tab.Konto.spielSenden(spiel('neu')), null);
-  assert.deepEqual(ids(ls), ['alt']);
-  assert.equal(tab.band(), 'SPIEL NICHT GESPEICHERT · GERÄTESPEICHER VOLL');
-});
+for (const [label, answer, message] of [['accepted', (p) => p.antworte(201), null],
+  ['saved before', (p) => p.antworte(409), null], ['not reachable', (p) => p.offline(), 'SPIEL NICHT GESPEICHERT · GERÄTESPEICHER VOLL'],
+  ['refused', (p) => p.antworte(403, { fehler: 'no' }), 'SPIEL NICHT GESPEICHERT · GERÄTESPEICHER VOLL']]) {
+  test(`full browser storage: the new game is sent at once (${label}) and the waiting games stay`, async () => {
+    const ls = { ...speicher('alt'), 'tjkonto.ich': JSON.stringify({ konto: 'wirt' }) }, tab = lade(voll(ls, 'tjkonto.queue'));
+    assert.equal(tab.Konto.spielSenden(spiel('neu')), 'neu');
+    assert.deepEqual(tab.posts.map((p) => p.id), ['neu', 'alt'], 'both leave in the same step');
+    answer(tab.posts[0]); await fluss();
+    assert.equal(tab.band(), message);
+    assert.deepEqual(ids(ls), ['alt']);
+  });
+}
 
 test('full browser storage: a rejected game that cannot be set aside stays in the queue', async () => {
   const ls = speicher('alt'), tab = lade(voll(ls, 'tjkonto.abgelehnt'));

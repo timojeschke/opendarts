@@ -16,7 +16,7 @@ export function openLogin(address) {
       classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name),
         toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) },
       getAttribute: (name) => attributes[name] ?? null, setAttribute(name, text) { attributes[name] = text; }, removeAttribute(name) { delete attributes[name]; },
-      focus() {}, addEventListener() {}, append() {}, closest: () => element('row'), querySelector: () => element('part'), querySelectorAll() { return this.children; } };
+      focus() { page.focused = id; }, addEventListener() {}, append() {}, closest: () => element('row'), querySelector: () => element('part'), querySelectorAll() { return this.children; } };
   };
   const byId = (id) => (elements[id] ||= element(id));
   byId('reiter').children = ['#anmelden', '#registrieren'].map((hash) => Object.assign(element(hash), { hash }));
@@ -25,13 +25,13 @@ export function openLogin(address) {
   const history = { pushState(state, title, target) { url.hash = target; }, replaceState(state, title, target) { const next = new URL(target, url); url.search = next.search; url.hash = next.hash; written = target.slice(url.pathname.length); } };
   const context = { document: { getElementById: byId, createElement: element, addEventListener() {} }, location, history, URLSearchParams, console, setTimeout() {}, requestAnimationFrame() {},
     Date: class extends Date { static now() { return clock.now; } }, setInterval(run) { clock.tick = run; return 1; }, clearInterval() { clock.tick = null; },
-    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, localStorage: { getItem: () => null },
+    sessionStorage: { getItem: () => null, setItem: (key, text) => calls.push(['stored', key, text]), removeItem() {} }, localStorage: { getItem: () => null, setItem: (key, text) => calls.push(['stored', key, text]) },
     addEventListener: (name, run) => { listeners[name] = run; },
     Konto: { ich: async () => null, sicheresZiel: (target) => target, captchaVorbereiten() {}, registrieren: async (entry) => { calls.push(['register', { ...entry }]); if (page.refuse) throw page.refuse; },
-      registrierungBestaetigen: async (...entry) => calls.push(['confirm', ...entry]), einladungPruefen: async () => ({}), spracheSpeichern: (code) => calls.push(['account', code]) },
+      registrierungBestaetigen: async (...entry) => { calls.push(['confirm', ...entry]); if (page.refuse) throw page.refuse; }, einladungPruefen: async () => ({}), spracheSpeichern: (code) => calls.push(['account', code]) },
     Sprache: { aktuell: 'de', t: (text, values = {}) => text.replace(/\{(\w+)\}/g, (_, name) => values[name]), setze: (code) => calls.push(['reload', code, written]) } };
   context.window = context;
-  const page = { byId, calls, location, refuse: null, choose: (code) => byId('sprachen').children.find((button) => button.dataset.sprache === code).onclick(),
+  const page = { byId, calls, location, refuse: null, focused: null, choose: (code) => byId('sprachen').children.find((button) => button.dataset.sprache === code).onclick(),
     pass(seconds) { clock.now += seconds * 1000; clock.tick?.(); } };
   vm.runInNewContext(liesRoh('assets/seite-login.js'), context);
   return page;
@@ -46,8 +46,7 @@ export async function follow(page, view) {
 // Fills in the sign-up form and requests the code.
 export async function register(page, mail = ACCOUNT.mail) {
   await follow(page, 'registrieren');
-  const fields = ['rName', 'rMail', 'rPw1', 'rPw2'];
-  const entries = [ACCOUNT.person, mail, ACCOUNT.phrase, ACCOUNT.phrase];
-  fields.forEach((id, i) => { page.byId(id).value = entries[i]; });
+  page.byId('rName').value = ACCOUNT.person;
+  page.byId('rMail').value = mail;
   await page.byId('fReg').onsubmit(submit);
 }

@@ -385,7 +385,7 @@ def hash_outdated(stored):
 
 def check_password(pw, stored, without_login=False):
     """Compares in constant time; without a stored hash the comparison runs against a dummy (same duration).
-    without_login=True for paths without sign-in (registration confirmation): they do not occupy all scrypt slots."""
+    without_login=True for sign-ins from a crowded network (see crowded_network): they do not occupy all scrypt slots."""
     if not stored:
         stored, real = dummy_hash(), False
     else:
@@ -1024,6 +1024,17 @@ class App:
         if not db.execute('SELECT 1 FROM konten WHERE name=?', (name,)).fetchone():
             raise Fehler(401, 'Nicht angemeldet.')
 
+    @staticmethod
+    def require_expected_account(db, name, expected):
+        """`expected` names the account the browser acts for (None: it did not say). With another account signed in meanwhile
+        (shared device, second tab) nothing is stored. A former name of the account counts as the account."""
+        if expected is None:
+            return
+        if not isinstance(expected, str) or not NAME_RE.fullmatch(expected):
+            raise Fehler(400, 'Feld fuer_konto ungültig.')
+        if expected != name and rename.current_names(db, [expected])[expected] != name:
+            raise Fehler(412, 'Inzwischen ist ein anderes Konto angemeldet. Bitte lade die Seite neu.')
+
     def check_storage(self, db):
         """Central limit for requests that create user data (game, storage, profile picture, online invitation, registration).
         Login, sign-out, password and delete do not call it. Size from SQLite itself, no file system assumptions. Free pages count
@@ -1156,29 +1167,13 @@ class App:
         db.execute("INSERT INTO meta VALUES('schreibprobe', '0') ON CONFLICT(schluessel) DO UPDATE SET wert=1-wert")
 
     def data_changed(self, db, purpose, mail, data):
-        """True if a valid code with a different name or display name exists for the address and purpose (typo corrected). The
-        password hash does not count: a comparison would need scrypt and would reveal through the response time whether the address is already taken.
-        With the same name issue_code replaces the hash (within the wait time without a new code); the confirmation checks the
-        password against the hash (see redeem_code)."""
+        """True if a valid code for the address and purpose was issued for a different name, display name (registration) or
+        account (reset): a typo corrected. The language is no correction and gives no new code."""
         z = db.execute('SELECT daten, laeuft_ab FROM mailcodes WHERE zweck=? AND mail=?', (purpose, mail)).fetchone()
         if not z or z['laeuft_ab'] < jetzt():
             return False
-        return self.without_hash(json.loads(z['daten'])) != self.without_hash(data)
-
-    @staticmethod
-    def without_hash(data):
-        """Data for the comparison: without password hash and without language (a language change is no correction and gives no new code)."""
-        return {k: v for k, v in data.items() if k not in ('passwort_hash', 'sprache')}
-
-    def replace_data(self, db, purpose, mail, data):
-        """For the branch "mail limit reached" in registrieren: if a valid, unblocked code with the same name and
-        display name exists, the password entered last (the hash) replaces only the data. No new code, no mail, no
-        extra scrypt (the hash is already computed). Otherwise only the dummy: exactly one write access in every branch."""
-        z = db.execute('SELECT daten, laeuft_ab, versuche FROM mailcodes WHERE zweck=? AND mail=?', (purpose, mail)).fetchone()
-        if z and z['laeuft_ab'] >= jetzt() and z['versuche'] < CODE_ATTEMPTS_TOTAL and self.without_hash(json.loads(z['daten'])) == self.without_hash(data):
-            db.execute('UPDATE mailcodes SET daten=? WHERE zweck=? AND mail=?', (json.dumps(data, ensure_ascii=False), purpose, mail))
-        else:
-            self.write_dummy(db)
+        stored = json.loads(z['daten'])
+        return any(stored.get(k) != data.get(k) for k in ('name', 'anzeigename', 'konto'))
 
     def issue_code(self, db, purpose, mail, data):
         """New 6-digit code for address and purpose; only the hash is stored. Returns None (no code, no mail) if
@@ -1196,7 +1191,7 @@ class App:
                 self.write_dummy(db)
                 code = None
             elif z and not changed and t - (z['laeuft_ab'] - CODE_VALIDITY) < CODE_REISSUE_INTERVAL:
-                # No new code, but the password entered last applies: otherwise confirmation fails after a correction
+                # No new code, but the data of the last request replaces the stored one (its language)
                 db.execute('UPDATE mailcodes SET daten=? WHERE zweck=? AND mail=?', (json.dumps(data, ensure_ascii=False), purpose, mail))
                 code = None
             elif z:
@@ -1218,12 +1213,10 @@ class App:
         if self.limits_code.full(failures, CODE_VALIDITY / 1000, CODE_ATTEMPTS):
             raise Fehler(429, 'Zu viele falsche Codes. Bitte in 15 Minuten erneut versuchen.', {'Retry-After': str(CODE_VALIDITY // 1000)})
 
-    def redeem_code(self, db, purpose, mail, code, network, expected=None, check=None):
+    def redeem_code(self, db, purpose, mail, code, network, expected=None):
         """Checks the code (at most CODE_ATTEMPTS per IP group "network" and CODE_ATTEMPTS_TOTAL altogether, 15 minutes, once). Returns the stored data and leaves the transaction open,
         so the caller commits code and effect together. The same answers in the same order, whether a code exists or not.
-        "expected": fields that must be stored exactly like this in the data; if one does not match, it counts like a wrong code.
-        "check": function on the stored data (password against the hash). It runs only when code and "expected" match, and
-        a False counts as a failed attempt too: same answer, no scrypt for wrong codes. It computes inside the open transaction."""
+        "expected": fields that must be stored exactly like this in the data; if one does not match, it counts like a wrong code."""
         invalid = Fehler(400, 'Der Code stimmt nicht oder ist abgelaufen. Bitte prüfen oder einen neuen anfordern.')
         if not isinstance(mail, str) or not isinstance(code, str) or not CODE_RE.match(code) or not MAIL_RE.match(mail.strip().lower()):
             raise invalid
@@ -1251,8 +1244,6 @@ class App:
         data = json.loads(z['daten'])
         matches = hmac.compare_digest(self.mailcode_hash(purpose, mail, code), z['code_hash'])
         matches = all(data.get(k) == v for k, v in (expected or {}).items()) and matches
-        if matches and check is not None:
-            matches = check(data)
         if matches:
             db.execute('DELETE FROM mailcodes WHERE zweck=? AND mail=?', (purpose, mail))
             return data
@@ -2309,7 +2300,6 @@ class Handler(BaseHTTPRequestHandler):
         b = self.body_object()
         display, account = account_name_from(b.get('name'))
         mail = check_mail(b.get('mail'))
-        pw = password_ok(b.get('passwort'))
         self.app.check_captcha(db, b.get('captcha'), self.ip())
         bot = self.bot_suspected(b)
         # A taken username is reported openly (409): whoever signs up must be able to choose a free name, otherwise
@@ -2317,15 +2307,14 @@ class Handler(BaseHTTPRequestHandler):
         # With bot suspicion this does not apply: the answer is always like in the success case.
         if not bot and rename.name_taken(db, account):
             raise Fehler(409, 'Diesen Namen gibt es schon. Ist es dein Konto, melde dich an. Sonst ergänze deinen Namen, zum Beispiel um den zweiten Vornamen.')
-        pw_hash = hash_password(pw, without_login=True)   # always compute: same response time whether or not the mail is already taken
         mail_ok = self.mail_limits(db, 'registrierung', MAIL_GLOBAL_REGISTRIERUNG_MAX, mail_count_key(mail), MAIL_GRUPPE_REGISTRIERUNG_MAX, send=not bot)
         if bot:   # no mail, no code, same write access and same answer as otherwise
             self.app.write_dummy(db)
             return 200, {'ok': True}, None
         existing = db.execute('SELECT anzeigename, sprache FROM konten WHERE mail=?', (mail,)).fetchone()
-        data = {'name': account, 'anzeigename': display, 'passwort_hash': pw_hash, 'sprache': self.sprache}   # Language of the request: the account does not exist yet
-        if not mail_ok:   # Limit per address: no mail, answer as on success; an open code with the same name gets the new password
-            self.app.replace_data(db, 'registrierung', mail, data)
+        data = {'name': account, 'anzeigename': display, 'sprache': self.sprache}   # Language of the request: the account does not exist yet
+        if not mail_ok:   # Limit per address: no mail, answer as on success
+            self.app.write_dummy(db)
         elif not existing:
             self.prepare_mail('registrierung', mail, data, display, self.sprache)
         else:   # Answer stays like on success; the owner gets a notice instead (in the language of their account)
@@ -2341,18 +2330,17 @@ class Handler(BaseHTTPRequestHandler):
         self.code_ip_limit()
         self.app.check_storage(db)   # before redeeming: the code stays valid until there is room again
         b = self.body_object()
-        # The account name from the form must match the stored data: whoever knows only the code from a mail cannot complete a
-        # registration prepared by someone else. An invalid name counts like a wrong code.
-        try:
-            name = account_name_from(b.get('name'))[1]
-        except Fehler:
-            name = None
-        # The password comes from the same form as the name and is checked against the stored hash only after code and name: so
-        # nobody who knows address and name can prepare an account with their own password and foist it on the owner. A
-        # wrong or missing password counts like a wrong code (same answer).
-        pw = b.get('passwort')
-        pw_valid = lambda d: isinstance(pw, str) and 8 <= len(pw) <= 200 and check_password(pw, d.get('passwort_hash'), without_login=True)
-        d = self.app.redeem_code(db, 'registrierung', b.get('mail'), b.get('code'), self.group(), {'name': name}, pw_valid)
+        pw = password_ok(b.get('passwort'))   # before redeeming: a short password costs no code attempt
+        # A name sent along must match the stored data: someone else can request a code for the same address under another
+        # name. An invalid name counts like a wrong code. Without the field the stored name applies: after a real reload the
+        # page no longer knows it.
+        expected = {}
+        if 'name' in b:
+            try:
+                expected['name'] = account_name_from(b['name'])[1]
+            except Fehler:
+                expected['name'] = None   # matches no stored name
+        d = self.app.redeem_code(db, 'registrierung', b.get('mail'), b.get('code'), self.group(), expected)
         mail = b['mail'].strip().lower()
         if rename.name_taken(db, d['name']):
             db.execute('COMMIT')
@@ -2360,12 +2348,15 @@ class Handler(BaseHTTPRequestHandler):
         if db.execute('SELECT 1 FROM konten WHERE mail=?', (mail,)).fetchone():
             db.execute('COMMIT')
             raise Fehler(400, 'Der Code stimmt nicht oder ist abgelaufen. Bitte prüfen oder einen neuen anfordern.')
+        # The password of this request, never one from the code record. Hashing after the code, inside the open transaction:
+        # a wrong code costs no scrypt, and if hashing fails (429 busy) the caller rolls back and the code stays valid.
+        pw_hash = hash_password(pw, without_login=True)
         t = jetzt()
         db.execute('INSERT INTO konten(name, anzeigename, rolle, aktiv, passwort_hash, erstellt, geaendert, mail, sprache) VALUES(?,?,?,1,?,?,?,?,?)',
-                   (d['name'], d['anzeigename'], REGISTRATION_ROLE, d['passwort_hash'], t, t, mail, 'en' if d.get('sprache') == 'en' else None))   # German means "never chosen" (NULL)
+                   (d['name'], d['anzeigename'], REGISTRATION_ROLE, pw_hash, t, t, mail, 'en' if d.get('sprache') == 'en' else None))   # German means "never chosen" (NULL)
         token = self.app.sitzung_anlegen(db, d['name'])
         db.execute('COMMIT')
-        device_cookie = self.app.known_device_cookie(d['name'], d['passwort_hash'])
+        device_cookie = self.app.known_device_cookie(d['name'], pw_hash)
         return 200, {'konto': d['name'], 'anzeigename': d['anzeigename'], 'rolle': REGISTRATION_ROLE}, \
             {'Set-Cookie': [self.app.cookie(token, SITZUNG_DAUER // 1000), device_cookie]}
 
@@ -2485,7 +2476,9 @@ class Handler(BaseHTTPRequestHandler):
 
     # ----- Games -----
     def save_game(self, db, me, admin):
-        s = check_game(self.body())
+        b = self.body()
+        s = check_game(b)
+        self.app.require_expected_account(db, me['name'], b.get('fuer_konto'))
         # A device may have saved the game before an account was renamed: resolve former names first, then check as usual
         sent = {p['konto'] for p in s['spieler'] if p['konto']} | {me['name']}
         names = rename.current_names(db, sent)

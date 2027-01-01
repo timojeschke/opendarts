@@ -772,13 +772,12 @@ class TestBotProtection(MailBase):
         self.assertEqual(self.reg(wait=False)[:2], (200, {'ok': True}))
 
     def test_bot_computes_like_a_human(self):
-        # same computation (scrypt) and same write access in all branches: no timing oracle for the bait
-        real = api.hash_password
-        with mock.patch.object(api, 'hash_password', side_effect=real) as hp:
+        # no scrypt and the same write access in all branches: no timing oracle for the bait
+        with mock.patch.object(api, 'hash_password', wraps=api.hash_password) as hp:
             self.reg()
             self.reg({api.HONEYPOT_FIELD: 'x'}, name='Anna Muster', mail='anna@beispiel.test')
             self.reg(wait=False, name='Eva Muster', mail='eva@beispiel.test')
-        self.assertEqual(hp.call_count, 3)
+        self.assertEqual(hp.call_count, 0)
         with self.write_accesses() as sql:
             self.reg(name='Neu Eins', mail='n1@beispiel.test')
             human = len(sql)

@@ -85,3 +85,32 @@ a.verein:not(#_):not(#__){display:inline-flex;align-items:center;min-height:44px
 @media (min-width:600px){.kat:not(#_):not(#__){padding-left:clamp(20px,2vw,32px)!important;padding-right:clamp(22px,2vw,32px)!important}}   /* right: 22 px minimum keeps the arrow >= 16 px from the card edge after its 6 px hover shift */
 .server-hinweis{margin:0 0 16px;padding:12px 16px;border:1px solid var(--rot);color:var(--weiss);font-size:16px;line-height:1.4}
 .server-hinweis[hidden]{display:none}
+/* Sizes where the five tiles would only be reachable by scrolling: less space, same layout. Sizes that fit are left alone. */
+/* Low landscape windows and tablets */
+@media (min-width:900px) and (max-width:1199px) and (min-height:600px) and (max-height:820px) and (orientation:landscape){
+  .app>main:has(>.liste>.kat){padding-top:12px;padding-bottom:8px}
+  .app>main:has(>.liste>.kat)>h1{margin-bottom:8px}
+  main>.liste:has(>.kat){gap:12px}
+  .kat{padding-top:10px!important;padding-bottom:10px!important}
+  .kat:nth-child(5){padding-top:8px!important;padding-bottom:8px!important}
+  .kat .kspiele{gap:6px 8px;margin-top:6px}
+  .kat .kspiele span,.kat .kspiele span+span{padding:4px 8px}
+}
+/* From this height on, and up to this width, the tiles have room to spare: give it back to the heading, the wide tile and the chips.
+   The installed web app needs that room for the strip below the status bar. */
+@media (min-width:900px) and (max-width:1024px) and (min-height:760px) and (max-height:820px) and (orientation:landscape){
+  html:not(.web-app) .app>main:has(>.liste>.kat){padding-top:24px}
+  html:not(.web-app) .app>main:has(>.liste>.kat)>h1{margin-bottom:12px}
+  html:not(.web-app) .kat:nth-child(5){padding-top:12px!important;padding-bottom:12px!important}
+  html:not(.web-app) .kat .kspiele span,html:not(.web-app) .kat .kspiele span+span{padding:7px 8px}
+}
+/* Installed web app on a large tablet or screen: the strip below the status bar costs the last pixels */
+@media (min-width:1280px) and (min-height:961px) and (max-height:1024px) and (orientation:landscape){
+  html.web-app main>.liste:has(>.kat){gap:12px}
+}
+/* Tablets held upright: one column, five rows */
+@media (min-width:769px) and (max-width:899px) and (max-height:1194px) and (orientation:portrait){
+  .app>main:has(>.liste>.kat)>h1{margin-bottom:12px}
+  main>.liste:has(>.kat){gap:14px}
+  .kat{padding-top:10px!important;padding-bottom:10px!important}
+}

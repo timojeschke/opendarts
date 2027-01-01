@@ -407,8 +407,13 @@ function botZug(){ botStopp(); botHalt=false; botLaeuft=true; let k=G.aufnahme.l
 function zielfelder(liste){ zielG.innerHTML=''; liste.forEach(f=>{ const i=ORDER.indexOf(f.n), a1=i*18-9, a2=a1+18, [r1,r2]=f.ganz?[R.bo,R.do]:f.m===3?[R.ti,R.to]:f.m===2?[R.di,R.do]:[R.to,R.di];
   const p=sektor(zielG,r1,r2,a1,a2,'#fff'); p.setAttribute('class','zielfeld') }) }
 function balken(n,max){ let h=''; for(let i=0;i<max;i++) h+=`<i class="${i<max-n?'leer':''}"></i>`; return h }
-function evText(ev){ if(!ev||!ev.length) return ''; const e=ev.find(x=>x.art==='raus')||ev.find(x=>x.art==='killer')||ev[0];
-  return e.art==='killer'?Sprache.t('KILLER'):e.art==='raus'?Sprache.t('{name} RAUS',{name:esc(e.wer.name).toUpperCase()}):esc(e.wer.name).toUpperCase()+' −'+e.n }
+const evHaupt=ev=>ev.find(x=>x.art==='raus')||ev.find(x=>x.art==='killer')||ev[0];
+function evText(ev){ if(!ev||!ev.length) return ''; const e=evHaupt(ev);
+  return e.art==='killer'?Sprache.t('KILLER'):e.art==='raus'?Sprache.t('{name} RAUS',{name:e.wer.name.toUpperCase()}):e.wer.name.toUpperCase()+' −'+e.n }   // plain text: evZeigen sets it as textContent
+// A word with a player name can be long: it may break onto further lines in its throw box (vollbild.css)
+const LANGER_NAME=12;   // a longer name gets smaller type and can need a third line: the lowest boxes then drop the number
+function evZeigen(el,ev){ el.textContent=evText(ev); const e=ev&&ev.length?evHaupt(ev):null, name=e&&e.art!=='killer'?e.wer.name:'';
+  el.classList.toggle('wurf-name',!!name); el.classList.toggle('wurf-lang',name.length>LANGER_NAME) }
 function zeigen(){ if(AUSLOS) return zeigenAuslos(); const p=P(); if(!p) return;
   $('pName').textContent=p.name; $('pBot').textContent=p.bot?'Ø '+p.stufe+'+':''; $('pKiller').textContent=p.killer?Sprache.t('KILLER'):'';
   const nx=folgender(); $('pNext').textContent=nx&&nx!==p?nx.name:'';
@@ -416,7 +421,7 @@ function zeigen(){ if(AUSLOS) return zeigenAuslos(); const p=P(); if(!p) return;
   $('rest').textContent=p.zahl; $('kDoppel').textContent=E().modus==='doppel'?'D'+p.zahl:String(p.zahl); $('kLeben').textContent=p.leben; $('kTreffer').textContent=p.st.treffer;
   $('pfeile').innerHTML=balken(p.leben,E().leben)+`<b class="zaehler">${p.leben}<small> ${Sprache.t('/ {n} LEBEN',{n:E().leben})}</small></b>`;
   const w=$('wuerfe').children; for(let i=0;i<3;i++){ const f=G.aufnahme[i];
-    w[i].querySelector('b').textContent=f?anzeige(f):''; w[i].querySelector('small').textContent=f?evText(G.ev[i]):'';
+    w[i].querySelector('b').textContent=f?anzeige(f):''; evZeigen(w[i].querySelector('small'),f?G.ev[i]:null);
     w[i].className='wurf'+(i===G.aufnahme.length&&G.aufnahme.length<3?' dran':'')+(f&&f.n===0?' m':'')+(i===neuerDart?' neu':'')+(i===korrIdx?' korr':'') }
   let ziele;
   const zt=E().modus!=='doppel';
@@ -482,6 +487,7 @@ function zeigenAuslos(){ const p=P(); if(!p) return; const w=AUSLOS.wurf;
   $('kLeben').textContent=E().leben; $('kTreffer').textContent=0; $('pfeile').innerHTML='';
   const wr=$('wuerfe').children; for(let i=0;i<3;i++){ const f=i===0&&w?w.f:null;
     wr[i].querySelector('b').textContent=f?anzeige(f):''; wr[i].querySelector('small').textContent=f?(w.ergebnis.art==='ok'?Sprache.t('ZAHL {zahl}',{zahl:w.ergebnis.zahl}):w.ergebnis.art==='vergeben'?Sprache.t('VERGEBEN'):Sprache.t('NOCHMAL')):'';
+    wr[i].querySelector('small').classList.remove('wurf-name','wurf-lang');
     wr[i].className='wurf'+(i===0&&!f?' dran':'')+(f&&f.n===0?' m':'')+(i===neuerDart?' neu':'')+(i===korrIdx?' korr':'') }
   $('zielLbl').textContent=Sprache.t('AUSLOSEN'); $('co').innerHTML='<em>'+Sprache.t('SINGLE, DOUBLE ODER TRIPLE ZÄHLT. BULL UND DANEBEN NICHT.')+'</em>';
   zielfelder([]);

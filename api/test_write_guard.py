@@ -99,7 +99,6 @@ REVIEWED_CHANGES = {
     'darts_api forget_failed_logins': (1, NO_ACCOUNT),
     'darts_api issue_code': (3, RESET_CODE),
     'darts_api password_with_lock': (2, FAILED_COUNTER),
-    'darts_api replace_data': (1, NO_ACCOUNT),
     'darts_api session': (1, NO_ACCOUNT),
     'darts_api sitzung_anlegen': (2, NO_ACCOUNT),
     'online _abort_inactive': (1, NO_ACCOUNT),

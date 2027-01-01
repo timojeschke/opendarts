@@ -348,8 +348,10 @@ class TestRegistration(MailBase):
         db.close()
         self.assertEqual(len(z['code_hash']), 64)
         self.assertNotIn(code, everything)
-        self.assertNotIn(PW, everything)   # the password too exists only as a scrypt hash
-        self.assertTrue(json.loads(z['daten'])['passwort_hash'].startswith('scrypt'))
+        # register() sends a password like a cached page does: it is ignored, neither it nor a hash of it is stored
+        self.assertNotIn(PW, everything)
+        self.assertNotIn('scrypt', everything)
+        self.assertEqual(set(json.loads(z['daten'])), {'name', 'anzeigename', 'sprache'})
 
     def test_code_only_once(self):
         self.register()
@@ -541,15 +543,13 @@ class TestRegistration(MailBase):
             {'mail': 'max@bei spiel.test'},
             {'mail': 'mäx@beispiel.test'},
             {'mail': ['max@beispiel.test']},
-            {'passwort': 'kurz'},
-            {'passwort': 'x' * 201},
-            {'passwort': None},
         ]
         for f in faelle:
             ok = {'name': 'Max Muster', 'mail': 'max@beispiel.test', 'passwort': PW, 'captcha': self.captcha()}
             ok.update(f)
-            st, j, _ = self.req('POST', '/api/registrieren', ok)
+            st, j, _ = self.req('POST', '/api/registrieren', ok, kopf=self.with_ip(ok['captcha'], {}))   # the captcha applies to its own IP only
             self.assertEqual(st, 400, f)
+            self.assertNotIn('Captcha', j['fehler'], f)   # refused for the input itself
         self.assertEqual(self.mails, [])
 
     def test_body_not_object(self):
@@ -904,31 +904,23 @@ class TestLimits(MailBase):
         # Instead of a code only the notice goes to the owner, and that only within the limit (one network, per (address, network))
         self.assertEqual(len(self.mails), api.MAIL_JE_ADRESSE_MAX)
 
-    def test_limit_branch_replaces_only_the_data_on_same_name(self):
-        # At the mail limit the password entered last still applies, but without a new code and without mail
-        neues = 'ganz-anderes-passwort-2'
+    def test_limit_branch_leaves_the_open_code_as_it_is(self):
+        # At the mail limit: no new code and no mail, one dummy write, and the open code stays usable
         with mock.patch.object(api, 'MAIL_JE_ADRESSE_MAX', 1):
-            self.assertEqual(self.register()[0], 200)
+            self.assertEqual(self.register(**base.FIXED_IP)[0], 200)   # the limit counts per address and network
             code = self.last_code()
             db = self.app.db()
-            before = db.execute('SELECT code_hash, laeuft_ab, versuche, daten FROM mailcodes').fetchone()
+            before = tuple(db.execute('SELECT * FROM mailcodes').fetchone())
             db.close()
-            with self.write_accesses() as sql:
-                with mock.patch.object(api, 'hash_password', wraps=api.hash_password) as scrypt:
-                    self.assertEqual(self.register(pw=neues)[:2], (200, {'ok': True}))
-            self.assertEqual(scrypt.call_count, 1)   # only the scrypt the request needs anyway, none extra
-            self.assertEqual(len(sql), 1, sql)
-            self.assertTrue(sql[0].lstrip().startswith('UPDATE mailcodes SET daten'), sql)
+            with mock.patch.object(api.App, 'write_dummy', autospec=True, side_effect=api.App.write_dummy) as dummy:
+                with self.write_accesses() as sql:
+                    self.assertEqual(self.register(pw='zweites-passwort-2', **base.FIXED_IP)[:2], (200, {'ok': True}))
+            self.assertEqual((dummy.call_count, len(sql)), (1, 1), sql)
         self.assertEqual(len(self.mails), 1)   # no second mail
         db = self.app.db()
-        after = db.execute('SELECT code_hash, laeuft_ab, versuche, daten FROM mailcodes').fetchone()
-        self.assertEqual(db.execute('SELECT COUNT(*) FROM mailcodes').fetchone()[0], 1)
+        self.assertEqual(tuple(db.execute('SELECT * FROM mailcodes').fetchone()), before)
         db.close()
-        self.assertEqual((after['code_hash'], after['laeuft_ab'], after['versuche']), (before['code_hash'], before['laeuft_ab'], before['versuche']))
-        self.assertNotEqual(after['daten'], before['daten'])
-        # The old code stays valid, but only the new password completes the registration
-        self.assertEqual(self.req('POST', '/api/registrieren/bestaetigen', {'mail': 'max@beispiel.test', 'code': code, 'name': 'Max Muster', 'passwort': PW})[0], 400)
-        self.assertEqual(self.req('POST', '/api/registrieren/bestaetigen', {'mail': 'max@beispiel.test', 'code': code, 'name': 'Max Muster', 'passwort': neues})[0], 200)
+        self.assertEqual(self.req('POST', '/api/registrieren/bestaetigen', {'mail': 'max@beispiel.test', 'code': code, 'passwort': PW})[0], 200)
 
     def test_limit_branch_without_open_code_writes_only_the_dummy(self):
         with mock.patch.object(api, 'MAIL_JE_ADRESSE_MAX', 0):   # Limit reached from the start, no code exists
@@ -1097,27 +1089,26 @@ class TestRecheck(MailBase):
         self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'richtiges-pw-1'})[0], 200)
         self.assertEqual(self.req('POST', '/api/login', {'name': 'max.mustr', 'passwort': 'falsches-pw-1'})[0], 401)
 
-    def test_n2_only_new_password_gets_new_code_after_60s(self):
-        # The server no longer compares the password on re-issue (no scrypt, no timing oracle):
-        # After 60 s, with the same name, there is a new code with the new hash.
+    def test_n2_same_name_gets_new_code_after_60s_and_the_confirmed_password_applies(self):
         self.register(pw='erstes-passwort-1')
         self.register(pw='zweites-passwort-2')
         self.assertEqual(len(self.mails), 1)
         self.old_code()
         self.register(pw='zweites-passwort-2')
         self.assertEqual(len(self.mails), 2)
-        code = self.last_code()
-        self.assertEqual(self.confirm(code, pw='erstes-passwort-1')[0], 400)   # the overwritten hash no longer applies
-        self.assertEqual(self.confirm(code, pw='zweites-passwort-2')[0], 200)
-        self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'zweites-passwort-2'})[0], 200)
+        self.assertEqual(self.confirm(self.last_code(), pw='noch-ein-passwort-3')[0], 200)
+        self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'noch-ein-passwort-3'})[0], 200)
+        self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'zweites-passwort-2'})[0], 401)
 
-    def test_n2_new_password_within_60s_applies_without_new_code(self):
-        self.register(pw='erstes-passwort-1')
+    def test_n2_language_of_a_request_within_60s_applies_without_new_code(self):
+        self.register()
         code = self.last_code()
-        self.register(pw='zweites-passwort-2')
+        self.register(**{'X-Sprache': 'en'})
         self.assertEqual(len(self.mails), 1)
-        self.assertEqual(self.confirm(code, pw='erstes-passwort-1')[0], 400)
-        self.assertEqual(self.confirm(code, pw='zweites-passwort-2')[0], 200)
+        self.assertEqual(self.confirm(code)[0], 200)
+        db = self.app.db()
+        self.assertEqual(db.execute('SELECT sprache FROM konten').fetchone()[0], 'en')
+        db.close()
 
     def test_n2_unchanged_data_within_60s_stay_without_new_mail(self):
         self.register()
@@ -1139,15 +1130,56 @@ class TestRecheck(MailBase):
     def test_n2_wrong_name_on_confirmation_fails_like_wrong_code(self):
         self.register()
         code = self.last_code()
+        wrong_code = self.confirm('000000' if code != '000000' else '000001', **{'X-Real-IP': '203.0.113.9'})
         for name in ('Evil Eve', None, 5, 'Max'):
-            st, j, _ = self.req('POST', self.CONFIRM_URL, {'mail': 'max@beispiel.test', 'code': code, 'passwort': PW, **({} if name is None else {'name': name})})
-            self.assertEqual(st, 400, name)
-        self.assertEqual(self.attempts(), 4)   # counts as a failed attempt
+            self.assertEqual(self.confirm(code, name=name)[:2], wrong_code[:2], name)
+        self.assertEqual(self.attempts(), 5)   # each counts as a failed attempt
         db = self.app.db()
         self.assertEqual(db.execute('SELECT COUNT(*) FROM konten').fetchone()[0], 0)
         db.close()
-        st, j, _ = self.confirm(code, name='  max   MUSTER ')   # Spelling as at login: same account name
+        st, j, _ = self.confirm(code, name='  max   MUSTER ', **{'X-Real-IP': '198.51.100.9'})   # spelled as at login: same account name
         self.assertEqual((st, j['konto']), (200, 'max.muster'), j)
+
+    def test_confirmation_without_a_name_takes_the_stored_one(self):
+        self.register()
+        st, j, _ = self.req('POST', self.CONFIRM_URL, {'mail': 'max@beispiel.test', 'code': self.last_code(), 'passwort': 'neues-passwort-1'})
+        self.assertEqual((st, j.get('konto'), j.get('anzeigename')), (200, 'max.muster', 'Max Muster'), j)
+        self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'neues-passwort-1'})[0], 200)
+
+    def test_a_code_stored_with_a_password_hash_takes_the_password_of_the_confirmation(self):
+        # Codes that were open while the server was updated still carry the hash of the first form
+        self.register()
+        db = self.app.db()
+        data = json.loads(db.execute('SELECT daten FROM mailcodes').fetchone()[0])
+        db.execute('UPDATE mailcodes SET daten=?', (json.dumps(dict(data, passwort_hash=api.hash_password('altes-passwort-1'))),))
+        db.close()
+        self.assertEqual(self.confirm(self.last_code(), pw='neues-passwort-1')[0], 200)
+        self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'altes-passwort-1'})[0], 401)
+        self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'neues-passwort-1'})[0], 200)
+
+    def test_busy_server_at_hashing_keeps_the_code(self):
+        self.register()
+        code = self.last_code()
+        slot, occupied = api._SCRYPT_SLOTS_NO_LOGIN, 0
+        while slot.acquire(blocking=False):
+            occupied += 1
+        try:
+            with mock.patch.object(api, 'SCRYPT_WAIT', 0.05):
+                self.assertEqual(self.confirm(code)[0], 429)
+        finally:
+            for _ in range(occupied):
+                slot.release()
+        self.assertEqual(self.attempts(), 0)
+        self.assertEqual(self.confirm(code)[0], 200)
+
+    def test_request_under_another_name_voids_the_first_code(self):
+        c = [self.captcha(), self.captcha()]   # fetched first: a captcha draws a random number too
+        with mock.patch.object(api.secrets, 'randbelow', side_effect=[111111, 222222]):
+            self.register(captcha=c[0])
+            self.register(name='Anna Neu', captcha=c[1])
+        st, _, _ = self.req('POST', self.CONFIRM_URL, {'mail': 'max@beispiel.test', 'code': '111111', 'passwort': PW})
+        self.assertEqual(st, 400)
+        self.assertEqual(self.confirm('222222', name='Anna Neu')[0], 200)
 
     def test_n2_wrong_name_does_not_consume_the_code(self):
         self.register()
@@ -1156,83 +1188,79 @@ class TestRecheck(MailBase):
         self.assertEqual(self.attempts(), 1)   # the row stays, the code is not used up
         self.assertEqual(self.confirm(code)[0], 200)
 
-    def test_m2_pre_hijacking_fails_on_password(self):
-        # Attacker knows address and name, registers with their own password; the victim confirms with the newest code and their password.
-        self.register(pw='angreifer-passwort-9')
-        self.old_code()
-        self.register(pw=PW)   # the victim registers with the same address and the same name: hash is overwritten
-        code = self.last_code()
-        self.assertEqual(self.confirm(code, pw='angreifer-passwort-9')[0], 400)
+    def test_reset_for_an_address_that_moved_to_another_account_gets_a_new_code_at_once(self):
+        # The reset code record names the account: another account there is changed data, without waiting 60 s
+        self.account_with_mail()
+        self.forgot('lena@beispiel.test')
         db = self.app.db()
-        self.assertEqual(db.execute('SELECT COUNT(*) FROM konten').fetchone()[0], 0)
+        db.execute('UPDATE konten SET mail=NULL')
         db.close()
-        st, j, sc = self.confirm(code)
+        self.account_with_mail('nora', anzeige='Nora Muster')
+        self.forgot('lena@beispiel.test')
+        self.assertEqual(len(self.mails), 2)
+        st, j, _ = self.req('POST', '/api/passwort-neu', {'mail': 'lena@beispiel.test', 'code': self.last_code(), 'passwort': 'neues-passwort-2'})
+        self.assertEqual((st, j.get('konto')), (200, 'nora'), j)
+
+    def test_m2_password_of_the_first_request_never_applies(self):
+        # Attacker knows address and name and sends their own password with the request; the owner of the mailbox sets theirs.
+        self.register(pw='angreifer-passwort-9')
+        st, j, _ = self.confirm(self.last_code())
         self.assertEqual((st, j['konto']), (200, 'max.muster'), j)
         self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': PW})[0], 200)
         self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'angreifer-passwort-9'})[0], 401)
 
-    def test_m2_attacker_overwrites_victim_cannot_confirm_with_old_password(self):
+    def test_m2_request_after_the_owner_cannot_replace_the_password(self):
         self.register()                       # Victim
         self.old_code()
-        self.register(pw='angreifer-passwort-9')   # Attacker replaces code and hash (same name)
-        code = self.last_code()
-        self.assertEqual(self.confirm(code, pw=PW)[0], 400)   # with the victim's password the confirmation fails
-        db = self.app.db()
-        self.assertEqual(db.execute('SELECT COUNT(*) FROM konten').fetchone()[0], 0)
-        db.close()
-        self.assertEqual(self.confirm(code, pw='angreifer-passwort-9')[0], 200)   # only the password submitted last matches
+        self.register(pw='angreifer-passwort-9')   # Attacker asks again with the same name
+        self.assertEqual(self.confirm(self.last_code(), pw=PW)[0], 200)
+        self.assertEqual(self.req('POST', '/api/login', {'name': 'max.muster', 'passwort': 'angreifer-passwort-9'})[0], 401)
 
-    def test_m2_wrong_password_counts_as_failed_attempt_with_same_response(self):
+    def test_unusable_password_uses_no_attempt(self):
         self.register()
         code = self.last_code()
-        falsch_code = '000000' if code != '000000' else '000001'
-        a_code = self.confirm(falsch_code)
-        a_pw = self.confirm(code, pw='falsches-passwort-1')
-        a_no_pw = self.req('POST', self.CONFIRM_URL, {'mail': 'max@beispiel.test', 'code': code, 'name': 'Max Muster'})
-        a_short = self.confirm(code, pw='kurz')
-        a_type = self.confirm(code, pw=12345678)
-        for a in (a_pw, a_no_pw, a_short, a_type):
-            self.assertEqual(a[:2], a_code[:2])   # not distinguishable
-        self.assertEqual(self.attempts(), 5)
-        self.assertEqual(self.confirm(code)[0], 429)   # five failed attempts: even the correct password no longer gets through
-        db = self.app.db()
-        self.assertEqual(db.execute('SELECT COUNT(*) FROM konten').fetchone()[0], 0)
-        db.close()
+        no_password = self.req('POST', self.CONFIRM_URL, {'mail': 'max@beispiel.test', 'code': code, 'name': 'Max Muster'})
+        for answer in (no_password, self.confirm(code, pw='kurz'), self.confirm(code, pw='x' * 201), self.confirm(code, pw=12345678),
+                       self.confirm(code, pw=None)):
+            self.assertEqual(answer[0], 400)
+            self.assertIn('8 bis 200', answer[1]['fehler'])
+        self.assertEqual(self.attempts(), 0)
+        self.assertEqual(self.confirm(code, pw='x' * 8)[0], 200)
 
-    def test_m2_wrong_code_computes_no_scrypt(self):
+    def test_m2_only_the_right_code_and_name_compute_a_scrypt(self):
         self.register()
         code = self.last_code()
         with mock.patch.object(api, 'scrypt_compute', wraps=api.scrypt_compute) as sr:
             self.confirm('000000' if code != '000000' else '000001')
             self.confirm(code, name='Evil Eve')
             self.assertEqual(sr.call_count, 0)
-            self.confirm(code, pw='falsches-passwort-1')
-            self.assertEqual(sr.call_count, 1)   # only after matching code and name
+            self.assertEqual(self.confirm(code)[0], 200)
+            self.assertEqual(sr.call_count, 1)
             self.assertEqual(sr.call_args.args[-1], True)   # Semaphore variant without login
 
     def test_m1_data_changed_computes_no_scrypt(self):
         self.register()
         db = self.app.db()
-        data = {'name': 'max.muster', 'anzeigename': 'Max Muster', 'passwort_hash': 'scrypt$x'}
+        data = {'name': 'max.muster', 'anzeigename': 'Max Muster'}
         with mock.patch.object(api, 'scrypt_compute', side_effect=AssertionError('scrypt')) as sr, \
                 mock.patch.object(api, 'hash_password', side_effect=AssertionError('hash')):
             self.assertFalse(self.app.data_changed(db, 'registrierung', 'max@beispiel.test', data))
             self.assertTrue(self.app.data_changed(db, 'registrierung', 'max@beispiel.test', dict(data, name='max.mustr')))
             self.assertTrue(self.app.data_changed(db, 'registrierung', 'max@beispiel.test', dict(data, anzeigename='Max M')))
-            self.assertFalse(self.app.data_changed(db, 'registrierung', 'max@beispiel.test', dict(data, passwort_hash='scrypt$y')))
+            self.assertFalse(self.app.data_changed(db, 'registrierung', 'max@beispiel.test', dict(data, sprache='en')))
             self.assertEqual(sr.call_count, 0)
         db.close()
 
-    def test_m1_second_registration_computes_same_scrypt_as_on_taken_address(self):
-        def count_rows(mail, name):
+    def test_m1_registration_computes_no_scrypt_for_taken_or_free_address(self):
+        def scrypt_calls(mail, name):
             with mock.patch.object(api, 'scrypt_compute', wraps=api.scrypt_compute) as sr:
-                self.register(name=name, mail=mail)
+                self.assertEqual(self.register(name=name, mail=mail)[0], 200)
                 return sr.call_count
         self.account_with_mail('lena', 'lena@beispiel.test')
-        taken = count_rows('lena@beispiel.test', 'Neu Person')
-        free_first = count_rows('frei@beispiel.test', 'Frei Person')
-        free_second = count_rows('frei@beispiel.test', 'Frei Person')   # same data: only the own hash
-        self.assertEqual((taken, free_first, free_second), (1, 1, 1))
+        taken = scrypt_calls('lena@beispiel.test', 'Neu Person')
+        free_first = scrypt_calls('frei@beispiel.test', 'Frei Person')
+        free_second = scrypt_calls('frei@beispiel.test', 'Frei Person')
+        self.assertEqual((taken, free_first, free_second), (0, 0, 0))
 
     def test_n9_code_inputs_have_own_counter(self):
         self.assertEqual(len({id(z) for z in (self.app.limits, self.app.limits_fail, self.app.limits_mail, self.app.limits_captcha,

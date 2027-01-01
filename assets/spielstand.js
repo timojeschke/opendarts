@@ -7,7 +7,9 @@
    state; an accepted online match keeps it. Stored data is untrusted: corrupt JSON, a wrong version, a wrong fingerprint or a state of the wrong
    shape is discarded, never thrown. localStorage failures (quota, private mode) are caught: the game keeps
    running without saving, the cause goes to the console once. Online matches (?online=) are driven by the
-   server and demo previews (?demo=) store nothing: the pages skip this module there. */
+   server and demo previews (?demo=) store nothing: the pages skip this module there.
+   A game also remembers the account that was signed in when it began (owner()), over a reload too, so that
+   konto.js reports it for that player even if another one has signed in meanwhile. */
 (() => {
   'use strict';
   const PREFIX = 'od-spiel-v1-';
@@ -32,8 +34,19 @@
     if (x === null || typeof x !== 'object') return true;
     return Object.keys(x).every((k) => markupFree(x[k], depth + 1));
   }
+  /* The account the running game belongs to; null: none was known when it began, the report decides then.
+     Held in the page, not read back from storage: a second tab may overwrite the stored state with its own game. */
+  let owner = null, ownerKnown = false;
+  const ownerOf = (x) => plain(x) && typeof x.konto === 'string' ? { konto: x.konto, anzeigename: String(x.anzeigename || '') } : null;
+  const signedIn = () => { try { return ownerOf(window.Konto && window.Konto.ichZwischen()) } catch (e) { return null } };
+  const setOwner = (x) => { owner = ownerOf(x); ownerKnown = true };
+  /* A new game begins with the start button, heard before the page's own handler clears and saves. Not with clear(): pages
+     also clear when a game is won, and that game goes on if the winning dart is corrected. */
+  if (typeof document !== 'undefined' && document.addEventListener)
+    document.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#sLos')) ownerKnown = false }, true);
   function write(page, fingerprint, state) {
-    try { localStorage.setItem(PREFIX + page, JSON.stringify({ v: 1, fp: fingerprint, saved: Date.now(), state })) }
+    if (!ownerKnown) setOwner(signedIn());
+    try { localStorage.setItem(PREFIX + page, JSON.stringify({ v: 1, fp: fingerprint, saved: Date.now(), owner, state })) }
     catch (e) { warn(e) }
   }
   function clear(page) {
@@ -50,8 +63,10 @@
     if (!matches(entry.state, shape) || !markupFree(entry.state, 0)) { clear(page); return null }
     return entry;
   }
+  // For a page that loads or begins its game at once, without the question (tournament match)
   function read(page, fingerprint, shape) {
     const entry = readEntry(page, fingerprint, shape);
+    setOwner(entry ? entry.owner : signedIn());
     return entry && entry.state;
   }
   // A setting a page no longer has is taken out of the fingerprint of a stored game, so the game is not discarded as changed
@@ -69,8 +84,9 @@
     return () => { try { if (over && over()) clear(page); else if (running()) write(page, fingerprint(), state()) } catch (e) { warn(e) } };
   }
   // A restore that fails halfway leaves the page in an unknown state: discard the save and reload once
-  function restoreOrReload(page, state, restore) {
-    try { restore(state); return true }
+  function restoreOrReload(page, entry, restore) {
+    setOwner(entry.owner);
+    try { restore(entry.state); return true }
     catch (e) {
       clear(page); warn(e);
       try { if (typeof location.reload === 'function') location.reload() } catch (_) {}
@@ -84,11 +100,11 @@
     let atLoad = '', entry = null;
     try { atLoad = fingerprint(); entry = readEntry(page, atLoad, shape) } catch (e) { clear(page); return false }
     if (!entry) return false;
-    if (isReload()) return restoreOrReload(page, entry.state, game.restore);
+    if (isReload()) return restoreOrReload(page, entry, game.restore);
     const answers = {
       // Read again: the game may have gone on or ended in another tab while the question was open.
       // With the fingerprint from page load: account settings that arrive meanwhile must not discard the game
-      resume: () => { const latest = readEntry(page, atLoad, shape); if (latest) restoreOrReload(page, latest.state, game.restore) },
+      resume: () => { const latest = readEntry(page, atLoad, shape); if (latest) restoreOrReload(page, latest, game.restore) },
       startNew: () => { clear(page); if (game.forget) game.forget() },
     };
     try { ask(entry, game, answers) } catch (e) { clear(page); warn(e) }   // damaged player data: nothing is on the page yet
@@ -188,5 +204,5 @@
     keys.forEach((k) => { const v = src[k]; if (typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) out[k] = v; });
     return out;
   }
-  window.GameSave = { write, read, clear, saver, resume, clearOnLeave, dropSetting, matches, pick };
+  window.GameSave = { write, read, clear, saver, resume, clearOnLeave, dropSetting, matches, pick, owner: () => owner };
 })();

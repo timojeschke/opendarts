@@ -129,17 +129,18 @@ async function tdLaden(){ $('mTd').textContent='';
   catch(e){ $('mTd').textContent=Sprache.t('Die Trainingsdaten konnten nicht geladen werden.') } }
 // On: the shared question (assets/td-frage.js) with its age box; the switch moves only after the Yes, its errors stay in the question
 async function tdEinschalten(){ const j=await TDFrage.oeffnen(ICH.konto); if(j&&typeof j.an==='boolean') tdZeigen(j.an,j.anzahl!=null?j.anzahl:tdAnzahlJetzt()) }
+const tdFremdesKonto=()=>Sprache.t('Inzwischen ist ein anderes Konto angemeldet. Bitte lade die Seite neu.');
 async function tdAusschalten(){ tdZeigen(false,tdAnzahlJetzt());
-  try{ const j=await Konto._anfrage('PUT','ich/trainingsdaten',{an:false,fassung:TD_FASSUNG}); TDFrage.widerrufen(ICH.konto); if(j&&typeof j.an==='boolean') tdZeigen(j.an,j.anzahl!=null?j.anzahl:tdAnzahlJetzt()) }
-  catch(e){ tdZeigen(true,tdAnzahlJetzt()); $('mTd').textContent=e.code===429?Sprache.t('Zu viele Änderungen, bitte später noch einmal.'):Sprache.t('Das Speichern hat nicht geklappt. Der Schalter steht wieder wie vorher.') } }
+  try{ const j=await Konto._anfrage('PUT','ich/trainingsdaten',{an:false,fassung:TD_FASSUNG,fuer_konto:ICH.konto}); TDFrage.widerrufen(ICH.konto); if(j&&typeof j.an==='boolean') tdZeigen(j.an,j.anzahl!=null?j.anzahl:tdAnzahlJetzt()) }
+  catch(e){ tdZeigen(true,tdAnzahlJetzt()); $('mTd').textContent=e.code===412?tdFremdesKonto():e.code===429?Sprache.t('Zu viele Änderungen, bitte später noch einmal.'):Sprache.t('Das Speichern hat nicht geklappt. Der Schalter steht wieder wie vorher.') } }
 async function tdSchalten(){ if(tdBusy) return; tdBusy=true; const s=$('tdSchalter'); s.disabled=true; $('mTd').textContent='';
   try{ await (tdAn?tdAusschalten():tdEinschalten()) }
   finally{ tdBusy=false; s.disabled=false; s.focus() } }   // a disabled button and the closed question both drop the focus
 $('tdSchalter').onclick=tdSchalten;
 $('tdLoeschen').onclick=()=>{ $('mTdDlg').textContent=''; $('tdOk').disabled=false; offen('dlgTd'); $('tdAb').focus() };
 $('tdOk').onclick=async()=>{ const b=$('tdOk'); b.disabled=true; $('mTdDlg').textContent='';
-  try{ await Konto._anfrage('DELETE','ich/trainingsdaten',{}); tdZeigen(tdAn,0); $('mTd').textContent=''; zu('dlgTd') }
-  catch(e){ $('mTdDlg').textContent=Sprache.t('Das Löschen hat nicht geklappt. Bitte später noch einmal.'); b.disabled=false } };
+  try{ await Konto._anfrage('DELETE','ich/trainingsdaten',{fuer_konto:ICH.konto}); tdZeigen(tdAn,0); $('mTd').textContent=''; zu('dlgTd') }
+  catch(e){ $('mTdDlg').textContent=e.code===412?tdFremdesKonto():Sprache.t('Das Löschen hat nicht geklappt. Bitte später noch einmal.'); b.disabled=false } };
 $('abTd').onclick=()=>offen('dlgTdInfo');
 
 // ---------- Gekoppelte Geräte (paired devices; textContent only: the label comes from the device's user agent) ----------

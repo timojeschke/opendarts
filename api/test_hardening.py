@@ -628,17 +628,16 @@ class TestMailReserve(Base):
 
 
 class TestExhaustedCodeData(Base):
-    def test_a_used_up_code_takes_no_new_password(self):
+    def test_a_used_up_code_takes_no_new_data(self):
         self.assertEqual(self.register('Anna Beispiel', 'anna@domain.test')[0], 200)
-        data = {'name': 'Anna Beispiel', 'passwort_hash': 'first'}
         db = self.app.db()
         try:
-            db.execute('UPDATE mailcodes SET daten=?, versuche=19', ('{"name": "Anna Beispiel", "passwort_hash": "first"}',))
-            self.app.replace_data(db, 'registrierung', 'anna@domain.test', dict(data, passwort_hash='second'))
-            self.assertIn('second', db.execute('SELECT daten FROM mailcodes').fetchone()[0])
+            db.execute('UPDATE mailcodes SET versuche=19')
+            self.register('Anna Zweite', 'anna@domain.test')
+            self.assertIn('Anna Zweite', db.execute('SELECT daten FROM mailcodes').fetchone()[0])
             db.execute('UPDATE mailcodes SET versuche=20')
-            self.app.replace_data(db, 'registrierung', 'anna@domain.test', dict(data, passwort_hash='third'))
-            self.assertIn('second', db.execute('SELECT daten FROM mailcodes').fetchone()[0])
+            self.register('Anna Dritte', 'anna@domain.test')
+            self.assertIn('Anna Zweite', db.execute('SELECT daten FROM mailcodes').fetchone()[0])
         finally:
             db.close()
 
@@ -1296,7 +1295,7 @@ class TestLogWithoutNamesAndAddresses(Basis):
         self.call('GET', '/api/bild/albertine', cookie=alex, status=404)
         self.call('DELETE', '/api/freunde/albertine', cookie=alex)
         # training data consent
-        yes = {'an': True, 'fassung': api.trainingsdaten.TD_VERSION, 'age_confirmed': True}
+        yes = {'an': True, 'fassung': api.trainingsdaten.TD_VERSION, 'age_confirmed': True, 'fuer_konto': 'albertine'}
         self.call('PUT', '/api/ich/trainingsdaten', yes, cookie=alex)
         self.call('PUT', '/api/ich/trainingsdaten', {'an': False}, cookie=alex)
         self.call('DELETE', '/api/ich/trainingsdaten', cookie=alex)

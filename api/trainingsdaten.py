@@ -36,6 +36,7 @@ TD_PATH = '/trainingsdaten'
 # Version of the consent text; a new version needs new consent. Version 2 also means that the box "at least 16, or my parents
 # agree" was ticked (set_consent requires age_confirmed), so no separate column is kept.
 TD_VERSION = 2
+CONSENT_OUTDATED = 'Der Einwilligungstext hat sich geändert, bitte die aktuelle Fassung lesen und neu zustimmen.'
 TD_IMAGE_MAX = 1536 * 1024             # per image (decoded) at most 1.5 MB
 TD_IMAGES_MAX = 3                     # Cameras on the board
 TD_SOURCES = ('bm', 'opendarts')      # detection that delivered the throw; the first one is assumed if the field is missing
@@ -338,16 +339,19 @@ class TrainingData:
     def set_consent(self, h, db, me):
         F = self.F
         b = h.body_object()
-        enabled, version = b.get('an'), b.get('fassung')
+        enabled, version, expected = b.get('an'), b.get('fassung'), b.get('fuer_konto')
         if not isinstance(enabled, bool):
             raise F(400, 'Feld an ungültig.')
         if enabled:
             if isinstance(version, bool) or not isinstance(version, int):
                 raise F(400, 'Feld fassung ungültig.')
             if version != TD_VERSION:
-                raise F(409, 'Der Einwilligungstext hat sich geändert, bitte die aktuelle Fassung lesen und neu zustimmen.')
+                raise F(409, CONSENT_OUTDATED)
             if b.get('age_confirmed') is not True:
                 raise F(400, 'Bitte bestätige, dass du mindestens 16 Jahre alt bist oder deine Eltern einverstanden sind.')
+            if expected is None:   # a page without fuer_konto cannot say whose Yes this is: it has to reload
+                raise F(409, CONSENT_OUTDATED)
+        h.app.require_expected_account(db, me['name'], expected)   # a withdrawal without the field always works
         db.execute('BEGIN IMMEDIATE')
         h.app.require_account(db, me['name'])   # also for the withdrawal: it must not report success while the consent moved on to the new name
         if enabled:
@@ -361,6 +365,10 @@ class TrainingData:
         return self.status(db, me)
 
     def delete(self, h, db, me):
+        if h.headers.get('Transfer-Encoding'):   # a chunked body is not read here: do not delete without having seen fuer_konto
+            raise self.F(411, 'Content-Length fehlt.')
+        b = h.body_object() if h.headers.get('Content-Length') else {}   # a request without a body deletes as before
+        h.app.require_expected_account(db, me['name'], b.get('fuer_konto'))
         db.execute('BEGIN IMMEDIATE')
         h.app.require_account(db, me['name'])
         rows = self.remove_rows_from_db(db, me['name'])

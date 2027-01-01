@@ -90,7 +90,8 @@ class TdBase(GuestBase):
             db.close()
 
     def consent(self, cookie, enabled=True, version=trainingsdaten.TD_VERSION):
-        body = {'an': enabled, 'fassung': version, **({'age_confirmed': True} if enabled else {})}
+        account = self.req('GET', '/api/ich', cookie=cookie)[1].get('konto')   # a Yes names the account it is given for
+        body = {'an': enabled, 'fassung': version, **({'age_confirmed': True, 'fuer_konto': account} if enabled else {})}
         return self.req('PUT', '/api/ich/trainingsdaten', body, cookie=cookie)
 
     def agreed_to_version_1(self, *accounts):

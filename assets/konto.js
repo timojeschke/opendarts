@@ -6,7 +6,8 @@
    The same kind of request is not reported twice in a tab until that kind has been answered again.
    Without a server (file://, start menu copy, offline) everything stays silently local, nothing breaks.
    Finished games first land in a queue in the browser and are sent
-   as soon as the server is reachable and the session is valid. Sending twice is harmless (UUID). */
+   as soon as the server is reachable and the session is valid. Sending twice is harmless (UUID).
+   A waiting game remembers the account it arose under and goes out only under that one. */
 (function () {
   'use strict';
   if (window.Konto) return;
@@ -168,9 +169,10 @@
     if (profile.some((p, i) => i > 0 && p && norm(p.name) === norm(name))) return false;
     profile[0].name = name; return true }
   // Is this player name that of the logged-in user (display name)? This player cannot be renamed on the game pages.
-  function istEigen(name) {
-    const j = ichZwischen();
-    return !!(j && j.konto && typeof j.anzeigename === 'string' && norm(name) === norm(j.anzeigename.trim().slice(0, MAX_NAME))) }
+  const istName = (name, j) => !!(j && j.konto && typeof j.anzeigename === 'string' && norm(name) === norm(j.anzeigename.trim().slice(0, MAX_NAME)));
+  const istEigen = name => istName(name, ichZwischen());
+  // The account signed in when the running game began (spielstand.js); null on other pages and if none was known then
+  const spielKonto = () => window.GameSave && window.GameSave.owner ? window.GameSave.owner() : null;
   // Apply immediately at page build (from the cache); if /api/ich arrives only later, catch up once.
   // nachher() redraws the setup and saves.
   function startSpieler(D, nachher) {
@@ -195,31 +197,67 @@
   const queue = () => lies(Q_KEY, []);
   let sendetGerade = false, wiederTimer = null;
   const namedStuckGames = new Set();   // games already named on the band: they stay in the queue and come back with every attempt
+  // The account a waiting game belongs to. Without a remembered one (older entry, nobody known at the time) it is the
+  // only account among the players, if there is exactly one.
+  function besitzer(d) {
+    if (d.konto) return d.konto;
+    const k = new Set((Array.isArray(d.spieler) ? d.spieler : []).map(s => s && s.konto).filter(Boolean));
+    return k.size === 1 ? [...k][0] : null }
+  // A waiting game of another account stays on the device until that account is signed in again.
+  // Without an owner or with nobody known now, the server decides.
+  const fremd = (d, wer) => { const k = besitzer(d); return !!(k && wer && k !== wer.konto) };
+  function post(d) {
+    const { konto, ...spiel } = d, paket = { ...spiel, fuer_konto: besitzer(d) || undefined };   // checked, not stored; JSON leaves it out if unknown
+    return anfrage('POST', 'spiele', paket, { keepalive: JSON.stringify(paket).length < 60000 }) }
+  // Only for an admin: the server stores the game of an admin with every account it names and refuses an unknown one. For everyone else the server
+  // itself removes accounts without an approval. It knows every former name of a guest, this device does not, so it must see what was stored.
+  // A list read for another account, or without the own name (a rename on another device), is read again. If it still
+  // does not fit, the account changed meanwhile: nothing is filtered by it.
+  const bekannteKonten = async wer => {
+    const namen = async neu => new Set((await konten(neu)).flatMap(k => [k.name, ...(k.frueher || [])]));
+    const passt = liste => kontenFuer === wer.konto && liste.has(wer.konto);
+    let bekannt = await namen(); if (!passt(bekannt)) bekannt = await namen(true);
+    if (!passt(bekannt)) throw new Error('account list of another account');
+    return bekannt };
+  const nurBekannte = (d, bekannt) => {
+    if (bekannt) (d.spieler || []).forEach(s => { if (s.konto && !bekannt.has(s.konto)) s.konto = null });
+    return d };
+  // The device cannot keep the game: it goes out at once, or the player is told that it is not saved
+  async function direktSenden(d) {
+    const wer = ichZwischen() || await ich();
+    if (!fremd(d, wer)) {
+      let bekannt = null;   // stays unknown without the list: nothing can wait here, so the game goes out as it is
+      if (wer && wer.admin) try { bekannt = await bekannteKonten(wer) } catch (e) {}
+      try { await post(nurBekannte(d, bekannt)); return } catch (e) { if (e.code === 409) return } }
+    bandHinweis(Sprache.t('SPIEL NICHT GESPEICHERT · GERÄTESPEICHER VOLL')) }
   function spielSenden(datensatz) {
     if (!datensatz || typeof datensatz !== 'object') return null;
     const d = Object.assign({}, datensatz); d.id = d.id || uuid();
-    const q = queue().filter(x => x.id !== d.id);
-    let grund = null;   // a waiting game is never dropped: with a full queue the new one is refused, and the player is told
-    if (q.length >= MAX_QUEUE) grund = Sprache.t('SPIEL NICHT GESPEICHERT · WARTESCHLANGE VOLL');
-    else { q.push(d); if (!schreib(Q_KEY, q)) grund = Sprache.t('SPIEL NICHT GESPEICHERT · GERÄTESPEICHER VOLL') }
-    if (grund) bandHinweis(grund);
-    senden(); return grund ? null : d.id }
+    const q = queue().filter(x => x.id !== d.id), fuer = besitzer(d);
+    // A waiting game is never dropped: with MAX_QUEUE of this account waiting the new one is refused, and the player is told.
+    // The games of other accounts on this device do not count.
+    const voll = q.filter(x => besitzer(x) === fuer).length >= MAX_QUEUE;
+    if (voll) bandHinweis(Sprache.t('SPIEL NICHT GESPEICHERT · WARTESCHLANGE VOLL'));
+    else if (!schreib(Q_KEY, q.concat(d))) direktSenden(d);
+    senden(); return voll ? null : d.id }
   async function senden() {
-    if (!AKTIV || sendetGerade) return; const q = queue(); if (!q.length) return;
-    sendetGerade = true; clearTimeout(wiederTimer); let rest = q.slice(), warten = false;
-    // Only for an admin: the server stores the game of an admin with every account it names and refuses an unknown one. For everyone else the server
-    // itself removes accounts without an approval. It knows every former name of a guest, this device does not, so it must see what was stored.
+    if (!AKTIV || sendetGerade) return; let q = queue(); if (!q.length) return;
+    sendetGerade = true; clearTimeout(wiederTimer); let warten = false, gewechselt = false;
     // Right after a login nothing is remembered yet: ask who this is, or the games of an admin would go out unfiltered and be refused for good.
     // If the server cannot say who this is or which accounts exist, the games wait: a refused game is not sent again.
     let bekannt = null, unklar = false; const konto = ichZwischen() || await ich();
     if (!konto) unklar = ichFehlerCode !== null;
-    else if (konto.admin) try { bekannt = new Set((await konten()).flatMap(k => [k.name, ...(k.frueher || [])])) } catch (e) { unklar = true }
-    try {
-      for (const d of q) {
-        if (unklar) { warten = true; break }
-        if (bekannt) (d.spieler || []).forEach(s => { if (s.konto && !bekannt.has(s.konto)) s.konto = null });
-        try { await anfrage('POST', 'spiele', d, { keepalive: JSON.stringify(d).length < 60000 }); rest = rest.filter(x => x.id !== d.id) }
+    else if (konto.admin) try { bekannt = await bekannteKonten(konto) } catch (e) { unklar = true }
+    const eigene = q.filter(d => !fremd(d, konto)), fremde = new Set(q.filter(d => fremd(d, konto)).map(d => d.id));
+    let rest = q.slice();
+    // Sends the games of one list in order; false: the run ends here, the other games wait too
+    async function sende(liste) {
+      for (const d of liste) {
+        if (unklar) { warten = true; return false }
+        try { await post(nurBekannte(d, bekannt)); rest = rest.filter(x => x.id !== d.id) }
         catch (e) {
+          if (e.code === 412) {   // another account is signed in: ask who; start over at once only if the next pass reads another one
+            await ich(true); const neu = ichZwischen(); gewechselt = !!neu && neu.konto !== (konto && konto.konto); return false }
           if (e.code === 409) { rest = rest.filter(x => x.id !== d.id); continue }            // already saved
           if (e.code === 400 || e.code === 403 || e.code === 404 || e.code === 413 || e.code === 422) {                           // never acceptable: set aside
             const f = lies('tjkonto.abgelehnt', []).filter(x => x.id !== d.id); f.push({ id: d.id, code: e.code, text: e.message, d });
@@ -227,23 +265,37 @@
               if (!namedStuckGames.has(d.id)) { namedStuckGames.add(d.id); bandHinweis(Sprache.t('SPIEL NICHT GESPEICHERT · GERÄTESPEICHER VOLL')) } continue }
             if (f.length > MAX_ABGELEHNT) bandHinweis(Sprache.t('ÄLTESTES ABGELEHNTES SPIEL VERWORFEN · LISTE VOLL'));
             rest = rest.filter(x => x.id !== d.id); continue }
-          warten = true; break                                                               // offline, 401, 5xx: later
+          warten = true; return false                                                        // offline, 401, 5xx: later
         }
       }
+      return true }
+    try {
+      // A rename on another device: the account list moves the waiting games to the new name, then they are not foreign any more.
+      // Loaded only after the other games, so that the first request leaves in the same step (a page being left).
+      // An admin needs the names of that new list too: by the old one the new name is unknown and the game would lose its account.
+      // Another account can be signed in by now: its games are only filtered if it is an admin itself.
+      if (await sende(eigene) && fremde.size) {
+        const jetzt = () => ichZwischen() || konto;
+        try { await konten(true); bekannt = jetzt().admin ? await bekannteKonten(jetzt()) : null } catch (e) { unklar = true }
+        await sende(queue().filter(x => fremde.has(x.id) && !fremd(x, jetzt()))) }
     } finally {                                                                              // read again: games that ended while sending are kept
       const erledigt = new Set(q.filter(d => !rest.includes(d)).map(d => d.id));
       schreib(Q_KEY, queue().filter(x => !erledigt.has(x.id))); sendetGerade = false }
-    if (warten || queue().length) wiederTimer = setTimeout(senden, 60000);
+    // Games that only wait for another account are no reason to keep trying
+    if (warten || queue().some(d => !fremd(d, ichZwischen()))) wiederTimer = setTimeout(senden, gewechselt ? 0 : 60000);
     hoerer.forEach(f => { try { f(status) } catch (e) {} }) }
-  const offen = () => queue().length;
+  const offen = () => { const wer = ichZwischen(); return queue().filter(d => !fremd(d, wer)).length };
 
   // Build the record from the game data: players get their account (bots never)
   function datensatz(o) {
+    const beginn = spielKonto(), jetzt = ichZwischen();
+    const gewechselt = !!beginn && !!jetzt && jetzt.konto !== beginn.konto;   // the own name then stands for the account of the game
     const spieler = (o.spieler || []).map((p, i) => {
       const s = typeof p === 'string' ? { name: p } : Object.assign({}, p);
-      s.nr = s.nr != null ? s.nr : i; if (!s.bot && s.konto === undefined) s.konto = kontoFuer(s.name); if (s.bot) s.konto = null; return s });
+      s.nr = s.nr != null ? s.nr : i; if (!s.bot && s.konto === undefined) s.konto = gewechselt && istName(s.name, beginn) ? beginn.konto : kontoFuer(s.name); if (s.bot) s.konto = null; return s });
     const ms = v => v == null ? null : typeof v === 'number' ? v : new Date(v).getTime();
     const d = Object.assign({ id: uuid() }, o, { spieler }); d.ende = ms(o.ende) || Date.now(); d.start = ms(o.start) || d.ende; if (d.start > d.ende) d.start = d.ende;
+    const wer = (beginn || jetzt || {}).konto; if (wer) d.konto = wer;   // device field: the account this report arose under
     delete d.version; return d }
   function spielEnde(o) { try { return spielSenden(datensatz(o)) } catch (e) { return null } }
 
@@ -315,7 +367,7 @@
     for (let versuch = 0; ; versuch++) {
       try { return await anfrage('POST', pfad, Object.assign({}, daten, { captcha: await captchaNutzen(fortschritt) })) } catch (e) {
         if (versuch >= 1 || !e || e.code !== 400 || !/captcha/i.test(e.message || '')) throw e } } }
-  const registrieren = (o, fortschritt) => mitCaptcha('registrieren', { name: o.name, mail: o.mail, passwort: o.passwort, zusatzinfo: o.zusatzinfo || '' }, fortschritt);
+  const registrieren = (o, fortschritt) => mitCaptcha('registrieren', { name: o.name, mail: o.mail, zusatzinfo: o.zusatzinfo || '' }, fortschritt);
   async function registrierungBestaetigen(mail, code, name, passwort) { const j = await anfrage('POST', 'registrieren/bestaetigen', { mail, code, name, passwort }); neuAngemeldet(); return j }
   const passwortVergessen = (kennung, fortschritt, zusatzinfo) => mitCaptcha('passwort-vergessen', { kennung, zusatzinfo: zusatzinfo || '' }, fortschritt);
   const passwortNeu = (mail, code, passwort) => anfrage('POST', 'passwort-neu', { mail, code, passwort });
@@ -543,6 +595,8 @@
   const merkerSetzen = (k, v) => { gemeldetHier.set(k, v); try { sessionStorage.setItem(k, v) } catch (e) {} };
   // set while siegMeldung asks a page for the record of a report it cannot send yet
   let halten = null;
+  // the report siegMeldung held before, while the page builds it again: it keeps the account of that first time
+  let gehalten = null;
   function melde(o) {
     try {
       if (!o || !o.spiel) return null;
@@ -582,8 +636,9 @@
         return { name: String(p.name || 'Spieler').slice(0, 40), ...(p.konto ? { konto: String(p.konto) } : {}), bot: !!p.bot, stufe: p.bot && p.stufe != null ? zahl(p.stufe, 0, 200) : null, ergebnis: sauber(e) } });
       // No player assigned to an account and exactly one human with the own name: the logged-in user (if a guest plays alone, he stays without an account)
       const d = datensatz({ ...(o.id ? { id: String(o.id) } : {}), spiel: o.spiel, modus: String(o.modus || '').slice(0, 60), start: o.start, ende: Date.now(), spieler, wuerfe, aufnahmen, ergebnis: sauber(o.gesamt || {}) });
-      if (!d.spieler.some(s => s.konto)) { const ich = ichZwischen(), m = d.spieler.filter(s => !s.bot); if (ich && ich.konto && m.length === 1 && istEigen(m[0].name)) m[0].konto = ich.konto }
+      if (!d.spieler.some(s => s.konto)) { const ich = spielKonto() || ichZwischen(), m = d.spieler.filter(s => !s.bot); if (m.length === 1 && istName(m[0].name, ich)) m[0].konto = ich.konto }
       if (o.einstellungen) { const e = {}; Object.entries(o.einstellungen).forEach(([k, v]) => { if (!GERAET.includes(k) && v !== null && typeof v !== 'object' && typeof v !== 'function') e[k] = v }); d.einstellungen = e }
+      if (gehalten && gehalten.schl === schl) { if (gehalten.d.konto) d.konto = gehalten.d.konto; else delete d.konto }
       if (halten) { if (!vorschau) halten({ d, schl, n: String(alle.length) }); return null }
       merkerSetzen(schl, String(alle.length));
       if (o.entschieden) merkerSetzen(doneMark, '1');
@@ -597,7 +652,8 @@
   function siegMeldung(spiel, endeOffen, melden) {
     const OFFEN = 'tjkonto.gesendet.' + spiel + '.offen';
     let hier = null, beimVerlassen = false;   // hier: the owed record while storage is blocked
-    const vormerken = () => { halten = x => { hier = x; schreib(OFFEN, x) }; try { melden() } finally { halten = null } };
+    const wieGehalten = bauen => { gehalten = lies(OFFEN, hier); try { bauen() } finally { gehalten = null } };
+    const vormerken = () => wieGehalten(() => { halten = x => { hier = x; schreib(OFFEN, x) }; try { melden() } finally { halten = null } });
     const verwerfen = () => { hier = null; try { localStorage.removeItem(OFFEN) } catch (e) {} };
     const nachholen = () => { const x = lies(OFFEN, hier); if (!x) return false; verwerfen(); merkerSetzen(x.schl, x.n); spielSenden(x.d); return true };
     window.addEventListener('pagehide', () => {
@@ -605,8 +661,8 @@
       if (!gespeichert && nachholen()) beimVerlassen = true });
     // back from the page cache after the game was given up: the page must not decide and report it a second time
     window.addEventListener('pageshow', e => { if (e.persisted && beimVerlassen) location.reload() });
-    return { nachholen, entschieden() { verwerfen(); melden(true) },
-      statistik() { if (endeOffen()) return vormerken(); verwerfen(); melden() } } }
+    return { nachholen, entschieden() { wieGehalten(() => { verwerfen(); melden(true) }) },
+      statistik() { if (endeOffen()) return vormerken(); wieGehalten(() => { verwerfen(); melden() }) } } }
 
   // ---------- Reading for the profile page ----------
   const spiele = p => anfrage('GET', 'spiele' + qs(p));
@@ -614,10 +670,10 @@
   const teilnahmeEntfernen = id => anfrage('DELETE', 'spiele/' + encodeURIComponent(id) + '/teilnahme', {});   // Body {} is required: CSRF demands application/json
   const statistik = p => anfrage('GET', 'statistik' + qs(p));
   const wuerfe = p => anfrage('GET', 'wuerfe' + qs(p));
-  let kontenCache = null;
+  let kontenCache = null, kontenFuer = null;   // the list and the account it was read for
   // An account renamed on another device comes with its former names: move what is stored here before anyone reads the list
   const nachziehen = liste => { liste.forEach(k => (k.frueher || []).forEach(alt => kontoUmbenannt(alt, k.name))); return liste };
-  const konten = neu => { if (!kontenCache || neu) kontenCache = anfrage('GET', 'konten').then(j => nachziehen(j && j.konten || [])).catch(e => { kontenCache = null; throw e }); return kontenCache };
+  const konten = neu => { if (!kontenCache || neu) kontenFuer = (ichZwischen() || {}).konto, kontenCache = anfrage('GET', 'konten').then(j => nachziehen(j && j.konten || [])).catch(e => { kontenCache = null; throw e }); return kontenCache };
 
   // ---------- Fellow players with an account (QR) ----------
   // Host: code() creates a code (3 minutes), status() asks whether someone accepted it. Guest: annehmen(code) after the scan.

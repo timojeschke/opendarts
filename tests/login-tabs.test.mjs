@@ -64,6 +64,7 @@ test('the language choice is hidden while the code of a new account is entered: 
   assert.equal(page.byId('sprachen').hidden, false);
   await register(page);
   assert.equal(page.byId('sprachen').hidden, true);
+  assert.equal(openLogin('#code').byId('sprachen').hidden, true);
 });
 
 test('the profile tells the same button name that the login shows', () => {

@@ -3,7 +3,8 @@
    Asks by itself only on the start page and game selection (index, checkout, scoring, party), never in a game. Only for logged-in users in their
    own login session (no guest, no paired device: there the API rejects the consent). The profile switch opens the same question when it is
    turned on. The text matches profil.html in content (#abTd).
-   PUT /api/ich/trainingsdaten { an, fassung }; a Yes needs the ticked age box and sends age_confirmed as well.
+   PUT /api/ich/trainingsdaten { an, fassung, fuer_konto }; a Yes needs the ticked age box and sends age_confirmed as well.
+   fuer_konto is the account the question is asked for: with another one signed in meanwhile the API answers 412.
    Asks only if there is no decision yet for the current version (TD_FASSUNG, like api/trainingsdaten.py and profil.html).
    The API does not remember a "No" (No deletes the consent): No and Later are therefore stored per account and version in the browser (localStorage
    tjdarts.tdfrage.<konto>). "Later" asks again after 7 days at the earliest. An answer on another device is known to this device only
@@ -92,11 +93,12 @@
     beschaeftigt = true;
     const bedienung = schleier.querySelectorAll('button,input'); bedienung.forEach(b => { b.disabled = true }); el('tdfMeldung').textContent = '';
     try {
-      const status = await window.Konto._anfrage('PUT', 'ich/trainingsdaten', an ? { an, fassung: TD_FASSUNG, age_confirmed: true } : { an, fassung: TD_FASSUNG });
+      const status = await window.Konto._anfrage('PUT', 'ich/trainingsdaten', an ? { an, fassung: TD_FASSUNG, age_confirmed: true, fuer_konto: konto } : { an, fassung: TD_FASSUNG, fuer_konto: konto });
       schreiben(konto, { fassung: TD_FASSUNG, antwort: an ? 'ja' : 'nein' });
       beschaeftigt = false; zu(status)
     } catch (e) {
-      el('tdfMeldung').textContent = e && e.code === 409 ? Sprache.t('Der Text hat sich geändert. Bitte lade die Seite neu und lies ihn noch einmal.')
+      el('tdfMeldung').textContent = e && e.code === 412 ? Sprache.t('Inzwischen ist ein anderes Konto angemeldet. Bitte lade die Seite neu.')
+        : e && e.code === 409 ? Sprache.t('Der Text hat sich geändert. Bitte lade die Seite neu und lies ihn noch einmal.')
         : e && e.code === 429 ? Sprache.t('Zu viele Änderungen, bitte später noch einmal.') : Sprache.t('Das Speichern hat nicht geklappt. Du kannst es noch einmal versuchen oder später antworten.');
       bedienung.forEach(b => { b.disabled = false }); beschaeftigt = false } }
 

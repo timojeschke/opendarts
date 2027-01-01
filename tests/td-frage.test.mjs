@@ -80,7 +80,7 @@ test('„×“ und Escape zählen wie „Später“', opt, async () => {
 test('„Ja, teilen“ schreibt die Einwilligung (PUT wie der Profilschalter) und die Frage kommt nie wieder', opt, async () => {
   const t = laden(); await t.zeigen();
   t.haken(); t.ids.tdfJa.onclick(); await fluss();
-  assert.deepEqual(JSON.parse(JSON.stringify(t.anfragen.filter((a) => a.m === 'PUT').map((a) => [a.p, a.d]))), [['ich/trainingsdaten', { an: true, fassung: 2, age_confirmed: true }]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(t.anfragen.filter((a) => a.m === 'PUT').map((a) => [a.p, a.d]))), [['ich/trainingsdaten', { an: true, fassung: 2, age_confirmed: true, fuer_konto: 'tom' }]]);
   assert.equal(t.sichtbar(), false); assert.equal(t.zustand.an, true);
   const wieder = laden({ speicher: t.ls, an: true }); await wieder.zeigen(); assert.equal(wieder.sichtbar(), false);
 });
@@ -88,7 +88,7 @@ test('„Ja, teilen“ schreibt die Einwilligung (PUT wie der Profilschalter) un
 test('„Nein“ schreibt die Ablehnung (PUT an=false) und die Frage kommt für diese Fassung nie wieder', opt, async () => {
   const t = laden(); await t.zeigen();
   t.ids.tdfNein.onclick(); await fluss();
-  assert.deepEqual(JSON.parse(JSON.stringify(t.anfragen.filter((a) => a.m === 'PUT').map((a) => a.d))), [{ an: false, fassung: 2 }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(t.anfragen.filter((a) => a.m === 'PUT').map((a) => a.d))), [{ an: false, fassung: 2, fuer_konto: 'tom' }]);
   assert.equal(t.sichtbar(), false); assert.equal(JSON.parse(t.ls['tjdarts.tdfrage.tom']).antwort, 'nein');
   const wieder = laden({ speicher: t.ls }); await wieder.zeigen(); assert.equal(wieder.sichtbar(), false); assert.equal(wieder.anfragen.length, 0);
   // a new version of the text asks again
@@ -205,7 +205,7 @@ test('Taking the tick away keeps the hint', opt, async () => {
 
 test('No and Later work without the tick, No sends no age', opt, async () => {
   const nein = laden(); await nein.zeigen(); nein.ids.tdfNein.onclick(); await fluss();
-  assert.deepEqual(nein.puts(), [{ an: false, fassung: 2 }]);
+  assert.deepEqual(nein.puts(), [{ an: false, fassung: 2, fuer_konto: 'tom' }]);
   assert.equal(nein.sichtbar(), false);
   const spaeter = laden(); await spaeter.zeigen(); spaeter.ids.tdfSpaeter.onclick();
   assert.equal(spaeter.sichtbar(), false);
@@ -237,4 +237,24 @@ test('Opened by the switch: resolves with the API answer, or null when closed; L
   ergebnis = t.ctx.TDFrage.oeffnen('tom'); t.entsperren();
   t.haken(); t.ids.tdfJa.onclick();
   assert.equal((await ergebnis).an, true);
+});
+
+test('Consent withdrawn in the profile: the start page does not ask this account again, another account is still asked', opt, async () => {
+  const profile = laden({ profil: true });
+  await profile.zeigen();
+  const { ls: speicher } = profile;
+  profile.ctx.TDFrage.widerrufen('tom');
+  const same = laden({ speicher }); await same.zeigen();
+  assert.equal(same.sichtbar(), false, 'withdrawn is a decision');
+  const other = laden({ speicher, ich: { konto: 'anna', anzeigename: 'Anna' } }); await other.zeigen();
+  assert.equal(other.sichtbar(), true, 'the decision belongs to one account');
+});
+
+test('Another account signed in meanwhile (412): nothing is remembered and the dialog asks to reload', opt, async () => {
+  const t = laden({ put: () => { throw Object.assign(new Error('x'), { code: 412 }); } }); await t.zeigen();
+  t.haken(); t.ids.tdfJa.onclick(); await fluss();
+  assert.equal(t.sichtbar(), true);
+  assert.equal(t.ids.tdfMeldung.textContent, 'Inzwischen ist ein anderes Konto angemeldet. Bitte lade die Seite neu.');
+  assert.equal(t.ids.tdfJa.disabled, false);
+  assert.equal('tjdarts.tdfrage.tom' in t.ls, false);
 });

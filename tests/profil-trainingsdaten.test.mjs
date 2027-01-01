@@ -112,13 +112,13 @@ test('Switch on, question closed or answered with No: the switch stays off', asy
 test('Switch off: immediately, without a question; the withdrawal counts as the answer', async () => {
   const { el, tdLaden, aufrufe, fragen, widerrufe } = baue({ anfrage: async (m, p, d) => (m === 'PUT' ? { an: d.an, anzahl: 3 } : { an: true, anzahl: 3 }) });
   await tdLaden(); el.tdSchalter.onclick(); await fluss();
-  assert.deepEqual(aufrufe[1], ['PUT', 'ich/trainingsdaten', { an: false, fassung: 2 }]);
+  assert.deepEqual(aufrufe[1], ['PUT', 'ich/trainingsdaten', { an: false, fassung: 2, fuer_konto: 'tom' }]);
   assert.equal(el.tdStand.text, 'AUS');
   assert.deepEqual([fragen, widerrufe], [[], ['tom']]);
 });
 
 test('Switch off fails: switch goes back, message appears, nothing is recorded as withdrawn', async () => {
-  for (const [code, muster] of [[500, /nicht geklappt/], [0, /nicht geklappt/], [429, /Zu viele/]]) {
+  for (const [code, muster] of [[500, /nicht geklappt/], [0, /nicht geklappt/], [429, /Zu viele/], [412, /^Inzwischen ist ein anderes Konto angemeldet\. Bitte lade die Seite neu\.$/]]) {
     const { el, tdLaden, widerrufe } = baue({ anfrage: async (m) => { if (m === 'PUT') throw Fehler(code); return { an: true, anzahl: 5 }; } });
     await tdLaden(); el.tdSchalter.onclick(); await fluss();
     assert.equal(el.tdSchalter.attr['aria-checked'], 'true', `Code ${code}`);
@@ -142,11 +142,19 @@ test('Löschen: Knopf öffnet nur den Dialog, DELETE erst nach Bestätigung, dan
   assert.ok(!aufrufe.some((a) => a[0] === 'DELETE'), 'ohne Bestätigung kein DELETE');
   assert.equal(el.tdAb.fokus, 1, 'Fokus auf ABBRECHEN');
   el.tdOk.onclick(); await fluss();
-  assert.deepEqual(aufrufe.at(-1), ['DELETE', 'ich/trainingsdaten', {}]);
+  assert.deepEqual(aufrufe.at(-1), ['DELETE', 'ich/trainingsdaten', { fuer_konto: 'tom' }]);
   assert.equal(el.tdAnzahl.text, '0');
   assert.equal(el.tdLoeschen.disabled, true);
   assert.equal(el.tdSchalter.attr['aria-checked'], 'true', 'Schalter bleibt unberührt');
   assert.deepEqual(dialoge, ['auf:dlgTd', 'zu:dlgTd']);
+});
+
+test('Delete with another account signed in meanwhile (412): nothing changes and the dialog asks to reload', async () => {
+  const { el, tdLaden, dialoge } = baue({ anfrage: async (m) => { if (m === 'DELETE') throw Fehler(412); return { an: true, anzahl: 7 }; } });
+  await tdLaden(); el.tdLoeschen.onclick(); el.tdOk.onclick(); await fluss();
+  assert.equal(el.tdAnzahl.text, '7');
+  assert.equal(el.mTdDlg.text, 'Inzwischen ist ein anderes Konto angemeldet. Bitte lade die Seite neu.');
+  assert.ok(!dialoge.includes('zu:dlgTd'));
 });
 
 test('Löschen schlägt fehl: Dialog bleibt offen, Zähler bleibt, Meldung im Dialog', async () => {

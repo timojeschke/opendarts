@@ -27,6 +27,7 @@ MESSEN = """
   for (const w of wurzeln) for (const e of w.querySelectorAll('*')) {
     const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = e.getBoundingClientRect(); if (!r.width && !r.height) continue;
+    if (e.type === 'file' && cs.opacity === '0') continue;   // invisible file picker behind its button
     if (r.right > vw + 0.5 || r.left < -0.5) probleme.push('ausserhalb rechts/links: ' + name(e));
     const schraeg = e.tagName === 'H3' ? 8 : 1;   // Überschriften sind um 9,4° geneigt (skewX): das ragt bis ca. 6 px über die Box, ohne Text zu verlieren
     if (e.type === 'range') continue;
@@ -34,13 +35,15 @@ MESSEN = """
     if (e.tagName === 'BUTTON' || (e.tagName === 'A' && e.closest('.aktionen'))) {
       const t = (e.textContent || '').trim(); if (!t || t.length < 2) continue;
       const rg = document.createRange(); rg.selectNodeContents(e); const tr = [...rg.getClientRects()].reduce((a, x) => ({ l: Math.min(a.l, x.left), r: Math.max(a.r, x.right) }), { l: 1e9, r: -1e9 });
-      const links = tr.l - r.left, rechts = r.right - tr.r;
+      const kasten = e.classList.contains('cw-wahl') ? e.parentElement.getBoundingClientRect() : r;   // the row is the visible box of a voice choice
+      const links = tr.l - kasten.left, rechts = kasten.right - tr.r;
       if (e.id !== 'tdfZu' && (links < %(rand)d - 0.5 || rechts < %(rand)d - 0.5) && !e.closest('.aktionen')) probleme.push('Knopfinhalt zu nah am Rand (' + Math.round(links) + '/' + Math.round(rechts) + ' px): ' + name(e) + ' "' + t.slice(0, 24) + '"');
     }
   }
   for (const d of document.querySelectorAll('#tdfSchleier .dialog, #einst.an .dialog')) {
     const r = d.getBoundingClientRect();
-    if (r.left < 7.5 || r.right > vw - 7.5 || r.top < 0 || r.bottom > vh) probleme.push('Dialog ragt über den Bildschirm: ' + [r.left, r.top, r.right, r.bottom].map(Math.round));
+    const randlos = r.left > -0.5 && r.left < 0.5 && Math.abs(r.right - vw) < 0.5;   // sheet or full screen on a phone
+    if ((!randlos && (r.left < 7.5 || r.right > vw - 7.5)) || r.top < 0 || r.bottom > vh) probleme.push('Dialog ragt über den Bildschirm: ' + [r.left, r.top, r.right, r.bottom].map(Math.round));
   }
   return { probleme };
 }
@@ -97,12 +100,14 @@ def main():
             b = p.chromium.launch()
 
             def neue_seite(ansicht, zustand=None, od=True):
-                kontext = b.new_context(viewport={"width": ansicht[0], "height": ansicht[1]}, reduced_motion="reduce")
+                kontext = b.new_context(viewport={"width": ansicht[0], "height": ansicht[1]}, reduced_motion="reduce", locale="de-DE")
+                # nothing chosen means external detection only; these scenarios cover the automatic choice
+                kontext.add_init_script("if(!localStorage.getItem('tjdarts.erkennung'))localStorage.setItem('tjdarts.erkennung',JSON.stringify({modus:'auto'}))")
                 s = kontext.new_page(); s.on("pageerror", lambda e: fehler.append(str(e)))
                 if zustand is not None:
                     konto_stub(s, zustand)
                 if od:   # OpenDarts stub: emulator on :3200 plus /api/info
-                    s.route("http://localhost:%d/api/info" % OD_PORT, lambda r: json_antwort(r, {"name": "OpenDarts Erkennung", "version": "0.1", "connected": True}))
+                    s.route("http://localhost:%d/api/info" % OD_PORT, lambda r: json_antwort(r, {"name": "OpenDarts Erkennung", "api": 1, "version": "0.1", "connected": True}))
                 else:
                     s.route("http://localhost:%d/api/info" % OD_PORT, lambda r: r.abort())
                 return s
@@ -132,7 +137,7 @@ def main():
                     s.click("#tdfAlter")
                 s.click(knopf); s.wait_for_selector("#tdfSchleier", state="hidden")
                 ergebnis["puts-" + antwort] = z["puts"]
-                if z["puts"] != [{"an": antwort == "ja", "fassung": 2, **({"age_confirmed": True} if antwort == "ja" else {})}]:
+                if z["puts"] != [{"an": antwort == "ja", "fassung": 2, "fuer_konto": "tom", **({"age_confirmed": True} if antwort == "ja" else {})}]:
                     fehler.append("PUT bei %s falsch: %s" % (antwort, z["puts"]))
                 s.reload(); s.wait_for_timeout(2000)
                 if s.is_visible("#tdfSchleier"):
@@ -183,7 +188,7 @@ def main():
             # ---------- Change setting: switch in the browser ----------
             s = neue_seite(ANSICHTEN["desktop"], {"ich": None, "an": False, "puts": []}); s.goto(basis + "x01.html")
             s.wait_for_function("document.getElementById('kamTxt').textContent==='BEREIT · OpenDarts'", timeout=9000)
-            s.evaluate("einstZeigen()"); s.click("#erkModus button[data-m=bm]")
+            s.evaluate("einstZeigen()"); s.click("#ebTab-erk"); s.click("#erkModus button[data-m=bm]")
             s.wait_for_function("ERK.einstellung().modus==='bm'")
             s.evaluate("einstZu()")
             s.wait_for_function("document.getElementById('kamTxt').textContent==='BEREIT · Externe Erkennung'", timeout=15000)

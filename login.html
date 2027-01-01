@@ -74,7 +74,15 @@ input.codefeld{min-height:76px;text-align:center;font:400 36px var(--hl);letter-
 .nebenlinks button:not(#_){width:auto;min-height:44px;margin:0;padding:0;background:transparent;font:500 14px var(--text);letter-spacing:0;color:var(--grau);text-decoration:underline;text-underline-offset:4px;transition:color var(--dauer-hover) var(--kurve),transform var(--dauer-druck) var(--kurve)}
 .nebenlinks button:not(#_):disabled{opacity:1;text-decoration:none}
 @media (hover:hover) and (pointer:fine){.nebenlinks button:not(#_):hover{background:transparent}.nebenlinks button:not(#_):not(:disabled):hover{color:var(--weiss)}}
-#cMail{color:var(--grau);background:transparent}
+#cMail:read-only{color:var(--grau);background:transparent}
+:is(#fReg,#fCode) input{min-height:clamp(44px,6dvh,52px)}
+#fCode .nebenlinks a{min-height:44px}
+/* The switch that shows the new password sits inside the right end of its field */
+.pw-feld{position:relative}
+.pw-feld input:not(#_){padding-right:128px}
+.pw-feld button:not(#_){position:absolute;right:4px;top:50%;translate:0 -50%;width:auto;height:44px;min-height:44px;margin:0;padding:0 16px;background:none;border:0;box-shadow:none;font-size:15px;color:var(--grau)}
+.pw-feld button:focus-visible{outline-offset:0}
+@media (hover:hover) and (pointer:fine){.pw-feld button:not(#_):hover{color:var(--weiss)}}
 /* Privacy, legal notice and source code: quiet at the lower edge in every view, below the card when it is taller than the screen */
 .rechtslinks{justify-content:center;gap:0 24px;margin:auto 0 0;padding-top:24px}
 .rechtslinks a{gap:8px;font-weight:400;text-decoration:none}
@@ -168,21 +176,22 @@ input.code{font-family:var(--zahl);font-size:34px;letter-spacing:12px;text-align
       <input id="rName" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" required maxlength="40">
       <label for="rMail">MAIL-ADRESSE</label>
       <input id="rMail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254">
-      <label for="rPw1">PASSWORT</label>
-      <input id="rPw1" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
-      <label for="rPw2">PASSWORT WIEDERHOLEN</label>
-      <input id="rPw2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
       <div class="falle" aria-hidden="true"><label for="rHp">Zusatzinfo (bitte leer lassen)</label><input id="rHp" name="zusatzinfo" type="text" tabindex="-1" autocomplete="off" spellcheck="false" maxlength="100" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"></div>
-      <p class="hinweis">Du meldest dich später mit deinem Namen oder deiner Mail-Adresse an. Wir schicken dir einen Code per Mail.</p>
+      <p class="hinweis">Wir schicken dir einen Code per Mail. Dein Passwort legst du danach fest.</p>
       <div class="meldung" id="mReg" role="alert"></div>
       <button type="submit" id="bReg">CODE ANFORDERN</button>
     </form>
 
-    <form id="fCode" autocomplete="off" novalidate hidden>
+    <form id="fCode" method="post" autocomplete="on" novalidate hidden>
       <label for="cMail">MAIL-ADRESSE</label>
-      <input id="cMail" type="email" readonly>
+      <input id="cMail" name="username" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254">
       <label for="cCode">CODE AUS DER MAIL</label>
       <input id="cCode" class="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]*">
+      <label for="cPw">PASSWORT</label>
+      <div class="pw-feld">
+        <input id="cPw" name="password" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" required minlength="8" maxlength="200">
+        <button type="button" id="cPwShow" aria-controls="cPw" aria-pressed="false">ANZEIGEN</button>
+      </div>
       <p class="hinweis">Der Code ist 15 Minuten gültig. Schau auch im Spam-Ordner nach.</p>
       <div class="meldung" id="mCode" role="alert"></div>
       <button type="submit" id="bCode">KONTO ANLEGEN</button>
@@ -237,7 +246,7 @@ input.code{font-family:var(--zahl);font-size:34px;letter-spacing:12px;text-align
     <a href="https://github.com/timojeschke/opendarts" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>Quellcode</a>
   </nav>
 </main>
-<script src="/assets/konto.js?v=4"></script>
-<script src="/assets/seite-login.js"></script>
+<script src="/assets/konto.js?v=5"></script>
+<script src="/assets/seite-login.js?v=5"></script>
 </body>
 </html>

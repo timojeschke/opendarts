@@ -595,6 +595,23 @@ body.ohneboard .kopf-bm .textknopf{color:var(--grau2);pointer-events:none}
   body main.feld .wuerfe .wurf:not(.korr) b{font-size:min(clamp(40px,6.2dvh,68px),33cqw);line-height:.95;letter-spacing:0}
   body main.feld .wuerfe .wurf:not(.korr) small{font-size:clamp(14px,2.1dvh,24px);line-height:1.1;min-height:0}
 }
+/* Pages whose boxes carry words: the word stands under the number and grows with the box, not with the screen height */
+@media (min-height:521px){
+  body main.feld #wuerfe[data-woerter]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body main.feld #wuerfe[data-woerter] .wurf:not(.korr){flex-direction:column;row-gap:0}
+  body main.feld #wuerfe[data-woerter] .wurf:not(.korr) b{font-size:min(56cqh,40cqw);line-height:.95}
+  body main.feld #wuerfe[data-woerter] .wurf:not(.korr) small{font-size:max(10px,min(27cqh,17cqw));letter-spacing:.5px}
+  /* A word with a player name may break onto further lines; the number gives up the height for it */
+  body main.feld #wuerfe[data-woerter] .wurf:not(.korr):has(small.wurf-name) b{font-size:min(46cqh,40cqw)}
+  body main.feld #wuerfe[data-woerter] .wurf:not(.korr) small.wurf-name{max-width:calc(100% - 6px);font-size:max(10px,min(22cqh,12cqw));line-height:1;text-align:center;overflow-wrap:anywhere}
+  body main.feld #wuerfe[data-woerter] .wurf:not(.korr):has(small.wurf-lang) b{font-size:min(28cqh,40cqw)}
+  body main.feld #wuerfe[data-woerter] .wurf:not(.korr) small.wurf-lang{font-size:max(10px,min(18cqh,8cqw))}
+  /* The lowest boxes need a smaller number beside a name, and hold three lines of a very long name only without it */
+  @container (max-height:44px){
+    body main.feld #wuerfe[data-woerter] .wurf:not(.korr):has(small.wurf-name) b{font-size:min(36cqh,40cqw)}
+    body main.feld #wuerfe[data-woerter] .wurf:not(.korr):has(small.wurf-lang) b{display:none}
+  }
+}
 /* A taller box needs spare height. Below this the pages keep their own height, or lists and the number pad would move out of view. */
 @media (min-height:700px){
   body main.feld .wuerfe .wurf{height:clamp(52px,7.6dvh,86px)}

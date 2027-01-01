@@ -35,17 +35,22 @@ function titelFokus(){ $('titel').focus(); requestAnimationFrame(()=>requestAnim
 const TAB_VIEWS=['anmelden','registrieren'];
 function showTabs(name){ const tabbed=TAB_VIEWS.includes(name); $('reiter').hidden=!tabbed; $('titel').classList.toggle('nur-vorlesen',tabbed);
   $('reiter').querySelectorAll('a').forEach(a=>{ if(a.hash==='#'+name) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current') }) }
-// The running registration {name, mail, passwort}: only in this page's memory (never localStorage or sessionStorage), the confirmation sends it along
+// The running registration {name, mail}: only in this page's memory (never localStorage or sessionStorage). The confirmation sends the name along,
+// so that a code requested by someone else under another name for the same address creates no account
 let pending=null;
+// The new password exists only in its field, which is emptied and hidden again with every change of the view
+function showPassword(shown){ $('cPw').type=shown?'text':'password'; const b=$('cPwShow'); b.setAttribute('aria-pressed',String(shown)); b.textContent=shown?Sprache.t('VERBERGEN'):Sprache.t('ANZEIGEN') }
+function clearPassword(){ $('cPw').value=''; showPassword(false) }
 function ansicht(name){ if(name==='deaktiviert'&&!loeschDatum()) name='anmelden';
-  const lost=name==='code'&&!pending; if(lost) name='registrieren';   // after a reload the code alone creates no account: ask for the details instead of a code that cannot work
   const a=ANSICHTEN[name]||ANSICHTEN.anmelden;
   Object.values(ANSICHTEN).forEach(v=>{ $(v[0]).hidden=v[0]!==a[0] }); MELDUNGEN.forEach(m=>melde(m,'')); titel(a[1]);
-  showTabs(name);
-  if(lost) melde('mReg',Sprache.t('Beim Neuladen sind deine Angaben verloren gegangen. Bitte füll sie noch einmal aus.'));
-  $('sprachen').hidden=name==='code';   // changing the language reloads the page: name and password of the running registration would be gone
+  showTabs(name); clearPassword();
+  // After a reload the page knows neither name nor mail: the mail address is then typed again, the server keeps the name
+  if(name==='code'){ if(pending) $('cMail').value=pending.mail; $('cMail').readOnly=!!pending }
+  $('sprachen').hidden=name==='code';   // changing the language reloads the page: everything typed here and the name of the running registration would be gone
   if(name==='registrieren'||name==='vergessen') Konto.captchaVorbereiten();   // solve already when displaying: the 3 s minimum time runs while the human types
   if(name==='deaktiviert') $('dDatum').textContent=Sprache.datum(new Date(loeschDatum()),{day:'2-digit',month:'2-digit',year:'numeric'});
+  if(name==='code'&&!pending&&!$('cMail').value) return $('cMail').focus();   // the first field that is still empty after a reload
   const f=a[2]?$(a[2]):null; if(f&&f.value&&name==='neu'&&$('nCode')) $('nCode').focus(); else if(f) f.focus(); else if(name==='deaktiviert') titelFokus() }   // no field there: focus the title so screen readers announce the result
 function viewInAddress(){ const first=location.hash.slice(1).split('&')[0]; return Object.hasOwn(ANSICHTEN,first)?first:'' }   // codes and tokens may follow after & or stand alone
 function ansichtAusAdresse(){ ansicht(viewInAddress()||'anmelden') }
@@ -116,7 +121,7 @@ function ansichtenStarten(){
     catch(x){ $('bLogin').disabled=false; $('passwort').value=''; $('passwort').focus();
       melde('mLogin', x.code===429?Sprache.t('Zu viele Versuche. Bitte kurz warten.'):x.code===0?Sprache.t('Server nicht erreichbar. Bitte später nochmal.'):Sprache.t('Anmeldung nicht möglich. Bitte Eingaben prüfen.')) } };
 
-  // Register: name, mail, password + captcha → code by mail → account
+  // Register: name, mail + captcha → code by mail → password → account
   const requestCode=(m,button,entry)=>sende(m,button,Sprache.t('PRÜFE …'),()=>Konto.registrieren({...entry,zusatzinfo:$('rHp').value}));
   // The server sends the same person the next code after 60 s at the earliest: until then the button counts down instead of promising a mail
   const RESEND_WAIT_MS=60000, HOUR_MS=3600000, MAILS_PER_HOUR=3; let resendTimer=0;
@@ -132,21 +137,26 @@ function ansichtenStarten(){
     requestsByMail.set(key,times); waitUntil(last?times[0]+HOUR_MS:now+RESEND_WAIT_MS);
     if(silent) return melde('mCode',Sprache.t('Mehr als drei Codes pro Stunde schicken wir nicht. Es gilt der neueste, schau auch im Spam-Ordner nach.'));
     melde('mCode',last?Sprache.t('Wenn die Angaben stimmen, ist der dritte Code unterwegs. Mehr als drei pro Stunde schicken wir nicht.'):text,true) }
-  $('fReg').onsubmit=async e=>{ e.preventDefault(); const name=$('rName').value.trim(), mail=$('rMail').value.trim(), a=$('rPw1').value, b=$('rPw2').value;
+  $('fReg').onsubmit=async e=>{ e.preventDefault(); const name=$('rName').value.trim(), mail=$('rMail').value.trim();
     if(name.split(/\s+/).length<2) return melde('mReg',Sprache.t('Bitte Vor- und Nachnamen angeben.'),false,'rName');
     if(!mailOk(mail)) return melde('mReg',Sprache.t('Bitte eine gültige Mail-Adresse angeben.'),false,'rMail');
-    if(a.length<8) return melde('mReg',Sprache.t('Das Passwort braucht mindestens 8 Zeichen.'),false,'rPw1');
-    if(a!==b) return melde('mReg',Sprache.t('Die beiden Passwörter stimmen nicht überein.'),false,'rPw2');
-    const entry={name,mail,passwort:a};
+    const entry={name,mail};
     if(!await requestCode('mReg',$('bReg'),entry)) return;
     pending=entry;
-    $('rPw1').value=''; $('rPw2').value=''; $('cMail').value=mail; gehe('code'); announceCode(mail,Sprache.t('Wenn die Angaben stimmen, haben wir dir einen Code geschickt.')); $('cCode').focus() };
-  $('cAgain').onclick=async()=>{ if(!await requestCode('mCode',$('cAgain'),pending)) return;
+    gehe('code'); announceCode(mail,Sprache.t('Wenn die Angaben stimmen, haben wir dir einen Code geschickt.')); $('cCode').focus() };
+  $('cPwShow').onclick=()=>showPassword($('cPw').type==='password');
+  // Without the details (after a reload) no code can be requested from here: back to the first step, with the address if one was typed
+  function backToDetails(){ const mail=$('cMail').value.trim(); if(mail) $('rMail').value=mail; gehe('registrieren') }
+  $('cAgain').onclick=async()=>{ if(!pending) return backToDetails();
+    if(!await requestCode('mCode',$('cAgain'),pending)) return;
     $('cCode').value=''; announceCode(pending.mail,Sprache.t('Wenn die Angaben stimmen, ist ein neuer Code unterwegs. Es gilt der neueste.')); $('cCode').focus() };
-  $('fCode').onsubmit=async e=>{ e.preventDefault(); const code=$('cCode').value.trim();
+  $('fCode').onsubmit=async e=>{ e.preventDefault(); const mail=$('cMail').value.trim(), code=$('cCode').value.trim(), password=$('cPw').value;
+    if(!mailOk(mail)) return melde('mCode',Sprache.t('Bitte eine gültige Mail-Adresse angeben.'),false,'cMail');
     if(!codeOk(code)) return melde('mCode',Sprache.t('Der Code hat 6 Ziffern.'),false,'cCode');
-    const r=await sende('mCode',$('bCode'),Sprache.t('PRÜFE …'),()=>Konto.registrierungBestaetigen(pending.mail,code,pending.name,pending.passwort));   // the server compares name and password with the registration
-    if(r) { pending=null; weiter() } };
+    if(password.length<8) return melde('mCode',Sprache.t('Das Passwort braucht mindestens 8 Zeichen.'),false,'cPw');
+    const name=pending?pending.name:undefined;   // left out of the request when unknown
+    const r=await sende('mCode',$('bCode'),Sprache.t('PRÜFE …'),()=>Konto.registrierungBestaetigen(mail,code,name,password));
+    if(r) { pending=null; clearPassword(); weiter() } };
 
   // Forgotten password: identifier + captcha → code by mail → new password
   $('fVergessen').onsubmit=async e=>{ e.preventDefault(); const k=$('vKennung').value.trim();
