@@ -5,13 +5,12 @@ import { ladeSpuren, rangSicht, eingaben } from './seite-spuren.mjs';
 import { wurfListen } from './statistik.mjs';
 import { inhaltSpuren } from './seite-rahmen.mjs';
 
-const AUS = { below: 'unter', zero: 'null' };
-const STANDARD = { bull: 1, outAt: 'below' };
+const STANDARD = { bull: 1 };
 const kopie = (d) => ({ n: d.n, m: d.m });
 
 export function neuesSpiel(opt, next) {
   const o = { ...STANDARD, ...opt };
-  const seite = ladeSpuren({ datei: 'bobs27.html', ablage: 'tjbobs27.v1', einstAblage: 'tjbobs27.einst', einst: { bull: o.bull, aus: AUS[o.outAt] }, spieler: opt.players ?? 1, next,
+  const seite = ladeSpuren({ datei: 'bobs27.html', ablage: 'tjbobs27.v1', einstAblage: 'tjbobs27.einst', einst: { bull: o.bull }, spieler: opt.players ?? 1, next,
     profilZusatz: (opt.bestVorher ?? []).map((v) => ({ high: v })) });
   const T = seite.T;
   const ein = eingaben(seite, { wartet: () => T.endeWartet, aufnahme: () => T.G.aufnahme.map(kopie) });
@@ -22,7 +21,6 @@ export function neuesSpiel(opt, next) {
     pruefeAufbau(opts) {
       const e = { ...STANDARD, ...opts }, fehler = grundFehler(T, opts.players ?? 1);
       if (+T.EINST.bull !== e.bull) fehler.push(`bull: wanted ${e.bull}, page has ${T.EINST.bull}`);
-      if (T.EINST.aus !== AUS[e.outAt]) fehler.push(`outAt: wanted ${AUS[e.outAt]}, page has ${T.EINST.aus}`);
       if (T.FOLGE.length !== (e.bull ? 21 : 20)) fehler.push(`targets: ${T.FOLGE.length}`);
       return fehler;
     },
@@ -30,7 +28,7 @@ export function neuesSpiel(opt, next) {
       const lane = T.SP[T.dranIdx], { ranking, winner } = rangSicht(T);
       return {
         score: T.SP.map((s) => s.score), position: T.SP.map((s) => s.pos), target: T.spurZu(lane) ? null : T.zielVon(lane), visit: T.G.aufnahme.map(kopie),
-        out: T.SP.map((s) => s.raus), finished: T.SP.map((s) => s.fertig), turn: T.dranIdx, round: T.rundeNr, over: T.spielVorbei,
+        finished: T.SP.map((s) => s.fertig), turn: T.dranIdx, round: T.rundeNr, over: T.spielVorbei,
         ranking, winner: T.runde.length > 1 ? winner : null, endeWartet: T.endeWartet, eingabe: ein.letzte().eingabe, aufnahmeVorher: ein.letzte().aufnahmeVorher,
       };
     },

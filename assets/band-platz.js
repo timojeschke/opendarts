@@ -24,5 +24,7 @@
   // the layout may change between two bands (rotation, dialog, rest of the tally), so measure when a band appears and on resize
   new MutationObserver(platz).observe(erg, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('resize', platz);
+  // a band can be up while the page is still being laid out (a stored game is restored): place it again when the stage gets its size
+  if (window.ResizeObserver) new ResizeObserver(platz).observe(buehne);
   platz();
 })();

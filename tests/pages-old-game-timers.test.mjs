@@ -13,7 +13,7 @@ const fixedMath = Object.assign(Object.create(Math), { random: () => 0.1 });
 function gameSave() {
   const kept = {};
   const api = { saver: (page, fingerprint, running, state) => { kept.state = state; return () => {}; },
-    resume: (page, fingerprint, shape, { restore }) => { kept.restore = restore; }, clear() {}, clearOnLeave() {},
+    resume: (page, fingerprint, shape, { restore }) => { kept.restore = restore; }, clear() {}, clearOnLeave() {}, dropSetting() {},
     pick: (from, keys) => Object.fromEntries(keys.filter((k) => k in from).map((k) => [k, from[k]])) };
   return { api, kept };
 }

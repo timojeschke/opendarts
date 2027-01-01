@@ -43,15 +43,29 @@ const band = () => { const k = new Set(); return { k, classList: { add: (x) => k
 test('assets/efx.js and assets/efx.css exist; the stylesheet has the band effect and respects reduced motion', () => {
   assert.ok(existsSync(join(WURZEL, 'assets', 'efx.js')) && existsSync(join(WURZEL, 'assets', 'efx.css')));
   const css = liesRoh('assets/efx.css');
-  assert.match(css, /\.band\.b2\.maxi::before[^{]*\{background:var\(--weiss\)/, 'bars are white on 180');
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{[^}]*animation:none!important/, 'reduced motion: no animation');
   assert.doesNotMatch(css, /pointer-events:\s*auto/, 'the effect never takes the clicks');
 });
 
-test('the bars above and below the band belong to bust and 180 only; checkout and set win stay plain', () => {
+test('no band has a bar above or below it', () => {
   const css = liesRoh('assets/efx.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const drawing = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /content:\s*""/.test(body)).map(([, selector]) => selector.trim());
-  assert.deepEqual(drawing, ['.ergebnis .band.b2:is(.bust,.maxi)::before,.ergebnis .band.b2:is(.bust,.maxi)::after']);
+  assert.doesNotMatch(css, /::?(before|after)/, 'no pseudo element');
+  assert.doesNotMatch(css, /b2Balken/, 'no bar motion');
+});
+
+test('the air under the last element of a band is set in one place: 56px, 44px up to 700px wide, 24px on very flat screens', opt, () => {
+  const css = liesRoh('assets/efx.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.ergebnis\{--band-luft:56px\}\s*@media \(max-width:700px\)\{\.ergebnis\{--band-luft:44px\}\}\s*@media \(max-height:340px\)\{\.ergebnis\{--band-luft:24px\}\}\s*\.ergebnis \.band\{padding-bottom:var\(--band-luft\)\}/);
+  // No page and no other stylesheet sets the lower padding of a band again; a shorthand before efx.css in the cascade is overruled by it
+  const files = [...GAME_PAGES, 'assets/vollbild.css', 'assets/einst-b.css', 'assets/eingabe-pad.css', 'assets/spiel-gemeinsam.css'];
+  const own = files.flatMap((f) => [...liesRoh(f).matchAll(/([^{}]*\.ergebnis[^{}]*\.band[^{}\s]*)\{([^{}]*)\}/g)]
+    .filter(([, , body]) => /padding-bottom/.test(body)).map(([, selector]) => `${f}: ${selector.trim()}`));
+  assert.deepEqual(own, []);
+  assert.equal(GAME_PAGES.length, 15);
+  for (const p of GAME_PAGES) {
+    const html = liesRoh(p);
+    assert.ok(html.indexOf('href="assets/efx.css"') > html.indexOf('</style>'), `${p}: efx.css comes after the page's own band rules`);
+  }
 });
 
 test('EFX.band marks only the bands bust, 180, checkout and set win; other bands stay as they are', () => {

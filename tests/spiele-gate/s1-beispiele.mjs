@@ -143,6 +143,7 @@ async function spieleSeite(def, bsp) {
     if (s.rejected) { zustaende.push(zustaende[zustaende.length - 1]); continue; }   // not a dart the page can be given, or a dart the page ends the visit with
     const k = korrektur(s.do);
     if (k) { sicht.korrigiereOffen(k.i, k.dart); if (k.art !== 'fixopen') sicht.korrOk(); }
+    else if (s.do === 'ok' && sicht.zustand().endeWartet) sicht.weiter();   // OK at the end question
     else if (s.do === 'ok') sicht.korrOk();
     else if (s.do === UNDO) sicht.zurueck();
     else if (s.do === 'next') { if (def.korrOkVorWeiter) sicht.korrOk(); sicht.weiter(); }   // the attempt games: OK of an open correction first, then the OK of the visit

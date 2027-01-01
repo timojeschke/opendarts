@@ -430,6 +430,7 @@
       {"do":"S1","expect":{"points":[1,0],"visit":[{"n":1,"m":1}]}},
       {"do":"D1","expect":{"points":[3,0],"visit":[{"n":1,"m":1},{"n":1,"m":2}]}},
       {"do":"T1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0,"visit":[{"n":1,"m":1},{"n":1,"m":2},{"n":1,"m":3}]}},
+      {"do":"ok","expect":{}},
       {"do":"undo","expect":{}},
       {"do":"next","expect":{}},
       {"do":"undo","expect":{}}
@@ -450,6 +451,7 @@
       {"do":"fix 2 S1","expect":{"points":[4,0],"visit":[{"n":0,"m":0},{"n":1,"m":1},{"n":1,"m":3}]}},
       {"do":"fix 1 S1","expect":{"points":[5,0],"visit":[{"n":1,"m":1},{"n":1,"m":1},{"n":1,"m":3}]}},
       {"do":"fix 2 D1","expect":{"points":[6,0],"shanghai":[true,false],"over":true,"winner":0,"visit":[{"n":1,"m":1},{"n":1,"m":2},{"n":1,"m":3}]}},
+      {"do":"ok","expect":{}},
       {"do":"fix 3 M","expect":{}},
       {"do":"undo","expect":{}}
     ]

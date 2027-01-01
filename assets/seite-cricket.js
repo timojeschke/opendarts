@@ -813,11 +813,16 @@ boardPruefen();
     $('eProfil').onclick=e=>{ e.preventDefault(); einstZu(); const geh=()=>{ window.verlassenFrei&&verlassenFrei(); location.href='/profil' };
       if($('setup')&&$('setup').classList.contains('an')||!window.verlassenFrage) geh(); else verlassenFrage(geh) } }
   Konto.statKacheln(wer=>TW.filter(w=>!wer||w.wer===wer),{doppel:false});
-  const alt=statistikZeigen; statistikZeigen=function(){ try{
+  const melden=entschieden=>{ try{
     const w=runde.flatMap(p=>p.st.wuerfe.filter(x=>x.x!=null||x.n!=null).map(x=>{ const f=x.n!=null?x:feldAusMm(x.x,x.y); return { x:x.x, y:x.y, n:f.n, m:f.m, wer:p.name } }));
-    Konto.melde({ spiel:'cricket', modus:String(E().variante||'').toUpperCase(), einstellungen:EINST, start:START, schluessel:START, runde, wuerfe:w, ohneWuerfe:true,
+    Konto.melde({ spiel:'cricket', modus:String(E().variante||'').toUpperCase(), einstellungen:EINST, start:START, schluessel:START, runde, wuerfe:w, ohneWuerfe:true, entschieden,
       ergebnis:p=>({ darts:p.st.darts, marks:p.st.marks, runden:p.st.runden, score:p.punkte||0, sieg:sieger===p }) });
-    }catch(e){} return alt.apply(this,arguments) };
+    }catch(e){} };
+  // while the end waits for OK the statistics only owe the report, as in the games with a winning question
+  const konto=Konto.siegMeldung('cricket',()=>!!SIEGWARTET,melden);
+  const alt=statistikZeigen; statistikZeigen=function(){ try{ konto.statistik() }catch(e){} return alt.apply(this,arguments) };
+  { const alt=siegSetzen; siegSetzen=function(){ const r=alt.apply(this,arguments); try{ konto.entschieden() }catch(e){} return r } }   // the decision reports the game
+  { const alt=$('sLos').onclick; $('sLos').onclick=function(){ try{ konto.nachholen() }catch(e){} return alt.apply(this,arguments) } }
 })();
 
 // ---------- Running game survives a reload (assets/spielstand.js) ----------

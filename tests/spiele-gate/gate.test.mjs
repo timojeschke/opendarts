@@ -242,16 +242,24 @@ test('S1: a correction that wins is replayed on page and model; the dropped dart
 
 // The games whose sheets follow their pages; the practice games still carry listed findings.
 const PARTY_SPIELE = ['atc', 'killer', 'shanghai', 'baseball'];
+// What the party games list: the OK that decides a game. Baseball ends only with a visit, which the player's OK closes.
+const HELD_END = {
+  atc: [['end-needs-ok'], {}, ['endeMitOk', 'endeAufnahmeSteht']],
+  killer: [['end-needs-ok'], {}, ['endeMitOk', 'endeAufnahmeSteht']],
+  shanghai: [['end-needs-ok'], {}, ['endeMitOk']],
+  baseball: [[], {}, []],
+};
 const SYNTHETISCH = { findings: { demo: 'a synthetic deviation for the gate tests' } };
 
 for (const game of NEUE_SPIELE) {
   if (PARTY_SPIELE.includes(game)) {
-    test(`${game}: S1 is green on page and model, no deviation is listed any more`, async () => {
+    test(`${game}: S1 is green on page and model, only a held end is listed`, async () => {
       const r = await s1(game);
       assert.deepEqual(r.probleme, []);
       assert.ok(r.beispiele >= 18 && r.schritte >= 150);
       assert.deepEqual(r.bekannt, []);
-      assert.deepEqual(bekannteAbweichungen()[game] || {}, {}, 'the sheets follow the pages: nothing is listed');
+      const { findings = {}, s1: beispiele = {}, s2: ausnahmen = [] } = bekannteAbweichungen()[game] || {};
+      assert.deepEqual([Object.keys(findings), beispiele, ausnahmen], HELD_END[game], 'the sheets follow the pages but for the OK that decides a game');
     });
 
     test(`${game}: S1 counter-check: a model with an error is red, a listed deviation that no longer occurs is red, a listed one is shown`, async () => {
@@ -311,10 +319,11 @@ for (const game of NEUE_SPIELE) {
   });
 }
 
-test('S2: the listed avoidances change the inputs that are sent (the mechanism is kept although nothing is listed)', async () => {
+test('S2: the listed avoidances change the inputs that are sent (the mechanism is kept although none is listed)', async () => {
   const alle = ['fruehWeiter', 'undoNachKorrektur', 'korrekturKuerzt', 'pausenSperre'];
-  const mit = await s2('killer', { n: 60, seed: 424242, mindestTag: 0, streng: false, bekannt: { killer: { ...SYNTHETISCH, s1: {}, s2: alle } } });
-  const ohne = await s2('killer', { n: 60, seed: 424242, mindestTag: 0, streng: false, bekannt: { killer: { ...SYNTHETISCH, s1: {}, s2: [] } } });
+  const ende = HELD_END.killer[2];   // the page's own deviations stay listed in both runs
+  const mit = await s2('killer', { n: 60, seed: 424242, mindestTag: 0, streng: false, bekannt: { killer: { ...SYNTHETISCH, s1: {}, s2: [...ende, ...alle] } } });
+  const ohne = await s2('killer', { n: 60, seed: 424242, mindestTag: 0, streng: false, bekannt: { killer: { ...SYNTHETISCH, s1: {}, s2: ende } } });
   assert.deepEqual(mit.funde, []);
   assert.deepEqual(ohne.funde, []);
   assert.notEqual(mit.darts, ohne.darts, 'with the avoidances other inputs are sent');
@@ -402,7 +411,7 @@ test('invalid part and stage arguments are refused', () => {
 // The end exceptions of bobs27, doppelrunde and t20 hide the end only while the page waits for OK. After OK the ranking and the winner are compared:
 // a model with a wrong ranking must still turn S2 red although the exceptions are on.
 const RANG_KAPUTT = {
-  bobs27: ['bobs27.mjs', '|| core.score[b] - core.score[a]', '|| core.score[a] - core.score[b]'],
+  bobs27: ['bobs27.mjs', 'core.score[b] - core.score[a]', 'core.score[a] - core.score[b]'],
   doppelrunde: ['doppelrunde.mjs', 'core.hits[b] - core.hits[a] || core.position[b]', 'core.hits[a] - core.hits[b] || core.position[b]'],
   t20: ['t20.mjs', 'core.points[b] - core.points[a] || core.fullHits[b]', 'core.points[a] - core.points[b] || core.fullHits[b]'],
 };

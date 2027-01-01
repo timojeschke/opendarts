@@ -1,15 +1,15 @@
 /* OpenDarts: band effect for bust, 180 and checkout (single source, used by every game page).
    assets/efx.js adds the class b2 to the band (bust, maxi, ok, set) and the class b2-rot to the remaining score on a bust.
-   Motion: band slides in, on bust (red) and 180 (white) two bars follow, the title is uncovered with a hard edge, second text and buttons rise,
+   Motion: band slides in, the title is uncovered with a hard edge, second text and buttons rise,
    the remaining score turns red once. One easing curve, short timings. Reduced motion: no animation, content shown at once. */
+/* Air under the last element of every band, one place for all kinds and pages. On very flat screens more air would push the title out at the top */
+.ergebnis{--band-luft:56px}
+@media (max-width:700px){.ergebnis{--band-luft:44px}}
+@media (max-height:340px){.ergebnis{--band-luft:24px}}
+.ergebnis .band{padding-bottom:var(--band-luft)}
 .ergebnis .band.b2{animation:b2Rein .3s var(--kurve) both}
 @keyframes b2Rein{from{opacity:0;transform:rotate(-4.1deg) translateX(-14%)}to{opacity:1;transform:rotate(-4.1deg)}}
 .ergebnis.raus .band.b2{animation:wegfegen .26s var(--kurve) both}
-.ergebnis .band.b2:is(.bust,.maxi)::before,.ergebnis .band.b2:is(.bust,.maxi)::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--rot);pointer-events:none}
-.ergebnis .band.b2.maxi::before,.ergebnis .band.b2.maxi::after{background:var(--weiss)}
-.ergebnis .band.b2::before{top:-22px;animation:b2Balken .34s .08s var(--kurve) both;--von:110%}
-.ergebnis .band.b2::after{bottom:-22px;animation:b2Balken .34s .14s var(--kurve) both;--von:-110%}
-@keyframes b2Balken{from{transform:translateX(var(--von))}to{transform:none}}
 .ergebnis .band.b2 b{animation:none}
 .ergebnis .band.b2 b span{display:inline-block;animation:b2Auf .28s .12s var(--kurve) both}
 @keyframes b2Auf{from{clip-path:inset(-10% 100% -10% -10%)}to{clip-path:inset(-10% -10% -10% -10%)}}
@@ -24,5 +24,5 @@
 #rest.b2-rot{animation:b2Rest .6s var(--kurve)}
 @keyframes b2Rest{0%{transform:var(--neig)}15%{transform:var(--neig) translateX(-7px);color:var(--rot-hell)}35%{transform:var(--neig);color:var(--rot-hell)}75%{color:var(--rot-hell)}100%{transform:var(--neig)}}
 @media (prefers-reduced-motion:reduce){
-  .ergebnis .band.b2,.ergebnis .band.b2 *,.ergebnis .band.b2::before,.ergebnis .band.b2::after,#rest.b2-rot{animation:none!important;transition:none!important}
+  .ergebnis .band.b2,.ergebnis .band.b2 *,#rest.b2-rot{animation:none!important;transition:none!important}
 }

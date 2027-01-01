@@ -117,8 +117,8 @@ $('kNeu').onclick=kNeu;
 $('dlgKoppeln').addEventListener('click',e=>{ if(e.target===$('dlgKoppeln')||e.target.closest('[data-zu]')){ kNr++; kStopp(); kAus(''); geraeteLaden() } });   // closing: stop the clock and count the devices again
 
 // ---------- Training data (own profile only) ----------
-// Version of the explanatory text: the server rejects outdated versions with 409
-const TD_FASSUNG=1;
+// Version of the explanatory text (the server rejects an outdated Yes with 409)
+const TD_FASSUNG=2;
 let tdAn=false, tdBusy=false;
 const tdZahl=n=>Sprache.zahl(Number(n||0));
 function tdZeigen(an,n){ tdAn=!!an; const s=$('tdSchalter'); s.setAttribute('aria-checked',tdAn?'true':'false'); $('tdStand').textContent=tdAn?Sprache.t('AN'):Sprache.t('AUS'); $('wTd').textContent=tdAn?Sprache.t('An'):Sprache.t('Aus');
@@ -127,10 +127,14 @@ const tdAnzahlJetzt=()=>Number(($('tdAnzahl').textContent||'0').replace(/\D/g,''
 async function tdLaden(){ $('mTd').textContent='';
   try{ const j=await Konto._anfrage('GET','ich/trainingsdaten'); tdZeigen(j&&j.an,j&&j.anzahl) }
   catch(e){ $('mTd').textContent=Sprache.t('Die Trainingsdaten konnten nicht geladen werden.') } }
-async function tdSchalten(){ if(tdBusy) return; tdBusy=true; const alt=tdAn, s=$('tdSchalter'); s.disabled=true; $('mTd').textContent=''; tdZeigen(!alt,tdAnzahlJetzt());
-  try{ const j=await Konto._anfrage('PUT','ich/trainingsdaten',{an:!alt,fassung:TD_FASSUNG}); if(j&&typeof j.an==='boolean') tdZeigen(j.an,j.anzahl!=null?j.anzahl:tdAnzahlJetzt()) }
-  catch(e){ tdZeigen(alt,tdAnzahlJetzt()); $('mTd').textContent=e.code===409?Sprache.t('Der Text hat sich geändert. Bitte lade die Seite neu und lies ihn noch einmal.'):e.code===429?Sprache.t('Zu viele Änderungen, bitte später noch einmal.'):Sprache.t('Das Speichern hat nicht geklappt. Der Schalter steht wieder wie vorher.') }
-  finally{ tdBusy=false; s.disabled=false } }
+// On: the shared question (assets/td-frage.js) with its age box; the switch moves only after the Yes, its errors stay in the question
+async function tdEinschalten(){ const j=await TDFrage.oeffnen(ICH.konto); if(j&&typeof j.an==='boolean') tdZeigen(j.an,j.anzahl!=null?j.anzahl:tdAnzahlJetzt()) }
+async function tdAusschalten(){ tdZeigen(false,tdAnzahlJetzt());
+  try{ const j=await Konto._anfrage('PUT','ich/trainingsdaten',{an:false,fassung:TD_FASSUNG}); TDFrage.widerrufen(ICH.konto); if(j&&typeof j.an==='boolean') tdZeigen(j.an,j.anzahl!=null?j.anzahl:tdAnzahlJetzt()) }
+  catch(e){ tdZeigen(true,tdAnzahlJetzt()); $('mTd').textContent=e.code===429?Sprache.t('Zu viele Änderungen, bitte später noch einmal.'):Sprache.t('Das Speichern hat nicht geklappt. Der Schalter steht wieder wie vorher.') } }
+async function tdSchalten(){ if(tdBusy) return; tdBusy=true; const s=$('tdSchalter'); s.disabled=true; $('mTd').textContent='';
+  try{ await (tdAn?tdAusschalten():tdEinschalten()) }
+  finally{ tdBusy=false; s.disabled=false; s.focus() } }   // a disabled button and the closed question both drop the focus
 $('tdSchalter').onclick=tdSchalten;
 $('tdLoeschen').onclick=()=>{ $('mTdDlg').textContent=''; $('tdOk').disabled=false; offen('dlgTd'); $('tdAb').focus() };
 $('tdOk').onclick=async()=>{ const b=$('tdOk'); b.disabled=true; $('mTdDlg').textContent='';

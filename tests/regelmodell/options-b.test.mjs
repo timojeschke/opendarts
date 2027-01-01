@@ -11,8 +11,8 @@ const SEATS_BAD = [0, 9, 1.5, '2', null];
 
 const CASES = {
   bobs27: {
-    good: [{}, { players: 8 }, { bull: 0 }, { outAt: 'zero' }],
-    bad: [{ bull: 2 }, { outAt: 'above' }],
+    good: [{}, { players: 8 }, { bull: 0 }],
+    bad: [{ bull: 2 }, { players: 9 }],
   },
   doppelrunde: {
     good: [{}, { players: 8, mode: 'against' }, { order: 'popular', bull: 0 }, { dartsPerDouble: 30 }, { dartsPerDouble: 0 }],

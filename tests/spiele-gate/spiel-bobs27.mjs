@@ -13,7 +13,7 @@ export default {
   ...UNDO_GESCHLOSSEN,
   ...ENDE_AKTIONEN,
   partieTags: [...UNDO_GESCHLOSSEN.partieTags, ...ENDE_AKTIONEN.partieTags],
-  ...modellSpiel('bobs27', ['score', 'position', 'target', 'visit', 'out', 'finished', 'turn', 'round', 'over', 'ranking', 'winner'], ['turn']),
+  ...modellSpiel('bobs27', ['score', 'position', 'target', 'visit', 'finished', 'turn', 'round', 'over', 'ranking', 'winner'], ['turn']),
   offeneKorrektur: 'fix',   // the page keeps a correction open until OK and decides then; the model takes every fix at once, nothing is compared inside the correction mode
   verdeckteKorrektur: true,
   inhaltSoll, endeSoll,

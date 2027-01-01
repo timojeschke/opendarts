@@ -73,7 +73,7 @@ def konto_stub(seite, zustand):
         if r.method == "PUT":
             d = json.loads(r.post_data or "{}"); zustand["puts"].append(d); zustand["an"] = bool(d.get("an"))
             return json_antwort(route, {"an": zustand["an"], "anzahl": 0})
-        return json_antwort(route, {"an": zustand["an"], "fassung": 1, "anzahl": 0})
+        return json_antwort(route, {"an": zustand["an"], "fassung": 2, "anzahl": 0})
     seite.route("**/api/ich", ich)
     seite.route("**/api/ich/trainingsdaten", td)
     seite.route("**/api/konten", lambda r: json_antwort(r, []))
@@ -127,9 +127,12 @@ def main():
             for antwort, knopf in (("ja", "#tdfJa"), ("nein", "#tdfNein")):
                 z = {"ich": {"konto": "tom", "anzeigename": "Tom"}, "an": False, "puts": []}
                 s = neue_seite(ANSICHTEN["desktop"], z); s.goto(basis + "index.html")
-                s.wait_for_selector("#tdfSchleier:not([hidden])", timeout=6000); s.click(knopf); s.wait_for_selector("#tdfSchleier", state="hidden")
+                s.wait_for_selector("#tdfSchleier:not([hidden])", timeout=6000)
+                if antwort == "ja":
+                    s.click("#tdfAlter")
+                s.click(knopf); s.wait_for_selector("#tdfSchleier", state="hidden")
                 ergebnis["puts-" + antwort] = z["puts"]
-                if z["puts"] != [{"an": antwort == "ja", "fassung": 1}]:
+                if z["puts"] != [{"an": antwort == "ja", "fassung": 2, **({"age_confirmed": True} if antwort == "ja" else {})}]:
                     fehler.append("PUT bei %s falsch: %s" % (antwort, z["puts"]))
                 s.reload(); s.wait_for_timeout(2000)
                 if s.is_visible("#tdfSchleier"):

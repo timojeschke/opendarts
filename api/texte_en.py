@@ -195,6 +195,8 @@ FEHLER = {
     # Training data
     'Feld an ungültig.': 'Field an is invalid.',
     'Feld fassung ungültig.': 'Field fassung is invalid.',
+    'Bitte bestätige, dass du mindestens 16 Jahre alt bist oder deine Eltern einverstanden sind.':
+        'Please confirm that you are at least 16 years old or that your parents agree.',
     'Der Einwilligungstext hat sich geändert, bitte die aktuelle Fassung lesen und neu zustimmen.':
         'The consent text has changed. Please read the current version and agree again.',
     'Keine Einwilligung für Trainingsdaten.': 'No consent for training data.',

@@ -492,7 +492,7 @@ html.vorstart .feld{visibility:hidden;opacity:0}
 .weg .co.fort{gap:2px 0}
 .weg .co.fort span.fd{border-left:0;margin-left:0;padding:2px 6px;font-size:24px;color:rgba(255,255,255,.5)}
 .weg .co.fort span.fd.ok{color:var(--weiss)}
-.weg .co.fort span.fd.x{color:rgba(0,0,0,.42)}
+.weg .co.fort span.fd.x{color:var(--weiss);background:#084322;border-radius:3px}   /* a missed double: a dark mark, the number stays readable */
 .weg .co.fort span.fd.jetzt{background:var(--weiss);color:var(--gruen)}
 .wurf.treffer{background:var(--gruen)}
 .segmente button.wort{font-size:20px;letter-spacing:1.5px}
@@ -699,10 +699,6 @@ html.vorstart .feld{visibility:hidden;opacity:0}
       <div class="abschnitt">
         <div class="lbl">BULL AM ENDE</div>
         <div class="segmente text" id="sBull"><button data-v="1">MIT BULL</button><button data-v="0">OHNE BULL</button></div>
-      </div>
-      <div class="abschnitt">
-        <div class="lbl">RAUS, WENN DER STAND</div>
-        <div class="segmente text" id="sAus"><button data-v="unter">UNTER 0 FÄLLT</button><button data-v="null">0 ERREICHT</button></div>
       </div>
       <button class="los" id="sLos"><span>SPIEL STARTEN</span></button>
       <div class="start-hinweis" id="sHinweis"></div>

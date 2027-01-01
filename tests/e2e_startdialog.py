@@ -64,6 +64,8 @@ def check_hover(s, where):
     m = s.evaluate(STATE)
     if m["fillHeight"] < m["height"] - 2 or m["fillShift"] not in ("none", "matrix(1, 0, 0, 1, 0, 0)") or m["fillOpacity"] != "1" or m["fillColor"] == m["color"]:
         findings.append("%s: hover fill does not cover the start button (%s of %s px, %s, opacity %s, %s)" % (where, m["fillHeight"], m["height"], m["fillShift"], m["fillOpacity"], m["fillColor"]))
+    if not s.evaluate(SCROLL_TO, 0):
+        return   # the dialog fits: nothing is lifted, what follows below the button is regular content
     for px in MOUSE_SCROLL_STEPS:
         s.evaluate(SCROLL_TO, px + 2)
         s.wait_for_timeout(60)

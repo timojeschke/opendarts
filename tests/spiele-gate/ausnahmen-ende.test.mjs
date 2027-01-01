@@ -36,6 +36,18 @@ test('endeMitOk leaves out the end only while the page asks, never after OK answ
   assert.deepEqual(AUSNAHMEN_ENDE.endeMitOk({}, { ...ist([], []), endeWartet: false, eingabe: 'ok' }), []);
 });
 
+test('endeAufnahmeSteht leaves out the visit only while the end waits behind a correction that keeps the later darts', () => {
+  const soll = { over: true, visit: [D5] };
+  const steht = { ...ist([D5, T20], []), endeWartet: true };
+  assert.deepEqual(AUSNAHMEN_ENDE.endeAufnahmeSteht(soll, steht), ['visit']);
+  assert.deepEqual(AUSNAHMEN_ENDE.endeAufnahmeSteht({ ...soll, over: false }, steht), [], 'the game goes on in the model');
+  assert.deepEqual(AUSNAHMEN_ENDE.endeAufnahmeSteht(soll, { ...steht, endeWartet: false }), [], 'the page does not ask');
+  assert.deepEqual(AUSNAHMEN_ENDE.endeAufnahmeSteht({ over: true }, steht), [], 'the model has no visit');
+  assert.deepEqual(AUSNAHMEN_ENDE.endeAufnahmeSteht(soll, { ...steht, visit: [D5] }), [], 'nothing behind the winning dart');
+  assert.deepEqual(AUSNAHMEN_ENDE.endeAufnahmeSteht(soll, { ...steht, visit: [T20, T20] }), [], 'another winning dart');
+  assert.deepEqual(AUSNAHMEN_ENDE.endeAufnahmeSteht(soll, { ...steht, visit: [{ n: 5, m: 1 }, T20] }), [], 'another multiplier');
+});
+
 // The first difference of a t20 state while all end exceptions are listed.
 const ersterMitAusnahmen = (soll, seite) => ersterUnterschied(t20, soll, seite, ausgenommeneFelder(t20, ['endeMitOk', 'endeAufnahmeBleibt', 'visitsDoneFrueh'], soll, seite))?.feld ?? null;
 const LAUFEND = { points: [3, 0], fullHits: [0, 0], visitsDone: [0, 0], visit: [D5, D5, D5], turn: 0, over: false, ranking: null, winner: null };

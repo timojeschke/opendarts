@@ -500,6 +500,11 @@ html.vorstart .feld{visibility:hidden;opacity:0}
 .verteilung.doppelt{grid-template-columns:repeat(21,1fr);gap:3px}
 .verteilung.doppelt b{font-size:13px;letter-spacing:0} .verteilung.doppelt span{font-size:13px}
 .verteilung.doppelt i.leer{background:#333}
+@media (max-width:560px){   /* 21 columns on a phone: the percentages stand upright, so that no column pushes the chart out of the view */
+  .verteilung.doppelt{grid-template-columns:repeat(21,minmax(0,1fr));gap:2px}
+  .verteilung.doppelt b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px}
+  .verteilung.doppelt span{font-size:11px;letter-spacing:0}
+}
 .ergebnis .plus,.ergebnis .treffer{background:var(--gruen)} .ergebnis .minus{background:var(--rot)}
 .ergebnis .plus .b-logo,.ergebnis .minus .b-logo,.ergebnis .treffer .b-logo{display:none}
 .ergebnis .band.plus,.ergebnis .band.minus,.ergebnis .band.treffer{padding-top:var(--s3)}

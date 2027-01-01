@@ -8,11 +8,10 @@ const VISIT_DARTS = 3;
 const START_SCORE = 27;
 const BULL = 25;
 const BULL_VALUE = 50;
-const OUT_AT = ['below', 'zero'];
 
 export const RULE_TAGS = [
   'B-01', 'B-01/bull', 'B-02', 'B-02/bull', 'B-03', 'B-04/hit', 'B-04/nohit',
-  'B-05/hit', 'B-05/miss', 'B-06/out', 'B-06/finished', 'B-07', 'B-08',
+  'B-05/hit', 'B-05/miss', 'B-06', 'B-07', 'B-08',
   'B-09', 'B-09/same', 'B-10', 'B-11', 'B-12', 'B-13/winner', 'B-13/single',
   'B-14', 'B-15', 'B-16', 'B-17',
 ];
@@ -34,11 +33,10 @@ function isValidDart(n, m) {
 
 function readOptions(options) {
   if (!options || typeof options !== 'object') throw new Error('options missing');
-  const { players = 1, bull = 1, outAt = 'below' } = options;
+  const { players = 1, bull = 1 } = options;
   if (!Number.isInteger(players) || players < 1 || players > MAX_SEATS) throw new Error('bad players');
   if (bull !== 0 && bull !== 1) throw new Error('bad bull');
-  if (!OUT_AT.includes(outAt)) throw new Error('bad outAt');
-  return { players, bull, outAt };
+  return { players, bull };
 }
 
 function targetsOf(o) {
@@ -48,7 +46,7 @@ function targetsOf(o) {
 
 export const worthOf = (target) => (target === BULL ? BULL_VALUE : 2 * target);
 const isHit = (dart, target) => dart.n === target && dart.m === 2;
-const isClosed = (core, seat) => core.out[seat] || core.finished[seat];
+const isClosed = (core, seat) => core.finished[seat];
 
 function maxScore(o) {
   const sum = targetsOf(o).reduce((total, target) => total + worthOf(target), 0);
@@ -58,19 +56,17 @@ function maxScore(o) {
 function freshBase(o) {
   return {
     score: fill(o.players, START_SCORE), position: fill(o.players, 0),
-    out: fill(o.players, false), finished: fill(o.players, false),
+    finished: fill(o.players, false),
     log: [],   // every dart in throw order: { seat, ziel, n, m }
     turn: 0, round: 1, over: false,
   };
 }
 
-// Seats that are not out first, then higher score, then more settled targets, then lower seat.
+// Higher score first, then lower seat. All lanes are closed when this is asked.
 function rankSeats(core) {
   const seats = core.score.map((_, seat) => seat);
   const order = (a, b) => (
-    Number(core.out[a]) - Number(core.out[b])
-    || core.score[b] - core.score[a]
-    || core.position[b] - core.position[a]
+    core.score[b] - core.score[a]
     || a - b
   );
   return seats.sort(order);
@@ -80,7 +76,7 @@ function publish(o, core) {
   const ranking = core.over ? rankSeats(core) : null;
   const laneOpen = !core.over && !isClosed(core, core.turn);
   return {
-    score: core.score, position: core.position, out: core.out, finished: core.finished,
+    score: core.score, position: core.position, finished: core.finished,
     turn: core.over ? null : core.turn,
     target: laneOpen ? targetsOf(o)[core.position[core.turn]] : null,
     round: core.round, over: core.over, log: core.log,
@@ -90,10 +86,9 @@ function publish(o, core) {
 
 function closeLane(o, core) {
   const seat = core.turn;
-  core.out[seat] = o.outAt === 'zero' ? core.score[seat] <= 0 : core.score[seat] < 0;
-  core.finished[seat] = !core.out[seat] && core.position[seat] === targetsOf(o).length;
+  core.finished[seat] = core.position[seat] === targetsOf(o).length;
   if (!isClosed(core, seat)) return [];
-  const tags = ['B-07', core.out[seat] ? 'B-06/out' : 'B-06/finished'];
+  const tags = ['B-07', 'B-06'];
   if (core.score[seat] === maxScore(o)) tags.push('B-14');
   return tags;
 }
@@ -108,7 +103,7 @@ function settle(o, core, darts, target) {
   const tags = [hits > 0 ? 'B-05/hit' : 'B-05/miss', 'B-02'];
   if (target === BULL) tags.push('B-02/bull');
   tags.push(...closeLane(o, core));
-  if (core.out.every((_, s) => isClosed(core, s))) {
+  if (core.finished.every(Boolean)) {
     core.over = true;
     tags.push('B-11', 'B-12', o.players >= 2 ? 'B-13/winner' : 'B-13/single');
   }
@@ -154,7 +149,7 @@ function throwDart(state, dart) {
 
 // The first seat after the thrower whose lane is open; the thrower itself comes last.
 function nextSeat(core) {
-  const seats = core.out.length;
+  const seats = core.finished.length;
   for (let step = 1; step <= seats; step += 1) {
     const seat = (core.turn + step) % seats;
     if (!isClosed(core, seat)) return { seat, same: seat === core.turn };
@@ -166,7 +161,7 @@ function moveTurn(core) {
   const { seat, same } = nextSeat(core);
   const tags = ['B-09'];
   if (same) tags.push('B-09/same');
-  const seats = core.out.length;
+  const seats = core.finished.length;
   const wraps = seats >= 2 && seat <= core.turn;
   if (wraps) tags.push('B-10');
   return { core: { ...core, turn: seat, round: core.round + (wraps ? 1 : 0) }, tags };

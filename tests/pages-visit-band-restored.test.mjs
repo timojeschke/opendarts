@@ -137,6 +137,10 @@ for (const [page, { darts, winning }] of Object.entries(WINS)) {
     g.T.korrigieren(at, { ...miss });   // corrected back before OK
     g.s.elemente.btnNext.onclick();
     g.s.elemente.btnUndo.onclick();
+    if (page !== 'cricket') {   // the winning dart asks: no visit band with the question, then OK
+      assert.equal(visitShown(g), false);
+      g.s.elemente.btnNext.onclick();
+    }
     assert.ok(g.T.sieger, 'the game is won');
     assert.equal(visitShown(g), false);
   });

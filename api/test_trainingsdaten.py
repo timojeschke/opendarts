@@ -90,7 +90,14 @@ class TdBase(GuestBase):
             db.close()
 
     def consent(self, cookie, enabled=True, version=trainingsdaten.TD_VERSION):
-        return self.req('PUT', '/api/ich/trainingsdaten', {'an': enabled, 'fassung': version}, cookie=cookie)
+        body = {'an': enabled, 'fassung': version, **({'age_confirmed': True} if enabled else {})}
+        return self.req('PUT', '/api/ich/trainingsdaten', body, cookie=cookie)
+
+    def agreed_to_version_1(self, *accounts):
+        db = sqlite3.connect(self.db)
+        db.executemany('INSERT OR REPLACE INTO td_einwilligung(konto, seit, fassung) VALUES(?, 1, 1)', [(a,) for a in accounts])
+        db.commit()
+        db.close()
 
     def record(self, cookie=None, **fields):
         b = {'spiel': 'x01', 'spieler': 'wirt', 'wurf_nr': 2, 'bm': [THROW], 'final': [THROW, THROW], 'korrigiert': False,
@@ -142,6 +149,19 @@ class TestConsent(TdBase):
         st, j, _ = self.consent(self.host, enabled=False, version=0)
         self.assertEqual((st, j['an'], j['seit']), (200, False, None))
 
+    def test_yes_needs_the_confirmed_age_as_boolean_true(self):
+        for given in ({}, {'age_confirmed': False}, {'age_confirmed': None}, {'age_confirmed': 1}, {'age_confirmed': 'true'}):
+            with self.subTest(given=given):
+                body = {'an': True, 'fassung': 2, **given}
+                st, j, _ = self.req('PUT', '/api/ich/trainingsdaten', body, cookie=self.host)
+                self.assertEqual(st, 400, j)
+                self.assertIn('16 Jahre', j['fehler'])
+                self.assertFalse(self.req('GET', '/api/ich/trainingsdaten', cookie=self.host)[1]['an'])
+
+    def test_outdated_version_wins_over_the_missing_age(self):
+        st, j, _ = self.req('PUT', '/api/ich/trainingsdaten', {'an': True, 'fassung': 1}, cookie=self.host)
+        self.assertEqual(st, 409, j)
+
     def test_wrong_version_409(self):
         st, j, _ = self.consent(self.host, version=trainingsdaten.TD_VERSION + 1)
         self.assertEqual(st, 409, j)
@@ -165,7 +185,7 @@ class TestConsent(TdBase):
     def test_old_version_does_not_apply(self):
         self.consent(self.host)
         db = sqlite3.connect(self.db)
-        db.execute('UPDATE td_einwilligung SET fassung=0')
+        db.execute('UPDATE td_einwilligung SET fassung=1')
         db.commit()
         db.close()
         self.assertFalse(self.req('GET', '/api/ich/trainingsdaten', cookie=self.host)[1]['an'])
@@ -173,6 +193,18 @@ class TestConsent(TdBase):
 
 
 class TestRecording(TdBase):
+    def test_consent_of_the_uploader_to_version_1_does_not_count(self):
+        self.agreed_to_version_1('wirt')
+        self.assertEqual(self.record()[0], 403)
+        self.assertEqual(self.files(), [])
+
+    def test_consent_of_the_guest_to_version_1_does_not_count(self):
+        self.connect_guest()
+        self.consent(self.host)
+        self.agreed_to_version_1('lena')
+        self.assertEqual(self.record(spieler='lena')[0], 403)
+        self.assertEqual(self.files(), [])
+
     def test_without_consent_403(self):
         st, j, _ = self.record()
         self.assertEqual(st, 403, j)
@@ -1842,32 +1874,61 @@ class TestDeleteAndExport(TdBase):
             self.assertEqual(open(os.path.join(target_dir, rows[0]['bilder'][0]), 'rb').read(), self.app.trainingsdaten.reencode(JPEG, 0))
             self.assertEqual(len(os.listdir(os.path.join(target_dir, 'bilder'))), 9)
 
-    def test_revocation_without_delete_takes_recordings_out_of_the_export(self):
-        # Profile text promises revocation at any time; that covers throws of the person and images from their board.
-        self.prepare()
-        for account in (self.lena, self.host):
-            with self.subTest('guest' if account == self.lena else 'host'):
-                self.consent(account, enabled=False)
-                with tempfile.TemporaryDirectory() as target_dir:
-                    db = self.app.db()
-                    try:
-                        self.assertEqual(self.app.trainingsdaten.export(db, target_dir), 1)   # the other person's own throw
-                    finally:
-                        db.close()
-                    self.assertEqual(len(os.listdir(os.path.join(target_dir, 'bilder'))), 3)
-                self.consent(account)
-        self.assertEqual(len(self.files()), 9)   # Revocation alone deletes nothing
-
-    def exported_ids_with_an_old_consent_version(self, name):
+    def exported_ids(self):
         db = self.app.db()
         try:
-            db.execute('UPDATE td_einwilligung SET fassung=0 WHERE konto=?', (name,))
             with tempfile.TemporaryDirectory() as target_dir:
                 self.app.trainingsdaten.export(db, target_dir)
                 with open(os.path.join(target_dir, 'labels.jsonl'), encoding='utf-8') as f:
                     return [json.loads(line)['id'] for line in f]
         finally:
             db.close()
+
+    def assert_withdrawal_takes_out_for_good(self, account, remaining):
+        """Withdrawal takes recordings out of the export, a new consent does not bring them back, and no file is deleted."""
+        self.prepare()
+        self.consent(account, enabled=False)
+        self.assertEqual(self.exported_ids(), remaining)
+        self.consent(account)
+        self.assertEqual(self.exported_ids(), remaining)
+        self.assertEqual(len(self.files()), 9)
+
+    def test_withdrawal_of_the_thrower_takes_recordings_out_of_the_export(self):
+        self.assert_withdrawal_takes_out_for_good(self.lena, [1])
+
+    def test_withdrawal_of_the_uploader_takes_recordings_out_of_the_export(self):
+        self.assert_withdrawal_takes_out_for_good(self.host, [3])
+
+    def test_consent_to_the_new_text_does_not_cover_recordings_made_under_the_old_one(self):
+        self.prepare()
+        db = self.app.db()
+        try:
+            db.execute('UPDATE td_einwilligung SET fassung=1')
+        finally:
+            db.close()
+        self.consent(self.host)
+        self.consent(self.lena)
+        self.assertEqual(self.exported_ids(), [])
+
+    def test_log_names_the_consent_version_that_was_given(self):
+        # The withdrawal deletes the row; the log is then the only proof of the text that applied to earlier exports.
+        lines = []
+        with mock.patch.object(api.Handler, 'protokoll', lambda handler, line: lines.append(line)):
+            self.consent(self.host)
+        self.assertTrue(any(f' an fassung={trainingsdaten.TD_VERSION} ' in line for line in lines), lines)
+
+    def test_repeated_consent_keeps_the_recordings_in_the_export(self):
+        self.prepare()
+        self.consent(self.host)
+        self.assertEqual(self.exported_ids(), [1, 2, 3])
+
+    def exported_ids_with_an_old_consent_version(self, name):
+        db = self.app.db()
+        try:
+            db.execute('UPDATE td_einwilligung SET fassung=1 WHERE konto=?', (name,))
+        finally:
+            db.close()
+        return self.exported_ids()
 
     def test_old_consent_version_of_the_thrower_stays_out_of_the_export(self):
         self.prepare()

@@ -33,7 +33,9 @@ except Exception:  # noqa: BLE001
     Image = None
 
 TD_PATH = '/trainingsdaten'
-TD_VERSION = 1                        # Version of the consent text; a new version needs new consent
+# Version of the consent text; a new version needs new consent. Version 2 also means that the box "at least 16, or my parents
+# agree" was ticked (set_consent requires age_confirmed), so no separate column is kept.
+TD_VERSION = 2
 TD_IMAGE_MAX = 1536 * 1024             # per image (decoded) at most 1.5 MB
 TD_IMAGES_MAX = 3                     # Cameras on the board
 TD_SOURCES = ('bm', 'opendarts')      # detection that delivered the throw; the first one is assumed if the field is missing
@@ -344,6 +346,8 @@ class TrainingData:
                 raise F(400, 'Feld fassung ungültig.')
             if version != TD_VERSION:
                 raise F(409, 'Der Einwilligungstext hat sich geändert, bitte die aktuelle Fassung lesen und neu zustimmen.')
+            if b.get('age_confirmed') is not True:
+                raise F(400, 'Bitte bestätige, dass du mindestens 16 Jahre alt bist oder deine Eltern einverstanden sind.')
         db.execute('BEGIN IMMEDIATE')
         h.app.require_account(db, me['name'])   # also for the withdrawal: it must not report success while the consent moved on to the new name
         if enabled:
@@ -353,7 +357,7 @@ class TrainingData:
         else:
             db.execute('DELETE FROM td_einwilligung WHERE konto=?', (me['name'],))
         db.execute('COMMIT')
-        h.protokoll(f"trainingsdaten einwilligung {'an' if enabled else 'aus'} konto={h.app.account_hash(me['name'])}")
+        h.protokoll(f"trainingsdaten einwilligung {f'an fassung={TD_VERSION}' if enabled else 'aus'} konto={h.app.account_hash(me['name'])}")
         return self.status(db, me)
 
     def delete(self, h, db, me):
@@ -590,9 +594,10 @@ class TrainingData:
         os.chmod(fd, TD_FILE_MODE)
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
             # Only with valid consent of the thrower and of the uploader: whoever revokes without deleting must not enter training any more,
-            # neither with own throws nor with images from the own board.
-            for z in db.execute('SELECT a.* FROM td_aufnahmen a JOIN td_einwilligung e ON e.konto = a.spieler AND e.fassung = ? '
-                                'JOIN td_einwilligung u ON u.konto = a.konto AND u.fassung = ? ORDER BY a.id', (TD_VERSION, TD_VERSION)):
+            # neither with own throws nor with images from the own board. A consent covers only recordings made since it was given: an older
+            # one was made under another text, or before a withdrawal.
+            for z in db.execute('SELECT a.* FROM td_aufnahmen a JOIN td_einwilligung e ON e.konto = a.spieler AND e.fassung = ? AND a.zeit >= e.seit '
+                                'JOIN td_einwilligung u ON u.konto = a.konto AND u.fassung = ? AND a.zeit >= u.seit ORDER BY a.id', (TD_VERSION, TD_VERSION)):
                 images = []
                 for camera in range(1, TD_IMAGES_MAX + 1):
                     source = os.path.join(base, self.rel_path(z['zeit'], z['id'], camera))

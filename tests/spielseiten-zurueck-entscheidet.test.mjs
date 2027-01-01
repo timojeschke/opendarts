@@ -49,6 +49,10 @@ for (const [page, bau] of Object.entries(BAUER)) {
       s.klick('btnNext');
       assert.ok(!entschieden(), 'the finish is gone after the second correction');
       s.klick('btnUndo');
+      if (page !== 'cricket') {   // the winning dart of a player asks before it decides
+        assert.ok(!entschieden(), 'BACK brings the question back');
+        s.klick('btnNext');
+      }
       assert.ok(entschieden(), 'BACK to the finishing correction decides the game');
       assert.equal(wuerfe(T), wuerfeVorher, 'no dart was added, none lost');
       assert.equal(T.G.aufnahme.length, k);

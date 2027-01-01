@@ -107,6 +107,9 @@ test('atc: a correction that finishes the game: the later darts do not count and
   assert.equal(T.G.aufnahme.length, 3, 'the two later darts stay in the visit until OK');
   assert.equal(T.runde[0].s.darts, dartsVorher + 1);
   assert.equal(wuerfe(T), wuerfeVorher + 1, 'the throw list holds the finishing dart only');
+  s.klick('btnNext');   // OK of the correction
+  assert.equal(T.sieger, null, 'the winning dart asks');
+  assert.equal(T.G.aufnahme.length, 3, 'the later darts stay until the game is decided');
   s.klick('btnNext');
   assert.ok(T.sieger, 'OK ends the game');
   assert.equal(T.G.aufnahme.length, 1);
@@ -130,12 +133,14 @@ test('atc: a correction that takes the finish away lets the visit go on with its
   T.runde[0].s.pos = letzte;
   const ziel = { n: T.GS.folge[letzte], m: T.GS.folge[letzte] === 25 ? 2 : 1, x: 0, y: 0 };
   wirf(T, { n: 0, m: 0 }, ziel);
+  s.klick('btnNext');   // OK
   assert.ok(T.sieger, 'the second dart finished');
   const frei = start('atc');
   frei.T.runde[0].s.pos = letzte;
   wirf(frei.T, { n: 0, m: 0 }, { n: 0, m: 0 });
   frei.T.korrigieren(1, ziel);
-  frei.s.klick('btnNext');
+  frei.s.klick('btnNext');   // OK of the correction
+  frei.s.klick('btnNext');   // OK of the winning dart
   assert.ok(frei.T.sieger, 'the corrected second dart finishes');
   assert.equal(frei.T.G.aufnahme.length, 2);
 });
@@ -179,6 +184,8 @@ test('killer: a correction that wins the game for another seat: the third dart d
   wirf(T, { n: 0, m: 0 }, { n: 0, m: 0 }, { n: 0, m: 0 });
   T.korrigieren(1, { n: 17, m: 1, x: 0, y: 0 });
   assert.equal(T.G.aufnahme.length, 3, 'the third dart stays until OK');
+  s.klick('btnNext');   // OK of the correction
+  assert.equal(T.sieger, null, 'the winning dart asks');
   s.klick('btnNext');
   assert.ok(T.sieger, 'only the bot is left');
   assert.equal(T.G.aufnahme.length, 2, 'OK drops the third dart');
@@ -251,6 +258,8 @@ test('atc: BACK that brings a finishing correction back decides the game as OK w
   s.klick('btnNext');
   assert.equal(T.sieger, null, 'the finish is gone after the second correction');
   s.klick('btnUndo');
+  assert.equal(T.sieger, null, 'back to the finishing correction: the question is asked');
+  s.klick('btnNext');
   assert.ok(T.sieger, 'back to the finishing correction: the game is won');
   assert.equal(T.G.aufnahme.length, 1, 'the darts that did not count left the visit');
 });

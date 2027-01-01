@@ -65,3 +65,30 @@
 @media (max-width:560px) and (min-height:521px),(max-width:560px) and (max-aspect-ratio:4/5){
   body.b-stat .links>.werte .wert{min-height:44px;align-items:center}
 }
+/* Small phones, board first: the card keeps name, remainder or target and the three darts, so the board takes the full width.
+   Everything else stays behind the third tab, where the card looks as on larger phones. Only where the tabs exist. */
+@media (max-width:560px) and (min-height:521px) and (max-height:800px),(max-width:560px) and (max-aspect-ratio:4/5) and (max-height:800px){
+  body .kopfleiste{height:52px}
+  body .logo{width:40px;height:40px}
+  body main.feld{gap:4px;padding:4px}
+  body main.feld .leiste,body main.feld .b-tabs{margin:0 8px}
+  body main.feld .leiste button{min-height:48px}
+  body:not(.b-stat) main.feld .tafel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;clip-path:none;margin:0 8px}
+  body:not(.b-stat) main.feld .tafel .oben{grid-column:1;grid-row:1;padding:0 8px 0 22px}
+  body:not(.b-stat) main.feld .tafel .stand{grid-column:2;grid-row:1;align-items:center;padding:0 12px 0 0}
+  body:not(.b-stat) main.feld .tafel .wuerfe{grid-column:1 / -1;grid-row:2;padding-left:10px}   /* the red stripe of the card lies on the first box otherwise */
+  body:not(.b-stat) main.feld .tafel :is(.unter,.kennzahlen,.naechster,.weg,.atc-leiste,.tafel-stand),
+  body:not(.b-stat) main.feld .tafel #pfeile,   /* by id: baseball and shanghai give the dart row a class of their own */
+  body:not(.b-stat) main.feld .tafel .stand :is(.ziel,.k-zahl){display:none}
+  body:not(.b-stat) main.feld .tafel .oben>div:first-child{min-width:0}
+  body:not(.b-stat) main.feld .name{font-size:22px;overflow-wrap:anywhere}   /* the longest name takes two lines instead of running under the remainder */
+  body:not(.b-stat) main.feld .tafel .stand .rest{font-size:44px;line-height:1}
+  body:not(.b-stat) main.feld .tafel .wuerfe .wurf{height:40px}
+  body:not(.b-stat) main.feld .tafel .wuerfe .wurf:not(.korr) b{font-size:min(32px,29cqw)}
+  body:not(.b-stat) main.feld .tafel .wuerfe .wurf:not(.korr){column-gap:4px}
+  body:not(.b-stat) main.feld .tafel .wuerfe .wurf:not(.korr) small{font-size:min(14px,13cqw);letter-spacing:0}
+}
+/* Very short phones: the tabs give the board four more pixels; 44 px stays a full tap target */
+@media (max-width:560px) and (min-height:521px) and (max-height:700px){
+  body main.feld .b-tabs button{min-height:44px}
+}

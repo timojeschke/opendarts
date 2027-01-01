@@ -2,6 +2,8 @@
 /* OpenDarts: account, profile and storage on the server.
    Own login (cookie darts_sitzung, set by /api/login). If the session expires, the page shows
    a notice band with a link to the login, but never redirects in the middle of a game.
+   If the server answers with an error (5xx), game pages say so with a band at the top; any other answer takes it down again.
+   The same kind of request is not reported twice in a tab until that kind has been answered again.
    Without a server (file://, start menu copy, offline) everything stays silently local, nothing breaks.
    Finished games first land in a queue in the browser and are sent
    as soon as the server is reachable and the session is valid. Sending twice is harmless (UUID). */
@@ -35,6 +37,8 @@
     if (opt && opt.keepalive) init.keepalive = true;
     if (opt && opt.signal) init.signal = opt.signal;
     let r; try { r = await fetch(BASIS + pfad, init) } catch (e) { throw new ApiFehler(0, 'netz') }
+    const weg = methode + ' ' + pfad.split(/[/?]/)[0];   // the kind of request without names, ids and query
+    if (r.status >= 500) serverAusfall(weg); else serverZurueck(weg);
     // Expired session of the login proxy: 401 (API) or redirect to the login
     // opt.eigene401: the API also reports "wrong code" with 401 (e.g. gast/annehmen); that is not a logout and keeps the API's text
     if (r.type === 'opaqueredirect' || r.status === 302 || (r.status === 401 && !(opt && opt.eigene401))) { setzeStatus('abgemeldet'); throw new ApiFehler(401, 'abgemeldet') }
@@ -367,11 +371,16 @@
   // One band at a time. A lost game replaces the login notice, never the other way round.
   function band(text, anmeldeLink) {
     const st = document.createElement('style'); st.textContent =
-      '#kontoBand{position:fixed;left:50%;width:max-content;bottom:18px;z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 32px);padding:10px 14px 10px 20px;background:var(--rot,#e3242b);color:#fff;'
+      '#kontoBand{position:fixed;left:50%;width:max-content;bottom:18px;z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 32px);padding:8px 14px 8px 20px;background:var(--rot,#e3242b);color:#fff;'
       + 'font-family:var(--zahl,"Barlow Condensed",Impact,sans-serif);font-size:19px;letter-spacing:2px;box-shadow:0 10px 30px rgba(0,0,0,.5);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}'
-      + '#kontoBand a{display:inline-flex;align-items:center;min-height:40px;color:#fff;border:2px solid #fff;padding:4px 14px;text-decoration:none;white-space:nowrap}@media (hover:hover) and (pointer:fine){#kontoBand a:hover{background:#fff;color:var(--rot,#e3242b)}}'
-      + '#kontoBand button{background:none;border:0;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;min-width:40px;min-height:40px}'
-      + '@media (max-width:520px){#kontoBand{font-size:16px;gap:10px;bottom:10px}}';
+      + '#kontoBand a{display:inline-flex;align-items:center;min-height:44px;color:#fff;border:2px solid #fff;padding:4px 14px;text-decoration:none;white-space:nowrap}@media (hover:hover) and (pointer:fine){#kontoBand a:hover{background:#fff;color:var(--rot,#e3242b)}}'
+      + '#kontoBand button{background:none;border:0;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;min-width:44px;min-height:44px}'
+      + '@media (max-width:520px){#kontoBand{font-size:16px;gap:10px;bottom:10px}}'
+      // Message about the server: at the top and above dialogs, but only its close button takes taps, so what lies under it keeps working.
+      // Page and dialog buttons sit in both top corners, so here the close button leads the band and the band keeps off the left one
+      + '#kontoBand[data-ueber-dialog]{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-width:calc(100vw - 144px);padding:8px 20px 8px 14px;pointer-events:none}'
+      + '#kontoBand[data-ueber-dialog] button{order:-1;pointer-events:auto}'
+      + '@media (max-width:520px){#kontoBand[data-ueber-dialog]{left:56px;right:8px;margin:0 auto;transform:none;max-width:calc(100vw - 64px);padding-left:10px}}';
     document.head.appendChild(st);
     const b = document.createElement('div'); b.id = 'kontoBand'; b.setAttribute('role', 'status');
     const t = document.createElement('span'); t.textContent = text; b.appendChild(t);
@@ -379,16 +388,41 @@
     const zu = document.createElement('button'); zu.type = 'button'; zu.textContent = '×'; zu.setAttribute('aria-label', Sprache.t('Hinweis schließen'));
     zu.onclick = () => b.remove(); b.appendChild(zu);
     b.anmeldung = anmeldeLink;
-    (document.body || document.documentElement).appendChild(b) }
+    if (!anmeldeLink) b.setAttribute('data-ueber-dialog', '');
+    (document.body || document.documentElement).appendChild(b);
+    return b }
+  function mitWartenden(titel) {
+    const n = offen();
+    return titel + (n ? ' · ' + (n === 1 ? Sprache.t('{n} SPIEL WARTET', { n }) : Sprache.t('{n} SPIELE WARTEN', { n })) : '') }
   function bandZeigen() {
     if (!AKTIV || document.getElementById('kontoBand') || /\/login(\.html)?$/.test(location.pathname)) return;
-    const n = offen();
-    band(Sprache.t('NICHT ANGEMELDET') + (n ? ' · ' + (n === 1 ? Sprache.t('{n} SPIEL WARTET', { n }) : Sprache.t('{n} SPIELE WARTEN', { n })) : ''), true) }
+    band(mitWartenden(Sprache.t('NICHT ANGEMELDET')), true) }
   function bandHinweis(text) {
     const alt = document.getElementById('kontoBand'); if (alt) alt.remove();
     band(text, false) }
   function bandWeg() { const b = document.getElementById('kontoBand'); if (b && b.anmeldung) b.remove() }
   hoerer.add(s => { if (s === 'abgemeldet') bandZeigen(); else if (s === 'online') bandWeg() });
+
+  // Server errors on game pages (menu and account pages show their own messages). No network is not reported: local play goes on.
+  // Any answer below 500 takes the notice down: the server is there. The marks in sessionStorage keep this tab quiet about a kind of request
+  // until that kind is answered again, so one broken endpoint is not reported after every answer of the others.
+  const AUSFALL_KEY = 'tjkonto.ausfall';
+  let gemerkteWege = [], ausfallBand = null;   // gemerkteWege also holds the marks when storage is blocked
+  function markierteWege() {
+    try { const v = JSON.parse(sessionStorage.getItem(AUSFALL_KEY)); if (Array.isArray(v)) return v } catch (e) {}
+    return gemerkteWege }
+  function merkeWege(wege) {
+    gemerkteWege = wege;
+    try { if (wege.length) sessionStorage.setItem(AUSFALL_KEY, JSON.stringify(wege)); else sessionStorage.removeItem(AUSFALL_KEY) } catch (e) {} }
+  function serverAusfall(weg) {
+    const wege = markierteWege();
+    if (NEULADEN_SICHER.test(location.pathname) || document.getElementById('kontoBand') || wege.includes(weg)) return;
+    merkeWege([...wege, weg]);
+    ausfallBand = band(mitWartenden(Sprache.t('SERVER NICHT ERREICHBAR')), false) }
+  function serverZurueck(weg) {
+    const wege = markierteWege();
+    if (wege.includes(weg)) merkeWege(wege.filter(w => w !== weg));
+    if (ausfallBand) { ausfallBand.remove(); ausfallBand = null } }
 
   // ---------- Remember the last settings of a game (locally and in the account) ----------
   // obj is the settings object of the game. Device values (camera, board address, volume) are left out.
@@ -491,8 +525,9 @@
 
   // ---------- Report game to the account ----------
   // o: { spiel, modus, einstellungen, start, schluessel, runde, key(p), wuerfe, wer, aufnahmen ('ia' | Array | Funktion(ab)),
-  //      punkte, doppel, ergebnis(p, i, ws), gesamt, ohneWuerfe }
-  // If statistikZeigen is called several times, only new throws go out as a continuation.
+  //      punkte, doppel, ergebnis(p, i, ws), gesamt, ohneWuerfe, entschieden }
+  // If statistikZeigen is called several times, only new throws go out as a continuation. A page calls with entschieden when
+  // the game is decided: that report goes out once, also without new throws if an earlier one had already sent them all.
   const WERT = w => w.n === 25 ? (w.m === 2 ? 50 : 25) : (+w.n || 0) * (+w.m || 0);
   const zahl = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : null };
   const doppelChance = r => r === 50 || (r >= 2 && r <= 40 && r % 2 === 0);
@@ -502,14 +537,24 @@
   const gemeldetSchluessel = (spiel, schluessel) => 'tjkonto.gesendet.' + spiel + '.' + (schluessel || 0);
   const gemeldet = (spiel, schluessel) => { try { const v = sessionStorage.getItem(gemeldetSchluessel(spiel, schluessel)); return v == null ? null : +v || 0 } catch (e) { return null } };
   const gemeldetSetzen = (spiel, schluessel, n) => { try { sessionStorage.setItem(gemeldetSchluessel(spiel, schluessel), String(Math.max(0, +n || 0))) } catch (e) {} };
+  // What this page has reported, also while storage is blocked
+  const gemeldetHier = new Map();
+  const merkerLesen = k => { try { const v = sessionStorage.getItem(k); if (v != null) return v } catch (e) {} return gemeldetHier.has(k) ? gemeldetHier.get(k) : null };
+  const merkerSetzen = (k, v) => { gemeldetHier.set(k, v); try { sessionStorage.setItem(k, v) } catch (e) {} };
+  // set while siegMeldung asks a page for the record of a report it cannot send yet
+  let halten = null;
   function melde(o) {
     try {
       if (!o || !o.spiel) return null;
       const runde = (o.runde || []).slice(0, 8); if (!runde.length) return null;
       const key = o.key || (p => p.name), wer = o.wer || 'wer', idx = new Map(runde.map((p, i) => [key(p), i]));
-      const schl = gemeldetSchluessel(o.spiel, o.schluessel); let ab = 0, schon = false; try { const v = sessionStorage.getItem(schl); schon = v != null; ab = +v || 0 } catch (e) {}
-      const alle = o.wuerfe || [], neu = alle.slice(ab);
-      if (!neu.length && (schon || !o.ohneWuerfe)) return null;
+      const schl = gemeldetSchluessel(o.spiel, o.schluessel), v = merkerLesen(schl), schon = v != null, ab = +v || 0;
+      const doneMark = schl + '.ende';
+      // a preview (?demo=) decides no game
+      const vorschau = /[?&]demo=/.test(String(location.search || ''));
+      if (o.entschieden && (merkerLesen(doneMark) != null || vorschau)) return null;
+      const alle = o.wuerfe || [], neu = alle.slice(ab), nachtrag = !!o.entschieden && schon;
+      if (!neu.length && !nachtrag && (schon || !o.ohneWuerfe)) return null;
       const wuerfe = [], quelle = []; neu.forEach(w => { const i = idx.get(w[wer]); if (i == null) return; let n = +w.n || 0, m = +w.m || 0;
         if (!(n === 0 || n === 25 || (n >= 1 && n <= 20))) return; if (n === 0) m = 0; if (n === 25 && m > 2) m = 2; if (n > 0 && !m) m = 1;
         const x = zahl(w.x, -250, 250), y = zahl(w.y, -250, 250);
@@ -539,8 +584,29 @@
       const d = datensatz({ ...(o.id ? { id: String(o.id) } : {}), spiel: o.spiel, modus: String(o.modus || '').slice(0, 60), start: o.start, ende: Date.now(), spieler, wuerfe, aufnahmen, ergebnis: sauber(o.gesamt || {}) });
       if (!d.spieler.some(s => s.konto)) { const ich = ichZwischen(), m = d.spieler.filter(s => !s.bot); if (ich && ich.konto && m.length === 1 && istEigen(m[0].name)) m[0].konto = ich.konto }
       if (o.einstellungen) { const e = {}; Object.entries(o.einstellungen).forEach(([k, v]) => { if (!GERAET.includes(k) && v !== null && typeof v !== 'object' && typeof v !== 'function') e[k] = v }); d.einstellungen = e }
-      try { sessionStorage.setItem(schl, String(alle.length)) } catch (e) {}
+      if (halten) { if (!vorschau) halten({ d, schl, n: String(alle.length) }); return null }
+      merkerSetzen(schl, String(alle.length));
+      if (o.entschieden) merkerSetzen(doneMark, '1');
       return spielSenden(d) } catch (e) { return null } }
+
+  // ---------- A game whose winning dart still waits for OK ----------
+  // It is not reported while its end is open: a game is reported once, and the win would be missing from it. Opening the
+  // statistics only owes the report: the record is built then, with the settings the game was played with, and kept on the
+  // device, so a closed tab does not lose it. The decision reports the game by itself; a game given up with the report still
+  // owed goes out - as unfinished - when a new game starts or the page is left without keeping the stored game.
+  function siegMeldung(spiel, endeOffen, melden) {
+    const OFFEN = 'tjkonto.gesendet.' + spiel + '.offen';
+    let hier = null, beimVerlassen = false;   // hier: the owed record while storage is blocked
+    const vormerken = () => { halten = x => { hier = x; schreib(OFFEN, x) }; try { melden() } finally { halten = null } };
+    const verwerfen = () => { hier = null; try { localStorage.removeItem(OFFEN) } catch (e) {} };
+    const nachholen = () => { const x = lies(OFFEN, hier); if (!x) return false; verwerfen(); merkerSetzen(x.schl, x.n); spielSenden(x.d); return true };
+    window.addEventListener('pagehide', () => {
+      let gespeichert = null; try { gespeichert = localStorage.getItem('od-spiel-v1-' + spiel) } catch (e) {}
+      if (!gespeichert && nachholen()) beimVerlassen = true });
+    // back from the page cache after the game was given up: the page must not decide and report it a second time
+    window.addEventListener('pageshow', e => { if (e.persisted && beimVerlassen) location.reload() });
+    return { nachholen, entschieden() { verwerfen(); melden(true) },
+      statistik() { if (endeOffen()) return vormerken(); verwerfen(); melden() } } }
 
   // ---------- Reading for the profile page ----------
   const spiele = p => anfrage('GET', 'spiele' + qs(p));
@@ -604,7 +670,7 @@
   window.Konto = { aktiv: AKTIV, ich, ichFehler: () => ichFehlerCode, ichZwischen, konten, anmelden, abmelden, kontoLoeschen, passwortAendern, benutzernameAendern, einladungAnnehmen, einladungPruefen, captchaLoesen, captchaNeu, captchaVorbereiten, registrieren, registrierungBestaetigen, passwortVergessen, passwortNeu, koppelcode, koppeln, geraete, geraetAbmelden, sicheresZiel, loginLink, verwaltung, gast, gastProfil, bandZeigen, zuordnung, zuordnen, kontoFuer, startName, istEigen, startSpieler,
     einstellungenLaden, einstellungenSpeichern, profil, profilSpeichern,
     meinProfil, meinProfilSpeichern, kontoProfil, abzeichen, bildHochladen, bildLoeschen, bildZuschneiden, freunde, avatar, initialen,
-    spielSenden, spielEnde, datensatz, spracheSpeichern: code => sprachePut(code, true), senden, offen, melde, gemeldet, gemeldetSetzen, einstellungenAnbinden, abstandMm, doppelZiel, doppelBilanz, statDoppelAbstand, statKacheln, tempoFrei, tempoWurf, tempoBilanz,
+    spielSenden, spielEnde, datensatz, spracheSpeichern: code => sprachePut(code, true), senden, offen, melde, siegMeldung, gemeldet, gemeldetSetzen, einstellungenAnbinden, abstandMm, doppelZiel, doppelBilanz, statDoppelAbstand, statKacheln, tempoFrei, tempoWurf, tempoBilanz,
     spiele, spielDetail, teilnahmeEntfernen, statistik, wuerfe, BAENDER, baender,
     get status() { return status }, beiStatus(f) { hoerer.add(f); return () => hoerer.delete(f) }, uuid, _anfrage: anfrage };
 })();

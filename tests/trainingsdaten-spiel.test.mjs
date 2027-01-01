@@ -32,7 +32,7 @@ async function start({ an = true, post = 201, gast = false, bot = false, fremd =
     const u = String(url), m = init.method || 'GET';
     if (u.includes('/api/img/cams/')) { log.bilder.push(u); return bild(); }
     if (u.endsWith('/api/ich')) return antwort(200, { konto: 'tom', anzeigename: 'Tom' });
-    if (u.endsWith('/api/ich/trainingsdaten')) { log.gets.push(u); return antwort(200, { an, seit: 1, fassung: 1, anzahl: 0 }); }
+    if (u.endsWith('/api/ich/trainingsdaten')) { log.gets.push(u); return antwort(200, { an, seit: 1, fassung: 2, anzahl: 0 }); }
     if (u.endsWith('/api/trainingsdaten') && m === 'POST') {
       log.posts.push(JSON.parse(init.body));
       if (typeof post === 'function') return post(log.posts.length);

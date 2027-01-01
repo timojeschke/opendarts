@@ -296,7 +296,8 @@ function verliere(x,n,ev,von){ const vorher=x.leben; x.leben=Math.max(0,x.leben-
 // Save the state before the visit; correction and back replay the visit
 function stand(){ return JSON.stringify(runde.map(p=>({ leben:p.leben, killer:p.killer, treffer:p.treffer, raus:p.raus, st:p.st }))) }
 // Filled-in visit (takeout with 1-2 recognised darts): LETZTE keeps it after the visit end so that ZURÜCK undoes the filled-in MISS as in x01. Applies only to the immediately preceding, automatically filled visit.
-let LETZTE=null, FUELL=null;
+// SIEGWARTET: the winning dart of a player waits for OK (title of its band), the game is not decided yet
+let LETZTE=null, FUELL=null, SIEGWARTET=false, BESTAETIGT=false;
 function letzteOeffnen(){ const l=LETZTE; LETZTE=null; botStopp(); G=l.g; VOR=l.vor; dranIdx=l.idx; AUFNAHMEN=l.aufn; nameWechsel() }
 function abspielen(){ if(VOR) JSON.parse(VOR).forEach((x,i)=>Object.assign(runde[i],x)); const p=P(); G.ev=[];
   const n=G.aufnahme.length; G.wirksam=n;
@@ -309,7 +310,7 @@ function rueckNehmen(){ const v=G.rueck&&G.rueck.pop(); if(!v){ G.aufnahme.pop()
   TW.splice(TW.length-G.aufnahme.length,G.aufnahme.length,...v); G.aufnahme.splice(0,G.aufnahme.length,...v) }
 
 // ---------- Throws ----------
-function dart(f,vonBot){ if(korrOffen) return; if(!spielLaeuft||wurfSperre()) return;
+function dart(f,vonBot){ if(korrOffen) return; if(!spielLaeuft||wurfSperre()) return; if(SIEGWARTET) return G.aufnahme.length?undefined:aufnahmeEnde();
   if((botLaeuft||P().bot)&&!vonBot) return; if(gesperrt) return; if(AUSLOS) return auslosDart(f,vonBot); korrAus();
   if(G.aufnahme.length>=3){ if(vonBot) return; aufnahmeEnde(); if(!P()||P().bot) return }
   if(!G.aufnahme.length) VOR=stand();
@@ -320,12 +321,12 @@ function dart(f,vonBot){ if(korrOffen) return; if(!spielLaeuft||wurfSperre()) re
   if(pruefeSieg()) return;
   if(p.raus&&!vonBot){ gesperrt=true; rausTimer=setTimeout(()=>{ gesperrt=false; aufnahmeEnde() },SCHNELL?60:1400); return }
   if(G.aufnahme.length===3&&!vonBot){ if(ms) aufnBandNach(ms); else aufnBand() } }
-function korrigieren(i,f){ if(AUSLOS) return auslosKorr(i,f); korrIdx=-1; if(!G.aufnahme[i]||botLaeuft||sieger||gesperrt) return;
+function korrigieren(i,f){ if(AUSLOS) return auslosKorr(i,f); korrIdx=-1; if(!G.aufnahme[i]||botLaeuft||sieger||gesperrt) return; SIEGWARTET=false;
   if(f.x===undefined){ const[x,y]=mmAusFeld(f); f.x=x; f.y=y } rueckMerken(); if(G.aufnahme[i]) delete G.aufnahme[i].tempo; f.wer=G.aufnahme[i].wer; TW[TW.length-G.aufnahme.length+i]=f; G.aufnahme[i]=f; neuerDart=i; meldungWeg();
   abspielen(); korrStart(()=>{ const ms=ereignisse(G.ev[i]||[]); if(pruefeSieg()) return;
     if(P().raus){ gesperrt=true; rausTimer=setTimeout(()=>{ gesperrt=false; aufnahmeEnde() },SCHNELL?60:1400); return }
     if(G.aufnahme.length===3&&ms) aufnBandNach(ms); else if(G.aufnahme.length===3&&!(G.ev[i]||[]).length) aufnBand() }) }  // Band with OK also after a correction, otherwise the next tap went into the new visit as a dart
-function zurueck(){ if(AUSLOS) return auslosZurueck(); if(!G.aufnahme.length&&LETZTE&&spielLaeuft&&!sieger&&!gesperrt) letzteOeffnen(); if(!G.aufnahme.length||sieger||gesperrt) return; korrZurueck(); clearTimeout(korrBandTimer); korrBandTimer=0; meldungWeg(); rueckNehmen(); abspielen(); if(!korrOffen&&!pruefeSieg()&&P().raus){ gesperrt=true; rausTimer=setTimeout(()=>{ gesperrt=false; aufnahmeEnde() },SCHNELL?60:1400) }   // a correction that ended the visit comes back through undo: decide it as OK would
+function zurueck(){ if(AUSLOS) return auslosZurueck(); if(!G.aufnahme.length&&LETZTE&&spielLaeuft&&!sieger&&!gesperrt) letzteOeffnen(); if(!G.aufnahme.length||sieger||gesperrt) return; SIEGWARTET=false; korrZurueck(); clearTimeout(korrBandTimer); korrBandTimer=0; meldungWeg(); rueckNehmen(); abspielen(); if(!korrOffen&&!pruefeSieg()&&P().raus){ gesperrt=true; rausTimer=setTimeout(()=>{ gesperrt=false; aufnahmeEnde() },SCHNELL?60:1400) }   // a correction that ended the visit comes back through undo: decide it as OK would
   zeigen(); botAnhalten(); aufnBandNachholen() }
 // Bot halt: after UNDO or a correction in a bot turn the bot stops and waits until the player presses OK (band, OK button, Enter).
 let botHalt=false;
@@ -334,9 +335,9 @@ function botAnhalten(){ botHalt=false; if(!spielLaeuft||sieger||AUSLOS||!P()||!P
 function botWeiter(){ if(korrOffen) return korrOk(); botHalt=false; meldungWeg(); botZug() }
 // The statistics and the start window take the band down; it is shown again on the way back
 let bandDart=null;   // third dart of the visit whose band was shown
-function aufnBandOffen(){ return !korrOffen&&!gesperrt&&G.aufnahme[2]===bandDart&&!P().bot }
+function aufnBandOffen(){ return !korrOffen&&!gesperrt&&!SIEGWARTET&&G.aufnahme[2]===bandDart&&!P().bot }
 // Three darts of a player lie open without their band (reload, BACK): show it, without a second call
-function aufnBandNachholen(){ if(G.aufnahme.length===3&&!P().bot&&!korrOffen&&!gesperrt) aufnBand() }
+function aufnBandNachholen(){ if(G.aufnahme.length===3&&!P().bot&&!korrOffen&&!SIEGWARTET&&!gesperrt) aufnBand() }
 let bandTimer=0;
 // A hit with the third dart shows its own band first; the visit band follows when that one is done
 function aufnBandNach(ms){ if(P().bot) return; bandDart=G.aufnahme[2]; clearTimeout(bandTimer); bandTimer=setTimeout(()=>{ if(aufnBandOffen()&&!wurfSperre()) aufnBand() },ms) }
@@ -344,7 +345,7 @@ function aufnBand(){ clearTimeout(bandTimer); bandDart=G.aufnahme[2]; const p=P(
   meldung('aufn',`<span>${t?Sprache.t('{n} TREFFER',{n:t}):Sprache.t('KEIN TREFFER')}</span>`,`${esc(p.name).toUpperCase()}  ·  ${kameraAktiv()&&kamWuerfe>0?Sprache.t('PFEILE ZIEHEN'):Sprache.t('TIPPEN ODER ENTER')}`,0);
   const e=$('erg'); e.classList.remove('haelt'); e.classList.add('leicht') }
 // Finish the visit, the next living player is up
-function aufnahmeEnde(){ if(AUSLOS) return auslosWeiter(); if(sieger) return; if(!G.aufnahme.length&&!(P()&&P().raus)) return; korrAus(); meldungWeg(); tdEnde(P(),G.aufnahme); kuerzen();
+function aufnahmeEnde(){ if(AUSLOS) return auslosWeiter(); if(sieger) return; if(SIEGWARTET) return siegBestaetigen(); if(!G.aufnahme.length&&!(P()&&P().raus)) return; korrAus(); meldungWeg(); tdEnde(P(),G.aufnahme); kuerzen();
   LETZTE=FUELL===G?{ g:G, vor:VOR, idx:dranIdx, aufn:AUFNAHMEN }:null; AUFNAHMEN++; G={ aufnahme:[], ev:[] }; VOR=null; naechster() }
 function naechster(){ const q=folgender(); if(!q) return; dranIdx=runde.indexOf(q); zeigen(); nameWechsel(); sage(`${q.name} to throw`); if(q.bot) botZug() }
 function ereignisse(ev){ if(!ev||!ev.length) return; const e=ev.find(x=>x.art==='raus')||ev.find(x=>x.art==='killer')||ev[0], n=esc(e.wer.name).toUpperCase(), ms=SCHNELL?200:e.art==='killer'?1700:e.art==='treffer'?1500:1800;
@@ -353,14 +354,33 @@ function ereignisse(ev){ if(!ev||!ev.length) return; const e=ev.find(x=>x.art===
   else { meldung('nein','<span>'+Sprache.t('Raus.')+'</span>',n,ms); sage(`${e.wer.name} is out!`) }
   return ms }
 // The statistics and the start window take the band down: it is kept, to be shown again on the way back
-let endeBand=null, siegTimer=null, rausTimer=null;
+let endeBand=null, siegTimer=null, siegRuf=null, rausTimer=null;
 // a new or restored game must not be reached by what the old one still has waiting
-function alteTimerAus(){ clearTimeout(siegTimer); clearTimeout(rausTimer) }
-function pruefeSieg(){ if(sieger) return true; if(lebende().length!==1) return false; tdSieg(); kuerzen(); sieger=lebende()[0]; gesperrt=true; botStopp(); zielfelder([]);
+function alteTimerAus(){ siegRuf=null; clearTimeout(siegTimer); clearTimeout(rausTimer) }
+// Winning dart: green band with KORRIGIEREN and OK; the game is decided by OK, the takeout or the next input that ends the visit
+function siegBand(titel,darts){
+  const hinweis=kameraAktiv()&&kamWuerfe>0?Sprache.t('PFEILE ZIEHEN ODER OK'):Sprache.t('OK ZUM WEITERMACHEN');
+  meldung('ok',`<span>${titel}</span>`,(darts==null?'':Sprache.t('{n} DARTS',{n:darts})+'  ·  ')+hinweis,0);   // nosemgrep: javascript.lang.security.html-in-template-string -- translated words, numbers and escaped names only
+  $('ergBand').insertAdjacentHTML('beforeend','<div class="frage"><button type="button" id="fKorr">'+Sprache.t('KORRIGIEREN')+'</button><button type="button" id="fWeiter" class="ja">OK</button></div>') }   // nosemgrep: javascript.browser.security.insecure-document-method -- translated words only
+// Open the winning dart for another field (darts behind it do not count); after a closed visit (filled by the takeout) BACK reopens it
+function siegKorrigieren(){ meldungWeg(); const i=Math.min(G.wirksam??3,G.aufnahme.length)-1; if(i<0) return zurueck(); korrIdx=i; document.body.classList.add('korrektur'); zeigen() }
+// The end a player's input has brought about waits for OK/Enter/takeout; a bot needs none
+function siegHalten(titel){ SIEGWARTET=titel; zeigen(); siegBand(titel,runde.reduce((a,p)=>a+p.st.darts,0)) }
+function siegBestaetigen(){ SIEGWARTET=false; meldungWeg(); BESTAETIGT=true; pruefeSieg(); BESTAETIGT=false }
+// The game stands at its end but is not decided: the winning dart waits for OK, or its correction is still open
+function endeOffen(){ return !sieger&&lebende().length===1 }
+// Closes the dart choice without a change; an open question comes back
+function siegFrageErneut(){ korrWahlAus(); zeigen(); if(SIEGWARTET) siegHalten(SIEGWARTET) }
+// A takeout while a dart of the open question is chosen for correction counts nothing: it asks again
+function frageStattZiehen(){ if(korrIdx<0||!SIEGWARTET) return false; FUELL=null; siegFrageErneut(); return true }
+function pruefeSieg(){ if(sieger) return true; if(lebende().length!==1) return false;
+  if(!BESTAETIGT&&!P().bot){ siegHalten(Sprache.t('Sieg. {name}',{name:esc(lebende()[0].name)})); return true }
+  tdSieg(); kuerzen(); sieger=lebende()[0]; gesperrt=true; botStopp(); zielfelder([]);
   if(!sieger.bot&&D.profile[sieger.profil]) D.profile[sieger.profil].siege++; speichern();
   endeBand=()=>{ meldung('ok',`<span>${Sprache.t('Sieg. {name}',{name:esc(sieger.name)})}</span>`,`${Sprache.t('{n} LEBEN ÜBRIG',{n:sieger.leben})}  ·  ${Sprache.t('{n} DARTS',{n:runde.reduce((a,p)=>a+p.st.darts,0)})}`,0);   // nosemgrep: javascript.lang.security.html-in-template-string -- translated words, numbers and escaped names only
     $('ergBand').insertAdjacentHTML('beforeend','<div class="frage"><button id="fNeu">'+Sprache.t('NEUES SPIEL')+'</button><button id="fOk" class="ja">'+Sprache.t('STATISTIK')+'</button></div>'); };
-  siegTimer=setTimeout(()=>{ endeBand(); sage(`Game shot! ${sieger.name} wins!`); ton() },SCHNELL?40:1500); return true }
+  siegRuf=()=>{ siegRuf=null; sage(`Game shot! ${sieger.name} wins!`); ton() };
+  siegTimer=setTimeout(()=>{ endeBand(); siegRuf() },SCHNELL?40:1500); return true }
 
 // ---------- Bots ----------
 // Bot pauses: between darts and before the turn ends (slower than before)
@@ -471,7 +491,7 @@ function zeigenAuslos(){ const p=P(); if(!p) return; const w=AUSLOS.wurf;
 
 // ---------- Camera ----------
 // Ziehen: takeout, end the visit. After an auto-calibration only at its end, and only if the player changed nothing in the meantime
-function bmGezogen(){ kalBeiZiehen(()=>{ if(spielLaeuft&&!sieger&&!gesperrt&&P()&&(AUSLOS?AUSLOS.fertig||!P().bot:!P().bot)) aufnahmeEnde() },()=>[G,gesperrt,spielLaeuft,sieger,TW.length,AUSLOS,AUSLOS&&AUSLOS.fertig]) }
+function bmGezogen(){ kalBeiZiehen(()=>{ if(spielLaeuft&&!sieger&&!gesperrt&&P()&&(AUSLOS?AUSLOS.fertig||!P().bot:!P().bot)){ if(!(typeof frageStattZiehen==='function'&&frageStattZiehen())) aufnahmeEnde() } },()=>[G,gesperrt,spielLaeuft,sieger,TW.length,AUSLOS,AUSLOS&&AUSLOS.fertig]) }
 // Missing darts: if the external detection recognises only 1 or 2 darts of a visit and then reports "Takeout", the missing darts automatically count as MISS, then the visit ends as with MISS. No prompt; correction via ZURÜCK or the correction of the visit.
 // No filling with 0 recognised darts (board noise: no takeout), a full visit, bust, checkout, game end, bot, online opponent and drawing lots. Same block in all pages with external detection (tests/fehlende-darts.test.mjs).
 function fehlLimit(){ return typeof aufnLimit==='function'?aufnLimit():3 }
@@ -571,7 +591,7 @@ function bmZustand(z){
 
 // ---------- Statistics ----------
 function statistikZeigen(){ if(!spielLaeuft){ (window.verlassenFrei&&verlassenFrei(),location.href=AUSWAHL); return }
-  meldungWeg(); if(!korrOffen) korrAus();   // an open correction keeps its follow-up: OK still ends it after the window
+  meldungWeg(); clearTimeout(siegTimer); if(siegRuf) siegRuf(); if(!korrOffen) korrAus();   // an open correction keeps its follow-up: OK still ends it after the window
   const min=Math.max(1,Math.round((Date.now()-START)/60000)), darts=runde.reduce((a,p)=>a+p.st.darts,0);
   $('stUnter').textContent=Sprache.t('{namen}  ·  {min} MIN  ·  {darts} DARTS',{namen:runde.map(p=>p.name.toUpperCase()).join(' & '),min,darts});
   const best=runde.slice().sort((a,b)=>b.st.treffer-a.st.treffer)[0], schnell=runde.filter(p=>p.st.killerNach!=null).sort((a,b)=>a.st.killerNach-b.st.killerNach)[0];
@@ -582,7 +602,7 @@ function statistikZeigen(){ if(!spielLaeuft){ (window.verlassenFrei&&verlassenFr
     runde.map(p=>`<div class="z${p===sieger?' sieg':''}"><b data-t-aus>${esc(p.name)}</b><span>${p.zahl}</span><span>${p.st.darts}</span><span>${p.st.treffer}</span><span>${p.st.killerNach!=null?p.st.killerNach:Sprache.t('NIE')}</span><span>${p.bot?Sprache.t('BOT'):(D.profile[p.profil]?D.profile[p.profil].siege:0)}</span></div>`).join('');
   $('stWeiter').hidden=!!sieger; $('stat').hidden=false }
 // Back from the statistics or the start window: what still waits for the player is shown again
-function fensterZu(){ if(sieger){ if(endeBand) endeBand() } else if(AUSLOS&&AUSLOS.fertig) zahlenBand(); else if(botHalt&&!korrOffen&&P().bot) botAnhalten(); else if(aufnBandOffen()) aufnBand() }
+function fensterZu(){ if(sieger){ if(endeBand) endeBand() } else if(AUSLOS&&AUSLOS.fertig) zahlenBand(); else if(SIEGWARTET) siegHalten(SIEGWARTET); else if(botHalt&&!korrOffen&&P().bot) botAnhalten(); else if(aufnBandOffen()) aufnBand() }
 $('stWeiter').onclick=()=>{ $('stat').hidden=true; fensterZu() };
 $('stNeu').onclick=()=>{ $('stat').hidden=true; setupZeigen() };
 
@@ -590,19 +610,19 @@ $('stNeu').onclick=()=>{ $('stat').hidden=true; setupZeigen() };
 $('btnMiss').onclick=()=>{ if(korrIdx>=0) korrigieren(korrIdx,{n:0,m:0}); else{ dart({n:0,m:0}) } };
 // Full visit: a second tap on the chosen field does not clear the selection, otherwise the next tap on the board already counts for the next visit
 $('wuerfe').onclick=e=>{ const w=e.target.closest('.wurf'); if(!w||gesperrt||botLaeuft) return; const i=[...$('wuerfe').children].indexOf(w);
-  if(AUSLOS&&(i!==0||!AUSLOS.wurf||P().bot)){ korrWahlAus(); zeigen(); return } if(!AUSLOS&&korrIdx===i&&G.aufnahme.length>=3) return; if(!AUSLOS&&!G.aufnahme[i]||korrIdx===i){ korrWahlAus(); zeigen(); return } korrIdx=i; document.body.classList.add('korrektur'); zeigen() };
+  if(AUSLOS&&(i!==0||!AUSLOS.wurf||P().bot)){ korrWahlAus(); zeigen(); return } if(!AUSLOS&&korrIdx===i&&G.aufnahme.length>=3) return; if(!AUSLOS&&!G.aufnahme[i]||korrIdx===i){ siegFrageErneut(); return } korrIdx=i; document.body.classList.add('korrektur'); zeigen() };
 $('btnUndo').onclick=()=>zurueck();   // via the variable: the save wrapper at the page end must see the click
 // Hang: if the first dart misses and the camera does not recognise it, "Aufnahme fertig" had no effect on an empty visit. Now the button (only on the own turn) books three misses and passes on, without a prompt; ZURÜCK takes back the last one. Never automatic at the takeout: the board reports takeouts even without darts.
 function weiterKnopf(){ if(spielLaeuft&&!sieger&&!botLaeuft&&!gesperrt&&!korrOffen&&!P().bot&&!P().fern&&!P().raus&&!(typeof AUSLOS!=='undefined'&&AUSLOS)&&!(typeof SIEGWARTET!=='undefined'&&SIEGWARTET)) for(let i=G.aufnahme.length;i<3;i++) dart({n:0,m:0});
   aufnahmeEnde() }
 $('btnNext').onclick=()=>{ if(korrOffen) return korrOk(); if(botHalt&&spielLaeuft&&P().bot) return botWeiter(); if(!botLaeuft&&!gesperrt) weiterKnopf() };
-$('erg').onclick=e=>{ const b=e.target.closest('button'); if(botHalt&&spielLaeuft&&P().bot) return botWeiter(); if(AUSLOS&&AUSLOS.fertig){ auslosWeiter(); return } if(!sieger) return;
+$('erg').onclick=e=>{ const b=e.target.closest('button'); if(botHalt&&spielLaeuft&&P().bot) return botWeiter(); if(AUSLOS&&AUSLOS.fertig){ auslosWeiter(); return } if(b&&b.id==='fWeiter') return $('btnNext').click(); if(b&&b.id==='fKorr') return siegKorrigieren(); if(!sieger) return;
   if(b&&b.id==='fOk'){ meldungWeg(); statistikZeigen() } else if(b&&b.id==='fNeu'){ meldungWeg(); setupZeigen() } };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('setup').classList.contains('an')&&!/INPUT/.test(e.target.tagName)){ setupZu(); return }
   if(e.key==='Escape'&&$('einst').classList.contains('an')){ einstZu(); return }
   if($('einst').classList.contains('an')||!$('stat').hidden||$('setup').classList.contains('an')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if(sieger){ if(e.key==='Enter'){ e.preventDefault(); meldungWeg(); statistikZeigen() } return }
-  if(e.key==='Escape'){ if(korrIdx>=0){ korrWahlAus(); zeigen() } return }
+  if(e.key==='Escape'){ if(korrIdx>=0) siegFrageErneut(); return }
   if(korrOffen){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); korrOk() } return }
   if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('btnNext').click() } else if(e.key==='Backspace'){ e.preventDefault(); zurueck() } else if(e.key==='m'||e.key==='M'){ $('btnMiss').click() } });
 
@@ -666,7 +686,7 @@ if(window.ERK) ERK.start({ zustand:()=>({ laeuft:spielLaeuft&&!(typeof spielVorb
   neu:()=>{ wsNr++; bmBasis=false; kamWuerfe=0; boardDa=null; kam('halb',Sprache.t('VERBINDET NEU ...')); kameraStart() } });
 { const kamOhneTd=kam, boardOhneTd=boardAnzeige; kam=function(){ kamOhneTd.apply(this,arguments); tdAnzeigen() }; boardAnzeige=function(){ boardOhneTd.apply(this,arguments); tdAnzeigen() } }   // Board status changes: re-evaluate the dot
 $('sLos').onclick=()=>{ const t=teilnehmer(); if(t.length<2||t.length>8||(doppelteZahlen().size&&E().zahlen!=='werfen')) return; botStopp(); meldungWeg(); alteTimerAus();
-  runde=t.map(neuerSpieler); dranIdx=0; G={ aufnahme:[], ev:[] }; VOR=null; LETZTE=FUELL=null; sieger=null; gesperrt=false; spielLaeuft=true; TW.length=0; START=Date.now(); AUFNAHMEN=0; korrAus(); if(window.TD) TD.matchStart();
+  runde=t.map(neuerSpieler); dranIdx=0; G={ aufnahme:[], ev:[] }; VOR=null; LETZTE=FUELL=null; SIEGWARTET=false; sieger=null; gesperrt=false; spielLaeuft=true; TW.length=0; START=Date.now(); AUFNAHMEN=0; korrAus(); if(window.TD) TD.matchStart();
   $('setup').classList.remove('an'); speichern(); audio();
   if(E().zahlen==='werfen'){ runde.forEach(p=>p.zahl=null); AUSLOS={ idx:0, wurf:null, hist:[], fertig:false }; dranIdx=0; zeigen(); nameWechsel(); auslosAnsage(); return }
   zeigen(); nameWechsel(); sage(`Game on! ${P().name} to throw`); if(P().bot) botZug() };
@@ -688,7 +708,7 @@ window.KILLER={ get AUSLOS(){ return AUSLOS }, ZAHL, E, get runde(){ return rund
       else if(demo==='2'){ dart({n:17,m:1,x:-60,y:-130}); dart({n:2,m:1,x:60,y:120}) }
       else if(demo==='auslos'||demo==='vergeben'||demo==='stehen'){ /* Restarts at the bottom in WERFEN mode */ }
       else if(demo==='killer'){ dart({n:17,m:2,x:-90,y:-138}) }
-      else if(demo==='sieg'){ runde[0].killer=true; runde[1].leben=1; runde[1].killer=true; dart({n:5,m:2,x:-95,y:-136}) } }
+      else if(demo==='sieg'){ runde[0].killer=true; runde[1].leben=1; runde[1].killer=true; dart({n:5,m:2,x:-95,y:-136}); if(SIEGWARTET) siegBestaetigen() } }
   } else { zahlenErgaenzen(); runde=teilnehmer().map(neuerSpieler); zeigen(); setupZeigen() } }
 boardPruefen();
 
@@ -846,10 +866,14 @@ boardPruefen();
     $('eProfil').onclick=e=>{ e.preventDefault(); einstZu(); const geh=()=>{ window.verlassenFrei&&verlassenFrei(); location.href='/profil' };
       if($('setup')&&$('setup').classList.contains('an')||!window.verlassenFrage) geh(); else verlassenFrage(geh) } }
   Konto.statKacheln(wer=>TW.filter(w=>!wer||w.wer===wer),{doppel:false});
-  const alt=statistikZeigen; statistikZeigen=function(){ try{
-    Konto.melde({ spiel:'killer', modus:String(E().modus||'').toUpperCase(), einstellungen:EINST, start:START, schluessel:START, runde, wuerfe:TW, ohneWuerfe:true,
+  const konto=Konto.siegMeldung('killer',()=>endeOffen(),entschieden=>{
+    Konto.melde({ spiel:'killer', modus:String(E().modus||'').toUpperCase(), einstellungen:EINST, start:START, schluessel:START, runde, wuerfe:TW, ohneWuerfe:true, entschieden,
       ergebnis:p=>({ darts:p.st.darts, treffer:p.st.treffer, sieg:sieger===p }) });
-    }catch(e){} return alt.apply(this,arguments) };
+  });
+  const alt=statistikZeigen; statistikZeigen=function(){ try{ konto.statistik() }catch(e){} return alt.apply(this,arguments) };
+  // the decision reports the game by itself; a report owed by the statistics goes out before a new game takes the old one's place
+  { const alt=pruefeSieg; pruefeSieg=function(){ const r=alt.apply(this,arguments); if(sieger) try{ konto.entschieden() }catch(e){} return r } }
+  { const alt=$('sLos').onclick; $('sLos').onclick=function(){ try{ konto.nachholen() }catch(e){} return alt.apply(this,arguments) } }
 })();
 
 // ---------- Running game survives a reload (assets/spielstand.js) ----------
@@ -877,7 +901,7 @@ boardPruefen();
     BOTS=(z.bots||[]).map((b,i)=>({ id:i+1, stufe:+b||50, name:'' })); botNamen();
     runde=(z.spieler||[]).map(x=>({ ...x })); dranIdx=z.dran||0; G=z.g; VOR=z.vor||null; LETZTE=z.letzt||null;
     AUFNAHMEN=z.aufn||0; START=z.start||Date.now(); TW.length=0; (z.tw||[]).forEach(f=>TW.push(f)); AUSLOS=null;
-    sieger=null; gesperrt=false; botLaeuft=false; FUELL=null; korrAus(); meldungWeg(); botStopp(); alteTimerAus(); spielLaeuft=true;
+    sieger=null; gesperrt=false; botLaeuft=false; FUELL=null; SIEGWARTET=false; korrAus(); meldungWeg(); botStopp(); alteTimerAus(); spielLaeuft=true;
     $('setup').classList.remove('an'); $('stat').hidden=true; document.documentElement.classList.remove('vorstart');
     if(window.TD) TD.matchStart();
     if(!runde[dranIdx]) throw new Error('stored game has no player to throw');
@@ -889,6 +913,9 @@ boardPruefen();
   { const alt=korrigieren; korrigieren=function(){ const r=alt.apply(this,arguments); save(); return r } }
   { const alt=korrOk; korrOk=function(){ const r=alt.apply(this,arguments); save(); return r } }
   { const alt=pruefeSieg; pruefeSieg=function(){ const r=alt.apply(this,arguments); if(sieger) remove(); return r } }
+  // leaving through the statistics has deleted the stored game: while its end is open it is stored again, the question comes back
+  { const alt=statistikZeigen; statistikZeigen=function(){ const r=alt.apply(this,arguments); if(spielLaeuft&&endeOffen()) save(); return r } }
+  { const alt=fensterZu; fensterZu=function(){ alt(); if(spielLaeuft&&endeOffen()) save() } }   // back from the statistics after a cancelled new game
   { const alt=$('sLos').onclick; $('sLos').onclick=function(){ remove(); const r=alt.apply(this,arguments); save(); return r } }
   { const alt=$('stNeu').onclick; $('stNeu').onclick=function(){ remove(); return alt&&alt.apply(this,arguments) } }
   GameSave.clearOnLeave(PAGE);

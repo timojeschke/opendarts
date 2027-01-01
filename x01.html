@@ -575,9 +575,8 @@ html.ausbullen #erg{z-index:31}
 @media(max-width:400px){#ausDlg .aus-manuell button{min-width:0;font-size:18px;letter-spacing:1px}#ausDlg .aus-manuell .btns{gap:6px}}
 /* Bull-off bands (types in the banner system next to set, ok, nein, aufn): at the bottom above the footer, the intro in the middle, without a logo */
 .ergebnis.aus{align-items:flex-end;padding-bottom:var(--bp,126px)} .ergebnis.aus.mitte{align-items:center;padding-bottom:0}
-.ergebnis.aus .b-logo{display:none!important} .ergebnis.aus .band,.ergebnis.aus .band:has(.b-logo){padding-top:var(--aus-pad);padding-bottom:var(--aus-pad)}   /* Padding at the top like at the bottom and generous */
+.ergebnis.aus .b-logo{display:none!important} .ergebnis.aus .band,.ergebnis.aus .band:has(.b-logo){padding-top:var(--aus-pad)}   /* Generous at the top, the bottom like every band (assets/efx.css) */
 .ergebnis.aus{--aus-pad:clamp(32px,4.4vh,48px)}
-.ergebnis .band.set:has(.b-logo){padding-bottom:40px}   /* Throw-in band "X beginnt": no longer thin at the bottom */
 .ergebnis.aus .band b,.ergebnis.aus .band small{max-width:calc(100vw - 40px);margin-left:auto;margin-right:auto;overflow-wrap:normal;text-wrap-style:balance}
 .ergebnis.aus .band small{opacity:1}
 .ergebnis .aus-nw{white-space:nowrap}

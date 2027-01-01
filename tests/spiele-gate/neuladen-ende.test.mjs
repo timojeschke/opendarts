@@ -13,7 +13,7 @@ const SPIELSTAND = readFileSync(new URL('../../assets/spielstand.js', import.met
 const mitSpielstand = (fenster) => vm.runInContext(SPIELSTAND, fenster, { filename: 'assets/spielstand.js' });
 
 const SPIELE = {
-  bobs27: { datei: 'bobs27.html', ablage: 'tjbobs27.v1', einstAblage: 'tjbobs27.einst', einst: { bull: 0, aus: 'unter' }, letzterDart: 2, wuerfe: (n) => [double(n), MISS, MISS] },
+  bobs27: { datei: 'bobs27.html', ablage: 'tjbobs27.v1', einstAblage: 'tjbobs27.einst', einst: { bull: 0 }, letzterDart: 2, wuerfe: (n) => [double(n), MISS, MISS] },
   doppelrunde: { datei: 'doppelrunde.html', ablage: 'tjdoppel.v1', einstAblage: 'tjdoppel.einst', einst: { folge: 'reihe', darts: 3, bull: 0, modus: 'zusammen' }, letzterDart: 1, wuerfe: (n) => [double(n)] },
 };
 

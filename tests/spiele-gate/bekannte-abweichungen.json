@@ -1546,5 +1546,26 @@
     "findings": {},
     "s1": {},
     "s2": []
+  },
+  "atc": {
+    "findings": {
+      "end-needs-ok": "the winning dart of a player waits for OK, the takeout or Enter; until then the game is not over and has no winner (the sheet has it over at the dart). A bot needs no OK (assets/seite-atc.js pruefeSieg, siegHalten, siegBestaetigen)"
+    },
+    "s1": {},
+    "s2": ["endeMitOk", "endeAufnahmeSteht"]
+  },
+  "killer": {
+    "findings": {
+      "end-needs-ok": "the winning dart of a player waits for OK, the takeout or Enter; until then the game is not over and has no winner (the sheet has it over at the dart). A bot needs no OK (assets/seite-killer.js pruefeSieg, siegHalten, siegBestaetigen)"
+    },
+    "s1": {},
+    "s2": ["endeMitOk", "endeAufnahmeSteht"]
+  },
+  "shanghai": {
+    "findings": {
+      "end-needs-ok": "the winning dart of a player waits for OK, the takeout or Enter; until then the game is not over and has no winner (the sheet has it over at the dart). A bot needs no OK (assets/seite-shanghai.js pruefeSieg, siegHalten, siegBestaetigen)"
+    },
+    "s1": {},
+    "s2": ["endeMitOk"]
   }
 }

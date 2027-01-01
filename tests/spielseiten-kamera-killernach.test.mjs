@@ -24,7 +24,9 @@ test('atc: the camera gets all three darts of the visit that won the game, not o
   wirf(T, A, B, C);
   const ziel = { n: T.GS.folge[letzte], m: 1, x: 0, y: 0 };
   T.korrigieren(0, { ...ziel });
-  s.klick('btnNext');
+  s.klick('btnNext');   // OK of the correction
+  assert.equal(T.sieger, null, 'the winning dart asks');
+  s.klick('btnNext');   // OK
   assert.ok(T.sieger, 'the corrected first dart wins');
   assert.equal(T.G.aufnahme.length, 1, 'the page keeps only the dart that counted');
   await nachTick();
@@ -41,7 +43,9 @@ test('killer: the camera gets all three darts of the visit that won the game', o
   wirf(T, MISS, MISS, MISS);
   const ziel = { n: 3, m: 1, x: 0, y: 0 };
   T.korrigieren(0, { ...ziel });
-  s.klick('btnNext');
+  s.klick('btnNext');   // OK of the correction
+  assert.equal(T.sieger, null, 'the winning dart asks');
+  s.klick('btnNext');   // OK
   assert.equal(T.sieger, p, 'the corrected first dart wins');
   assert.equal(T.G.aufnahme.length, 1);
   await nachTick();

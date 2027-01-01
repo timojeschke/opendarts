@@ -21,7 +21,7 @@ const GAMES = {
   61: { known: CHECKOUT },
   atc: { known: { reihe: ['auf', 'ab', 'zufall'], bull: [0, 1], feld: ['alle', 'doppel', 'triple'], springen: [0, 1] } },
   baseball: { known: { innings: [3, 9], bull: [0, 1], extra: ['bull', '10'] } },
-  bobs27: { known: { bull: [0, 1], aus: ['unter', 'null'], modus: ['zusammen', 'gegen'] } },
+  bobs27: { known: { bull: [0, 1], modus: ['zusammen', 'gegen'] } },
   cricket: { known: { variante: ['standard', 'cut'], limit: [0, 15, 20, 25] } },
   doppelrunde: { known: { folge: ['reihe', 'beliebt', 'zufall'], darts: range(0, 30, 3), bull: [0, 1], modus: ['zusammen', 'gegen'] } },
   halveit: { known: { liste: ['standard', 'zufall'], start: [0, 40] } },

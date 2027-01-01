@@ -35,6 +35,9 @@ for (const page of Object.keys(ENTSCHEIDEN)) {
     const s = start(page);
     ENTSCHEIDEN[page](s.T);
     s.T.pruefeSieg();
+    assert.equal(s.T.sieger, null, 'the question first');
+    assert.deepEqual(siege(s, page), [0, 0]);
+    s.klick('btnNext');   // OK
     assert.equal(s.T.sieger, s.T.runde[0]);
     assert.deepEqual(siege(s, page), [1, 0]);
   });
@@ -45,6 +48,9 @@ for (const page of Object.keys(ENTSCHEIDEN)) {
     s.T.zurueck();
     ENTSCHEIDEN[page](s.T);
     s.T.pruefeSieg();
+    assert.equal(s.T.sieger, null, 'the question first');
+    assert.deepEqual(siege(s, page), [0, 0]);
+    s.klick('btnNext');   // OK
     assert.equal(s.T.sieger, s.T.runde[0]);
     assert.deepEqual(siege(s, page), [1, 0]);
   });

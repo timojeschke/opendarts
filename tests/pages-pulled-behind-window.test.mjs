@@ -65,6 +65,12 @@ const WON = {
   killer: (T) => { T.runde.slice(1).forEach((p) => { p.raus = true; }); },
   shanghai: (T) => { T.runde[0].s.shanghai = true; },
 };
+// The winning dart of a player asks first (all but cricket): OK decides
+function confirmWin(page, g) {
+  if (page === 'cricket') return;
+  assert.equal(g.T.sieger, null, 'the question first');
+  g.s.elemente.btnNext.onclick();
+}
 for (const [page, win] of Object.entries(WON)) {
   for (const [name, visit] of Object.entries(ENDED)) {
     test(`${page}: the end question is back after ${name}`, opt, () => {
@@ -72,11 +78,12 @@ for (const [page, win] of Object.entries(WON)) {
       g.T.dart(single(1));
       win(g.T);
       assert.equal(g.T.pruefeSieg(), true);
+      confirmWin(page, g);
       assertQuestionReturns(g, visit, /fNeu/);
     });
   }
 }
-for (const page of ['baseball', 'cricket', 'shanghai']) {
+for (const page of ['atc', 'baseball', 'cricket', 'killer', 'shanghai']) {
   for (const [name, visit] of Object.entries(WINDOWS)) {
     test(`${page}: a held game end is back after ${name}`, opt, () => {
       const g = load(page);
@@ -184,6 +191,7 @@ for (const [name, visit] of Object.entries(WINDOWS)) {
       win(g.T);
       visit(g);
       g.s.elemente.btnNext.onclick();
+      confirmWin(page, g);
       assert.ok(g.T.sieger);
     });
   }

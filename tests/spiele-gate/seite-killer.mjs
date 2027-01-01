@@ -6,7 +6,7 @@ import { ENDE_GRUND, ladeUndStarte, eingaben, grundFehler, siegPlatz } from './s
 import { bandSieger } from './band-seite.mjs';
 import { wurfListen } from './statistik.mjs';
 
-const ENDE = `${ENDE_GRUND}, get ZAHL(){return ZAHL}, get botLaeuft(){return botLaeuft}, get TW(){return TW}`;
+const ENDE = `${ENDE_GRUND}, get ZAHL(){return ZAHL}, get botLaeuft(){return botLaeuft}, get TW(){return TW}, get SIEGWARTET(){return SIEGWARTET}`;
 const MODUS = { collect: 'sammeln', double: 'doppel' };
 const ZAHLEN = { random: 'zufall', choose: 'waehlen', throw: 'waehlen' };
 const OUT_PAUSE_MS = 1400;   // the page ends the visit of a seat that put itself out after this pause
@@ -23,7 +23,7 @@ export function neuesSpiel(opt, next) {
       else s.klick('sLosen');   // the page draws the numbers by chance
     },
   });
-  const T = seite.T, ein = eingaben(seite);
+  const T = seite.T, ein = eingaben(seite, { wartet: () => !!T.SIEGWARTET });
   // A seat that puts itself out ends its visit by a timer; the model ends it with "next". The pause is skipped here.
   const endePause = () => {
     const t = seite.timer.find((x) => x.ms === OUT_PAUSE_MS && !x.aus && !x.gelaufen);
@@ -43,11 +43,15 @@ export function neuesSpiel(opt, next) {
       return fehler;
     },
     band: bandSieger(seite),
-    statistik: () => ({ wuerfe: wurfListen(T.TW, T.runde.map((p) => p.name)) }),
+    // While the page asks at the end, darts behind the winning one are still listed; the OK drops them (as they leave the visit).
+    statistik: () => {
+      const dahinter = T.SIEGWARTET ? T.G.aufnahme.length - (T.G.wirksam ?? T.G.aufnahme.length) : 0;
+      return { wuerfe: wurfListen(T.TW.slice(0, T.TW.length - dahinter), T.runde.map((p) => p.name)) };
+    },
     zustand() {
       return {
         number: T.runde.map((p) => p.zahl), lives: T.runde.map((p) => p.leben), hits: T.runde.map((p) => p.treffer), killer: T.runde.map((p) => p.killer),
-        dartsThrown: T.runde.map((p) => p.st.darts), out: T.runde.map((p) => p.raus), visit: T.G.aufnahme.map((d) => ({ n: d.n, m: d.m })), turn: T.dranIdx, over: !!T.sieger, winner: siegPlatz(T),
+        dartsThrown: T.runde.map((p) => p.st.darts), out: T.runde.map((p) => p.raus), visit: T.G.aufnahme.map((d) => ({ n: d.n, m: d.m })), turn: T.dranIdx, over: !!T.sieger, endeWartet: !!T.SIEGWARTET, eingabe: ein.letzte().eingabe, winner: siegPlatz(T),
       };
     },
     ...ein,

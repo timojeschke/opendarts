@@ -323,7 +323,7 @@ class TestRenamedAfterTheSessionCheck(RenameBase):
         ('POST', '/api/gast/code', {}),
         ('POST', '/api/freund-einladung', {}),
         ('POST', '/api/freunde', {'name': 'dritte.person'}),
-        ('PUT', '/api/ich/trainingsdaten', {'an': True, 'fassung': TD_VERSION}),
+        ('PUT', '/api/ich/trainingsdaten', {'an': True, 'fassung': TD_VERSION, 'age_confirmed': True}),
         ('PUT', '/api/ich/trainingsdaten', {'an': False}),
         ('DELETE', '/api/ich/trainingsdaten', {}),
         ('PUT', '/api/ich/profil', {'spitzname': 'Neu'}),
@@ -354,7 +354,7 @@ class TestRenamedAfterTheSessionCheck(RenameBase):
         third = self.konto('dritte.person', anzeige='Anzeige Dritte')
         guest = self.req('POST', '/api/gast/code', {}, third)[1]
         friend = self.req('POST', '/api/freund-einladung', {}, third)[1]
-        self.req('PUT', '/api/ich/trainingsdaten', {'an': True, 'fassung': TD_VERSION}, self.player)
+        self.req('PUT', '/api/ich/trainingsdaten', {'an': True, 'fassung': TD_VERSION, 'age_confirmed': True}, self.player)
         link = dict(token=friend['token'])
         accepting = (('POST', '/api/gast/annehmen', {'code': guest['code']}),
                      ('POST', '/api/freund-einladung/annehmen', link))

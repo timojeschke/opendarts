@@ -28,11 +28,11 @@ D.profile=D.profile.map(p=>({ name:String(p.name||'Spieler').slice(0,24), high:M
 if(!Array.isArray(D.mit)) D.mit=[0];
 D.mit=D.mit.filter(i=>i>=0&&i<D.profile.length); if(!D.mit.length) D.mit=[0];
 Konto.startSpieler(D,()=>{ speichern(); if($('setup').classList.contains('an')) setupZeigen() });  // logged-in user instead of "Spieler 1"
-const EINST={ bull:1, aus:'unter', modus:'gegen', kam:1, bm:'localhost:3180', laut:100 };
-try{ const e=JSON.parse(localStorage.getItem('tjbobs27.einst')||'null'); if(e) ['bull','aus'].forEach(k=>{ if(e[k]!=null) EINST[k]=e[k] }) }catch(e){}
-function einstPruefen(){ EINST.bull=[0,1].includes(+EINST.bull)?+EINST.bull:1; if(!['unter','null'].includes(EINST.aus)) EINST.aus='unter'; if(!['zusammen','gegen'].includes(EINST.modus)) EINST.modus='gegen' }
+const EINST={ bull:1, modus:'gegen', kam:1, bm:'localhost:3180', laut:100 };
+try{ const e=JSON.parse(localStorage.getItem('tjbobs27.einst')||'null'); if(e) ['bull'].forEach(k=>{ if(e[k]!=null) EINST[k]=e[k] }) }catch(e){}
+function einstPruefen(){ EINST.bull=[0,1].includes(+EINST.bull)?+EINST.bull:1; if(!['zusammen','gegen'].includes(EINST.modus)) EINST.modus='gegen' }
 einstPruefen();
-let einstSpeichern=function(){ try{ localStorage.setItem('tjbobs27.einst',JSON.stringify({ bull:EINST.bull, aus:EINST.aus })) }catch(e){} };
+let einstSpeichern=function(){ try{ localStorage.setItem('tjbobs27.einst',JSON.stringify({ bull:EINST.bull })) }catch(e){} };
 try{ const l=localStorage.getItem('tj121.laut'); if(/^[0-3]$/.test(l)) EINST.laut=[0,25,60,100][+l]; else if(l!==null&&/^\d+$/.test(l)) EINST.laut=Math.min(100,+l) }catch(e){}
 const pegel=()=>Math.max(0,Math.min(1,(+EINST.laut||0)/100));
 { const q=new URLSearchParams(location.search).get('kamera'); if(q==='1'||q==='0') EINST.kam=+q }
@@ -46,7 +46,7 @@ function neueSitzung(){ return { versuche:0, checks:0, dartsChecks:0, serie:0, b
 function sitzung(){ if(!SITZ) SITZ=neueSitzung(); if(!SITZ.wuerfe) SITZ.wuerfe=[]; if(!SITZ.start) SITZ.start=Date.now(); return SITZ }
 // Values per player (for GEGENEINANDER and the statistics tabs)
 const PS=new Map();
-function rangfolge(){ return runde.map((p,i)=>({ p, s:SP[i]||neueSpur() })).sort((a,b)=>((a.s.raus?1:0)-(b.s.raus?1:0))||b.s.score-a.s.score||b.s.pos-a.s.pos).map(x=>x.p) }
+function rangfolge(){ return runde.map((p,i)=>({ p, s:SP[i]||neueSpur() })).sort((a,b)=>b.s.score-a.s.score||b.s.pos-a.s.pos).map(x=>x.p) }
 function teilnehmer(){ return D.mit.length+(E().modus==='gegen'?BOTS.length:0) }
 
 // ---------- Bots in steps of 10 by 3-dart average ----------
@@ -150,11 +150,12 @@ function altWeg(rest,uebrig){ const a=vorschlag(rest,uebrig,true); return a?`<i 
 
 // ---------- Game: one lane per player (GEGENEINANDER) or one shared lane (ZUSAMMEN) ----------
 // Lane: position in the double sequence, points (Bob's 27), darts, hits, result per double
-function neueSpur(){ return { pos:0, score:27, darts:0, hits:0, zielDarts:0, raus:false, fertig:false, erg:[] } }
+function neueSpur(){ return { pos:0, score:27, darts:0, hits:0, zielDarts:0, fertig:false, erg:[] } }
 let FOLGE=[], SP=[];
 const gegenModus=()=>E().modus==='gegen';
 function spur(i){ if(!SP.length) SP=[neueSpur()]; return SP[gegenModus()?(i==null?dranIdx:i):0]||SP[0] }
-function spurZu(s){ return !!(s&&(s.fertig||s.raus)) }
+// A lane at the end of the sequence has nothing left to throw, whatever its flag says: stored games may carry such a lane unflagged, also in their undo steps
+function spurZu(s){ return !!(s&&(s.fertig||(FOLGE.length&&s.pos>=FOLGE.length))) }
 function alleZu(){ return gegenModus()?SP.length>0&&SP.every(spurZu):spurZu(SP[0]) }
 function zielVon(s){ if(!FOLGE.length) FOLGE=folgeNeu(); return FOLGE[Math.min(s.pos,FOLGE.length-1)] }
 function neueAufnahme(){ const st=sitzung(); return { aufnahme:[], basis:JSON.stringify(spur()), w0:st.wuerfe.length, v0:st.verlauf.length, z0:zielVon(spur()), offen:null, bust:false } }
@@ -199,7 +200,7 @@ function wechsel(){ if(runde.length<2) return false; const i=naechsterIdx(); if(
 function wurfAnwenden(sp,f,s){ const z=zielVon(sp), st=sitzung(); sp.darts++; if(f.hit) sp.hits++;
   if(SPIEL==='bobs'){ if(s.aufnahme.length<3) return null; const tr=s.aufnahme.filter(x=>x.hit).length, d=bobsDelta(z,tr);
     sp.score+=d; sp.erg[sp.pos]=tr; sp.pos++; st.verlauf.unshift({ z, ok:tr>0, d:3, hits:tr, delta:d, wer:P().name, t:Date.now() });
-    if(sp.score<0||(E().aus==='null'&&sp.score<=0)) sp.raus=true; else if(sp.pos>=FOLGE.length) sp.fertig=true;
+    if(sp.pos>=FOLGE.length) sp.fertig=true;
     return { art:'runde', z, tr, d } }
   sp.zielDarts++; const lim=+E().darts;
   if(f.hit||(lim&&sp.zielDarts>=lim)){ st.verlauf.unshift({ z, ok:!!f.hit, d:sp.zielDarts, wer:P().name, t:Date.now() });
@@ -229,7 +230,6 @@ function dart(f){ if(korrOffen) return; if(spielLaeuft&&P().bot&&!botWirft) retu
 function deltaZeigen(v){ const d=$('delta'); d.textContent=(v>0?'+':'−')+Math.abs(v); d.style.color=v>0?'var(--gruen)':'var(--rot)'; d.classList.remove('an'); void d.offsetWidth; d.classList.add('an') }
 function ereignisZeigen(ev,sp){ if(!ev) return; const wer=esc(P().name).toUpperCase(), ende=alleZu();
   if(ev.art==='runde'){ deltaZeigen(ev.d);
-    if(sp.raus){ if(!ende||runde.length>1){ meldung('bust','<span>Raus.</span>',Sprache.t('{wer}  ·  {score} PUNKTE  ·  {d}',{wer,score:sp.score,d:dName(ev.z)}),1800); $('erg').classList.add('leicht') } return }
     if(ende) return;
     meldung(ev.d>0?'plus':'minus',`<span>${ev.d>0?'+':'−'}${Math.abs(ev.d)}</span>`,Sprache.t('{wer}  ·  {d} {tr}× GETROFFEN  ·  STAND {score}',{wer,d:dName(ev.z),tr:ev.tr,score:sp.score}),1500); $('erg').classList.add('leicht'); return }
   if(ende) return;
@@ -258,14 +258,14 @@ function spielEndeBald(){ if(spielVorbei) return; tdSieg(); spielVorbei=true; ge
 // Best values are kept at the confirmed end: a new game may drop the pending end screen. True if one of them is new.
 function bestwerteMerken(){ const gegen=gegenModus(); let neu=false;
   runde.forEach((p,i)=>{ if(p.bot) return; const y=gegen?SP[i]:SP[0]; if(!y) return;
-    if(SPIEL==='bobs'){ if(!y.raus&&y.score>(p.high||0)){ p.high=Math.min(1437,y.score); neu=true } }
+    if(SPIEL==='bobs'){ if(y.score>(p.high||0)){ p.high=Math.min(1437,y.score); neu=true } }
     else { const q=y.darts?Math.round(y.hits/y.darts*100):0; if(q>(p.bestQ||0)){ p.bestQ=q; neu=true } } }); speichern(); return neu }
 // Game end: band, then statistics
 function spielEnde(neu){ const gegen=gegenModus();
   if(gegen&&runde.length>1){ const s=rangfolge()[0], y=SP[runde.indexOf(s)];
     meldung('ok',`<span>${Sprache.t('Sieg. {name}',{name:esc(s.name)})}</span>`,SPIEL==='bobs'?Sprache.t('{score} PUNKTE  ·  {hits} TREFFER',{score:y.score,hits:y.hits}):Sprache.t('{hits} TREFFER  ·  {darts} DARTS',{hits:y.hits,darts:y.darts}),2800) }
   else { const y=SP[0], q=y.darts?Math.round(y.hits/y.darts*100):0;
-    if(SPIEL==='bobs') meldung(y.raus?'nein':'ok',`<span>${Sprache.t('Ende. {score} Punkte',{score:y.score})}</span>`,y.raus?Sprache.t('RAUS BEI {d}',{d:dName(FOLGE[Math.max(0,y.pos-1)])}):(neu?Sprache.t('NEUER HIGHSCORE'):Sprache.t('{hits} TREFFER  ·  {q} %',{hits:y.hits,q})),2800);
+    if(SPIEL==='bobs') meldung('ok',`<span>${Sprache.t('Ende. {score} Punkte',{score:y.score})}</span>`,neu?Sprache.t('NEUER HIGHSCORE'):Sprache.t('{hits} TREFFER  ·  {q} %',{hits:y.hits,q}),2800);   // nosemgrep: javascript.lang.security.html-in-template-string -- translated constants and numbers only
     else meldung('ok','<span>Geschafft.</span>',Sprache.t('{hits} VON {n} DOPPELN  ·  {darts} DARTS  ·  {q} %',{hits:y.hits,n:FOLGE.length,darts:y.darts,q}),2800) }
   ton(); sage('Game shot and the match!'); endeTimer=setTimeout(statistikZeigen,2800) }
 function startBand(){ meldung('aufn',`<span>${Sprache.t('Start. {d}',{d:dName(FOLGE[0])})}</span>`,Sprache.t('{name} BEGINNT',{name:esc(P().name).toUpperCase()}),1500); $('erg').classList.add('leicht') }
@@ -342,12 +342,12 @@ function zeigen(){ const p=P(), s=spiel(), sp=spur(), st=sitzung(), gegen=gegenM
   // Values of the lane
   const q=sp.darts?Math.round(sp.hits/sp.darts*100):0;
   setzeWert('sQuote',q+' %'); setzeWert('sVers',sp.hits); setzeWert('sSerie',sp.darts);
-  setzeWert('sSchnitt',bobs?(sp.raus?Sprache.t('RAUS'):bobsNochMoeglich(sp.score,FOLGE,sp.pos)):(sp.hits?komma((sp.darts/sp.hits).toFixed(1)):'0'));
+  setzeWert('sSchnitt',bobs?bobsNochMoeglich(sp.score,FOLGE,sp.pos):(sp.hits?komma((sp.darts/sp.hits).toFixed(1)):'0'));
   // GEGENEINANDER: standing of all players, the leader is marked
   const rl=$('rangliste'); rl.hidden=true;
   const ts=$('tafelStand'); ts.hidden=!gegen||runde.length<2;
   if(gegen&&runde.length>1){ const vorn=rangfolge()[0];
-    ts.innerHTML=runde.map((x,i)=>{ const y=SP[i]||neueSpur(); return `<span class="ts${x===p?' dran':''}${x===vorn&&y.darts>0?' vorn':''}" title="${Sprache.t('{hits} Treffer · {darts} Darts',{hits:y.hits,darts:y.darts})}"><b data-t-aus>${esc(x.name)}</b><i>${bobs?(y.raus?'RAUS':y.score):y.hits}</i></span>` }).join('') }
+    ts.innerHTML=runde.map((x,i)=>{ const y=SP[i]||neueSpur(); return `<span class="ts${x===p?' dran':''}${x===vorn&&y.darts>0?' vorn':''}" title="${Sprache.t('{hits} Treffer · {darts} Darts',{hits:y.hits,darts:y.darts})}"><b data-t-aus>${esc(x.name)}</b><i>${bobs?y.score:y.hits}</i></span>` }).join('') }   // nosemgrep: javascript.browser.security.insecure-document-method, javascript.browser.security.insecure-innerhtml, javascript.lang.security.html-in-template-string -- esc() escapes the names, the rest are numbers and translated constants
   $('heute').textContent=st.verlauf.length?Sprache.t('{ok} VON {n} GETROFFEN',{ok:st.verlauf.filter(x=>x.ok).length,n:st.verlauf.length}):'';
   $('hist').innerHTML=st.verlauf.length? st.verlauf.slice(0,24).map(x=>`<span class="${x.ok?'ok':'nein'}" title="${esc(x.wer)} · ${Sprache.datum(x.t,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})}">${dName(x.z)}<small>${bobs?(x.delta>0?'+':'−')+Math.abs(x.delta):(x.ok?x.d+MINIPFEIL:'X')}</small></span>`).join('')
     : '<span class="leer">'+Sprache.t('Noch keine Doppel gespielt')+'</span>';
@@ -600,7 +600,7 @@ function statTabZeigen(wer){ statTab=wer; const st=sitzung(), alle=st.wuerfe, w=
   const gesp=pd.filter(x=>x.darts), lieb=gesp.filter(x=>x.hits).sort((a,b)=>rate(b)-rate(a)||b.hits-a.hits)[0], prob=gesp.slice().sort((a,b)=>rate(a)-rate(b)||b.darts-a.darts)[0];
   const qd=x=>x?Sprache.t('{q} %  ·  {hits} VON {darts} DARTS',{q:Math.round(rate(x)*100),hits:x.hits,darts:x.darts}):Sprache.t('NOCH KEINS');
   const iw=wer?runde.findIndex(p=>p.name===wer):-1, sp=gegenModus()?(SP[iw>=0?iw:runde.indexOf(rangfolge()[0])]||SP[0]):SP[0];
-  const held=bobs?[['PUNKTE',sp.score,sp.raus?Sprache.t('RAUS BEI {d}',{d:dName(FOLGE[Math.max(0,sp.pos-1)])}):Sprache.t('{n} VON {max} DOPPELN',{n:sp.erg.length,max:FOLGE.length}),sp.raus?'':'gruen'],['TREFFERQUOTE',q+' %',Sprache.t('{hits} TREFFER AUS {n} DARTS',{hits,n:w.length}),q>=25?'gruen':''],[Sprache.t('BESTES DOPPEL'),lieb?dName(lieb.n):'0',qd(lieb),'']]
+  const held=bobs?[['PUNKTE',sp.score,Sprache.t('{n} VON {max} DOPPELN',{n:sp.erg.length,max:FOLGE.length}),sp.score>0?'gruen':''],['TREFFERQUOTE',q+' %',Sprache.t('{hits} TREFFER AUS {n} DARTS',{hits,n:w.length}),q>=25?'gruen':''],[Sprache.t('BESTES DOPPEL'),lieb?dName(lieb.n):'0',qd(lieb),'']]
     :[['TREFFERQUOTE',q+' %',Sprache.t('{hits} TREFFER AUS {n} DARTS',{hits,n:w.length}),q>=25?'gruen':''],[Sprache.t('LIEBLINGSDOPPEL'),lieb?dName(lieb.n):'0',qd(lieb),'gruen'],[Sprache.t('PROBLEMDOPPEL'),prob?dName(prob.n):'0',qd(prob),'']];
   $('stHero').innerHTML=held.map(([l,b,e,c])=>`<div><small>${l}</small><b class="${c}">${b}</b><em>${e}</em></div>`).join('');
   const bestesFeld=k.top.find(([f])=>!/^M|MISS/.test(f));
@@ -612,8 +612,8 @@ function statTabZeigen(wer){ statTab=wer; const st=sitzung(), alle=st.wuerfe, w=
     return `<div title="${Sprache.t('{d}: {hits} von {n}',{d:dName(x.n),hits:x.hits,n:x.darts})}"><b>${x.darts?r:''}</b><i class="${x.darts?'':'leer'}" style="height:${Math.max(3,r)}%;animation-delay:${i*25}ms;${x.darts&&!x.hits?'background:#555':''}"></i><span>${x.n===25?'B':x.n}</span></div>` }).join('')}</div>`;
   const rg=$('stRang');
   if(!wer&&gegenModus()&&runde.length>1){ rg.hidden=false;
-    rg.innerHTML='<div class="st-lbl">'+Sprache.t('RANGLISTE')+'</div>'+rangfolge().map((x,i)=>{ const y=SP[runde.indexOf(x)]||neueSpur(), yq=y.darts?Math.round(y.hits/y.darts*100):0;
-      return `<div class="rg-zeile${i===0?' erst':''}"><span class="pl">${i+1}</span><b data-t-aus>${esc(x.name)}</b><span>${bobs?(y.raus?Sprache.t('RAUS, {score}',{score:y.score}):Sprache.t('{score} PUNKTE',{score:y.score})):Sprache.t('{hits} TREFFER',{hits:y.hits})}</span><span>${Sprache.t('{n} DARTS',{n:y.darts})}</span><span>${yq} %</span></div>` }).join('') }
+    rg.innerHTML='<div class="st-lbl">'+Sprache.t('RANGLISTE')+'</div>'+rangfolge().map((x,i)=>{ const y=SP[runde.indexOf(x)]||neueSpur(), yq=y.darts?Math.round(y.hits/y.darts*100):0;   // nosemgrep: javascript.browser.security.insecure-document-method, javascript.browser.security.insecure-innerhtml -- esc() escapes the names, the rest are numbers and translated constants
+      return `<div class="rg-zeile${i===0?' erst':''}"><span class="pl">${i+1}</span><b data-t-aus>${esc(x.name)}</b><span>${bobs?Sprache.t('{score} PUNKTE',{score:y.score}):Sprache.t('{hits} TREFFER',{hits:y.hits})}</span><span>${Sprache.t('{n} DARTS',{n:y.darts})}</span><span>${yq} %</span></div>` }).join('') }   // nosemgrep: javascript.lang.security.html-in-template-string -- esc() escapes the names, the rest are numbers and translated constants
   else rg.hidden=true;
   const max=k.top.length?k.top[0][1]:1;
   $('stFelder').innerHTML=k.top.slice(0,6).map(([f,n])=>`<div>${f}<span class="balken"><i style="width:${n/max*100}%"></i></span><span>${n}×</span></div>`).join('')||'<div><span>Noch keine Würfe</span></div>';
@@ -660,7 +660,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('setup').classLi
   if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(gesperrt) ergebnisFertig(); else weiterKnopf() } else if(e.key==='Backspace'){ e.preventDefault(); zurueck() } else if(e.key==='m'||e.key==='M'){ dart({n:0,m:0}) } });
 
 // ---------- Settings ----------
-const ERKL_B1=Sprache.t('Starte mit 27 Punkten und wirf je 3 Darts auf jedes Double von D1 bis D20, standardmäßig danach auf Bull. Jeder Treffer bringt den Wert des Doubles, ohne Treffer verlierst du diesen Wert einmal. Fällst du unter 0, bist du raus, einstellbar schon bei 0.'), ERKL_B2=Sprache.t('Es gewinnt, wer am Ende die meisten Punkte hat. Jeder spielt für sich, Bots spielen mit.');
+const ERKL_B1=Sprache.t('Starte mit 27 Punkten und wirf je 3 Darts auf jedes Double von D1 bis D20, standardmäßig danach auf Bull. Jeder Treffer bringt den Wert des Doubles, ohne Treffer verlierst du diesen Wert einmal. Auch unter 0 geht das Spiel bis zum Ende weiter.'), ERKL_B2=Sprache.t('Es gewinnt, wer am Ende die meisten Punkte hat. Jeder spielt für sich, Bots spielen mit.');
 const ERKL_B=ERKL_B1+' '+ERKL_B2;
 const ERKL={ zusammen:ERKL_B, gegen:ERKL_B };
 const ichAus=new Set();   // own player taken out of this game: in memory only, back after reloading
@@ -683,7 +683,6 @@ function setupZeigen(){ const schonOffen=$('setup').classList.contains('an'), ge
   document.querySelectorAll('#sModus button').forEach(b=>b.classList.toggle('an',b.dataset.v===E().modus));
   document.querySelectorAll('#sDarts button').forEach(b=>b.classList.toggle('an',+b.dataset.v===+E().darts));
   document.querySelectorAll('#sBull button').forEach(b=>b.classList.toggle('an',+b.dataset.v===+E().bull));
-  document.querySelectorAll('#sAus button').forEach(b=>b.classList.toggle('an',b.dataset.v===E().aus));
   $('sErkl').textContent=erklText();
   const n=teilnehmer();
   const hinweis=n>8?Sprache.t('HÖCHSTENS 8 SPIELER'):n<1?Sprache.t('MINDESTENS 1 SPIELER'):'';
@@ -693,7 +692,7 @@ function setupZeigen(){ const schonOffen=$('setup').classList.contains('an'), ge
   $('sListe').classList.toggle('rein',!schonOffen);
   $('setup').classList.add('an') }
 function einstWahl(sel,k,zahl){ document.querySelectorAll(sel+' button').forEach(b=>b.onclick=()=>{ E()[k]=zahl?+b.dataset.v:b.dataset.v; einstSpeichern(); setupZeigen() }) }
-einstWahl('#sBull','bull',true); einstWahl('#sAus','aus',false);
+einstWahl('#sBull','bull',true);
 $('sListe').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.ichweg!=null){ const i=+b.dataset.ichweg; D.mit=D.mit.filter(x=>x!==i); ichAus.add(i); speichern(); setupZeigen(); return }
   if(b.dataset.mit!=null){ const i=+b.dataset.mit; if(D.mit.includes(i)) D.mit=D.mit.filter(x=>x!==i); else if(teilnehmer()<8) D.mit=D.mit.concat(i); speichern(); setupZeigen() }
@@ -902,11 +901,16 @@ boardPruefen();
       if($('setup')&&$('setup').classList.contains('an')||!window.verlassenFrage) geh(); else verlassenFrage(geh) } }
   const zielVon=w=>w&&!w.leer&&w.ziel!=null?{ n:+w.ziel, m:2 }:null;
   Konto.statDoppelAbstand(wer=>sitzung().wuerfe.filter(w=>!wer||w.wer===wer).map(w=>Object.assign({},w,{ziel:zielVon(w)})));
-  const alt=statistikZeigen; statistikZeigen=function(){ try{
+  const melden=entschieden=>{ try{
     const st=sitzung(), team=runde.length?runde:[P()], best=Math.max(...team.map((x,j)=>spur(j).score));
-    Konto.melde({ spiel:'bobs27', modus:E().bull?'MIT BULL':'OHNE BULL', einstellungen:EINST, start:st.start, schluessel:st.start, runde:team, wuerfe:st.wuerfe.filter(w=>!w.leer), ziel:zielVon,
+    Konto.melde({ spiel:'bobs27', modus:E().bull?'MIT BULL':'OHNE BULL', einstellungen:EINST, start:st.start, schluessel:st.start, runde:team, entschieden, wuerfe:st.wuerfe.filter(w=>!w.leer), ziel:zielVon,
       ergebnis:(p,i)=>({ score:spur(i).score, sieg:team.length>1&&spielVorbei&&spur(i).score===best }) });
-    }catch(e){} return alt.apply(this,arguments) };
+    }catch(e){} };
+  // while the end waits for OK the statistics only owe the report, as in the games with a winning question
+  const konto=Konto.siegMeldung('bobs27',()=>endeWartet,melden);
+  const alt=statistikZeigen; statistikZeigen=function(){ try{ konto.statistik() }catch(e){} return alt.apply(this,arguments) };
+  { const alt=spielEndeBald; spielEndeBald=function(){ const r=alt.apply(this,arguments); try{ konto.entschieden() }catch(e){} return r } }   // the decision reports the game
+  { const alt=$('sLos').onclick; $('sLos').onclick=function(){ try{ konto.nachholen() }catch(e){} return alt.apply(this,arguments) } }
 })();
 
 // ---------- Running game survives a reload (assets/spielstand.js) ----------
@@ -917,7 +921,7 @@ boardPruefen();
   const PAGE='bobs27';
   // Bots live in the state, not in the settings: they are rebuilt from it, humans must still be selected
   // FP_KEYS: settings this page itself persists (a change means the stored game is stale). GAME_KEYS: settings the stored game was played with, put back by restore()
-  const FP_KEYS=['bull','aus'], GAME_KEYS=['bull','aus','modus'];
+  const FP_KEYS=['bull'], GAME_KEYS=['bull','modus'];
   const fingerprint=()=>JSON.stringify({ e:FP_KEYS.map(k=>[k,E()[k]]), p:D.mit.map(i=>D.profile[i].name) });
   const running=()=>spielLaeuft&&!spielVorbei&&!gesperrt&&!korrOffen&&!endeWartet;
   const over=()=>spielVorbei;
@@ -950,5 +954,6 @@ boardPruefen();
   { const alt=$('stNeu').onclick; $('stNeu').onclick=function(){ remove(); return alt&&alt.apply(this,arguments) } }
   GameSave.clearOnLeave(PAGE);
   const tiles=z=>[['ZIEL',dName(z.folge[(z.sp[z.dran]||z.sp[0]).pos])],['PUNKTE',(z.sp[z.dran]||z.sp[0]).score]];
+  GameSave.dropSetting(PAGE,'aus');   // the removed "out at" setting: a game stored with it goes on
   GameSave.resume(PAGE,fingerprint,SHAPE,{ restore, tiles });
 })();

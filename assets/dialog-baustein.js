@@ -33,7 +33,8 @@ const Dialog = (() => {
       for (const kind of knoten.children) {
         if (kind === oben || oben.contains(kind)) continue;
         if (kind.contains(oben)) markiere(kind);
-        else if (!kind.hasAttribute('inert')) { kind.setAttribute('inert', ''); inertGesetzt.add(kind) }
+        else if (!kind.hasAttribute('inert') && !kind.hasAttribute('data-ueber-dialog')) {   // a notice may stay usable above a dialog
+          kind.setAttribute('inert', ''); inertGesetzt.add(kind) }
       }
     })(document.body);
   }

@@ -886,12 +886,15 @@ boardPruefen();
     $('eProfil').onclick=e=>{ e.preventDefault(); einstZu(); const geh=()=>{ window.verlassenFrei&&verlassenFrei(); location.href='/profil' };
       if($('setup')&&$('setup').classList.contains('an')||!window.verlassenFrage) geh(); else verlassenFrage(geh) } }
   Konto.statKacheln(wer=>sitzung().wuerfe.filter(w=>!wer||w.wer===wer),{doppel:false});
-  const alt=statistikZeigen; statistikZeigen=function(){ try{
-    const st=sitzung(), team=runde.length?runde:[P()], erst=gegeneinander()&&spielVorbei?team.slice().sort((a,b)=>SPIEL.vergleich(pStat(a),pStat(b)))[0]:null;
-    Konto.melde({ spiel:SPEICHER.slice(2), modus:String(E().modus||'').toUpperCase(), einstellungen:EINST, start:st.start, schluessel:st.start, runde:team, wuerfe:st.wuerfe.filter(w=>!w.leer),
+  const melden=entschieden=>{ try{
+    const st=sitzung(), team=runde.length?runde:[P()], r=rangfolge(), gleich=r.length>1&&SPIEL.vergleich(pStat(r[0]),pStat(r[1]))===0;
+    const erst=gegeneinander()&&spielVorbei&&!gleich?r[0]:null;   // a tie has no winner, as the end band says
+    Konto.melde({ spiel:SPEICHER.slice(2), modus:String(E().modus||'').toUpperCase(), einstellungen:EINST, start:st.start, schluessel:st.start, runde:team, entschieden, wuerfe:st.wuerfe.filter(w=>!w.leer),
       punkte:SPEICHER!=='tjhalveit', aufnahmen:()=>(st.aufn||[]).map(a=>({ wer:a.wer, summe:a.summe, darts:a.darts||3, bust:false })),
       ergebnis:(p)=>{ const y=pStat(p); return { score:y.pkt, sieg:erst===p } } });
-    }catch(e){} return alt.apply(this,arguments) };
+    }catch(e){} };
+  const alt=statistikZeigen; statistikZeigen=function(){ melden(); return alt.apply(this,arguments) };
+  { const alt=spielEnde; spielEnde=function(){ const r=alt.apply(this,arguments); melden(true); return r } }   // the decision reports the game
 })();
 
 // ---------- Running game survives a reload (assets/spielstand.js) ----------

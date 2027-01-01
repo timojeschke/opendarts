@@ -975,11 +975,16 @@ boardPruefen();
       if($('setup')&&$('setup').classList.contains('an')||!window.verlassenFrage) geh(); else verlassenFrage(geh) } }
   const zielVon=w=>w&&w.rest!=null&&w.ia!=null?Konto.doppelZiel(vorschlag(w.rest,3-w.ia)):null;
   Konto.statDoppelAbstand(wer=>sitzung().wuerfe.filter(w=>!wer||w.wer===wer).map(w=>Object.assign({},w,{ziel:zielVon(w)})));
-  const alt=statistikZeigen; statistikZeigen=function(){ try{
+  const melden=entschieden=>{ try{
     const st=sitzung(), team=runde.length?runde:[P()];
-    Konto.melde({ spiel:'leiter170', modus:`${E().von} BIS ${E().bis}`, einstellungen:EINST, start:st.start, schluessel:st.start, runde:team, wuerfe:st.wuerfe, aufnahmen:'ia', ziel:zielVon,
+    Konto.melde({ spiel:'leiter170', modus:`${E().von} BIS ${E().bis}`, einstellungen:EINST, start:st.start, schluessel:st.start, runde:team, entschieden, wuerfe:st.wuerfe, aufnahmen:'ia', ziel:zielVon,
       ergebnis:(p,i,ws,fort)=>{ const y=pStat(p); return Object.assign({ high:y.hoechste||0 }, fort?{}:{ versuche:y.vers, checks:y.checks, darts_checks:y.dartsChecks }) } });
-    }catch(e){} return alt.apply(this,arguments) };
+    }catch(e){} };
+  // while a question waits for OK the statistics only owe the report: the answer may end the game
+  const konto=Konto.siegMeldung('leiter170',()=>!!spiel().offen,melden);
+  const alt=statistikZeigen; statistikZeigen=function(){ try{ konto.statistik() }catch(e){} return alt.apply(this,arguments) };
+  { const alt=spielGewonnen; spielGewonnen=function(){ const r=alt.apply(this,arguments); try{ konto.entschieden() }catch(e){} return r } }   // the decision reports the game
+  { const alt=$('sLos').onclick; $('sLos').onclick=function(){ try{ konto.nachholen() }catch(e){} return alt.apply(this,arguments) } }
 })();
 
 // ---------- Running game survives a reload (assets/spielstand.js) ----------

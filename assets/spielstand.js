@@ -54,6 +54,15 @@
     const entry = readEntry(page, fingerprint, shape);
     return entry && entry.state;
   }
+  // A setting a page no longer has is taken out of the fingerprint of a stored game, so the game is not discarded as changed
+  function dropSetting(page, key) {
+    try {
+      const entry = JSON.parse(localStorage.getItem(PREFIX + page) || 'null');
+      const fp = entry && typeof entry.fp === 'string' ? JSON.parse(entry.fp) : null;
+      if (!fp || !Array.isArray(fp.e) || !fp.e.some(([k]) => k === key)) return;
+      localStorage.setItem(PREFIX + page, JSON.stringify({ ...entry, fp: JSON.stringify({ ...fp, e: fp.e.filter(([k]) => k !== key) }) }));
+    } catch (e) { warn(e) }   // damaged entry: reading it discards it
+  }
   // Save function for a page: writes only while a game is running, deletes the state once the match is over
   // (over() is optional) and never throws into the game
   function saver(page, fingerprint, running, state, over) {
@@ -179,5 +188,5 @@
     keys.forEach((k) => { const v = src[k]; if (typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) out[k] = v; });
     return out;
   }
-  window.GameSave = { write, read, clear, saver, resume, clearOnLeave, matches, pick };
+  window.GameSave = { write, read, clear, saver, resume, clearOnLeave, dropSetting, matches, pick };
 })();

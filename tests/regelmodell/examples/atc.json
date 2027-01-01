@@ -381,6 +381,7 @@
       {"do":"T16","expect":{"position":[18],"darts":[6],"visit":[{"n":10,"m":3},{"n":13,"m":3},{"n":16,"m":3}]}},
       {"do":"next","expect":{"visit":[]}},
       {"do":"T19","expect":{"position":[20],"darts":[7],"visit":[{"n":19,"m":3}],"over":true,"winner":0}},
+      {"do":"ok","expect":{}},
       {"do":"undo","expect":{}},
       {"do":"fix 1 S19","expect":{}}
     ]
@@ -421,6 +422,7 @@
       {"do":"next","expect":{"visit":[]}},
       {"do":"M","expect":{"darts":[7],"visit":[{"n":0,"m":0}]}},
       {"do":"T19","expect":{"position":[20],"darts":[8],"visit":[{"n":0,"m":0},{"n":19,"m":3}],"over":true,"winner":0}},
+      {"do":"ok","expect":{}},
       {"do":"fix 2 S19","expect":{}},
       {"do":"undo","expect":{}}
     ]
@@ -443,6 +445,7 @@
       {"do":"M","expect":{"darts":[7],"visit":[{"n":0,"m":0}]}},
       {"do":"S19","expect":{"position":[19],"darts":[8],"visit":[{"n":0,"m":0},{"n":19,"m":1}]}},
       {"do":"fix 1 T19","expect":{"position":[20],"darts":[7],"visit":[{"n":19,"m":3}],"over":true,"winner":0}},
+      {"do":"ok","expect":{}},
       {"do":"undo","expect":{}}
     ]
   },

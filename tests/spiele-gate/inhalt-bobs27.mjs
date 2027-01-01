@@ -19,7 +19,7 @@ export function endeSoll(z) {
   const darts = (seat) => inh.bahnen[seat].darts, treffer = (seat) => inh.bahnen[seat].hits;
   const quote = (seat) => (darts(seat) ? Math.round((treffer(seat) / darts(seat)) * QUOTE) : 0);
   return {
-    best: z.score.map((punkte, seat) => (!z.out[seat] && punkte > 0 ? Math.min(HOECHST, punkte) : 0)),
-    rang: n > 1 ? z.ranking.map((seat) => [seat, z.out[seat] ? `RAUS, ${z.score[seat]}` : `${z.score[seat]} PUNKTE`, `${darts(seat)} DARTS`, `${quote(seat)} %`]) : [],
+    best: z.score.map((punkte) => (punkte > 0 ? Math.min(HOECHST, punkte) : 0)),
+    rang: n > 1 ? z.ranking.map((seat) => [seat, `${z.score[seat]} PUNKTE`, `${darts(seat)} DARTS`, `${quote(seat)} %`]) : [],
   };
 }

@@ -541,7 +541,7 @@ class TestAccountCounters(Devices):
         for method, path, body in calls:
             self.req(method, path, body, cookie=token)
         self.req('PUT', '/api/ich/bild', cookie=token, typ='application/octet-stream', roh=b'not an image')
-        self.assertEqual(self.req('PUT', '/api/ich/trainingsdaten', {'an': True, 'fassung': api.trainingsdaten.TD_VERSION},
+        self.assertEqual(self.req('PUT', '/api/ich/trainingsdaten', {'an': True, 'fassung': api.trainingsdaten.TD_VERSION, 'age_confirmed': True},
                                   cookie=token)[0], 200)
         self.req('POST', '/api/trainingsdaten', {}, cookie=token)
         kinds = {key.split(':')[0] for key in self.app.limits_account.data if key.endswith(':flo')}

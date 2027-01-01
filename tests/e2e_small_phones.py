@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Small phones in a real browser (Playwright, Chromium): the settings close button and the statistics headings stay inside the view.
 The number cards of the statistics screen keep a percentage on one line, at phone to desktop sizes.
+On small phones every game page gives the board the width: the card keeps name, remainder or target and the three darts.
 Usage: python3 tests/e2e_small_phones.py [repo-root]   (prints one JSON line at the end, exit 0 only without findings).
 Static server on 127.0.0.1 (own free port, ended at the end), the API is a browser stub."""
 import json, signal, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from e2e_mobil_layout import stub
+from e2e_mobil_layout import PAGES, stub
 from page_server import page_server
 
 REPO = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
@@ -107,6 +108,63 @@ def check_number_cards(br, base):
     check(percent_cards >= len(ALL_SIZES) * 5, "too few percentage cards seen: %d" % percent_cards)
 
 
+# Board, card and bars of a game page. A throw box spills when its figures leave the box or lie under the red stripe of the card (10 px).
+BOARD_FIRST = """() => { const q = s => document.querySelector(s), shown = e => !!e && e.checkVisibility({ checkVisibilityCSS: true });
+  const card = q('#tafel').getBoundingClientRect(), bar = q('.leiste').getBoundingClientRect();
+  const spill = [...document.querySelectorAll('#wuerfe .wurf')].filter(w => w.querySelector('b').textContent).filter(w => { const box = w.getBoundingClientRect();
+    return [...w.querySelectorAll('b, small')].filter(shown).map(t => { const range = document.createRange(); range.selectNodeContents(t); return range.getBoundingClientRect() })
+      .some(r => r.width && (r.left < Math.max(box.left, card.left + 10) || r.right > box.right || r.top < box.top || r.bottom > box.bottom)) }).map(w => w.textContent);
+  return { board: q('svg#board').getBoundingClientRect().width, barBottom: bar.bottom, view: innerHeight, spill,
+    small: [...document.querySelectorAll('.leiste button, .b-tabs button')].filter(shown).filter(b => Math.min(b.clientWidth, b.clientHeight) < 43.5).map(b => b.textContent.trim()),
+    extras: ['#pSub', '.tafel .kennzahlen', '#tafel .weg', '#pfeile'].filter(s => shown(q(s))) } }"""
+# Number keys that another element covers, and how far a name of the longest allowed length reaches into the remainder.
+KEYS_COVERED = """() => { const keys = [...document.querySelectorAll('main button')].filter(b => b.checkVisibility({ checkVisibilityCSS: true }) && !b.closest('.leiste, .b-tabs, #tafel'));
+  return { keys: keys.length, covered: keys.filter(b => { const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(hit === b || b.contains(hit)) }).length } }"""
+LONG_NAME = """() => { const name = document.getElementById('pName'); name.textContent = 'W'.repeat(24);
+  const range = document.createRange(); range.selectNodeContents(name); const text = range.getBoundingClientRect(), value = document.querySelector('#tafel .stand').getBoundingClientRect();
+  return { over: Math.round(text.right - value.left), bar: document.querySelector('.leiste').getBoundingClientRect().bottom - innerHeight } }"""
+BOARD_MIN_SHARE = 0.75   # of the screen width on small phones; before, the board reached 5 to 77 percent
+
+
+def aim_and_throw(page):
+    """Tap the triple and the single of the 20 on the board."""
+    b = page.locator("svg#board").bounding_box()
+    for radius in (0.47, 0.33):
+        page.touchscreen.tap(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2 - b["width"] / 2 * radius)
+        page.wait_for_timeout(150)
+
+
+def check_board_first(br, base):
+    for game in PAGES:
+        for w, h in ((320, 568), (375, 667)):
+            ctx, page = open_game(br, base, game, w, h)
+            aim_and_throw(page)
+            m = page.evaluate(BOARD_FIRST)
+            where = "%s %dx%d" % (game, w, h)
+            check(m["board"] >= BOARD_MIN_SHARE * w, "%s: board only %.0f px wide" % (where, m["board"]))
+            check(m["barBottom"] <= m["view"], "%s: action bar ends at %.0f of %d" % (where, m["barBottom"], m["view"]))
+            check(not m["small"], "%s: buttons under 44 px: %s" % (where, m["small"]))
+            check(not m["spill"], "%s: darts leave their box: %s" % (where, m["spill"]))
+            check(not m["extras"], "%s: card still shows %s" % (where, m["extras"]))
+            ctx.close()
+    for game in ("x01", "cricket", "121"):
+        for w, h in ((320, 568), (375, 553)):
+            ctx, page = open_game(br, base, game, w, h)
+            name = page.evaluate(LONG_NAME)
+            check(name["over"] <= 0 and name["bar"] <= 0, "%s %dx%d: long name reaches %d px into the remainder, action bar %d px out" % (game, w, h, name["over"], name["bar"]))
+            page.tap("#bTab-zahlen"); page.wait_for_timeout(300)
+            pad = page.evaluate(KEYS_COVERED)
+            check(pad["keys"] >= 20 and not pad["covered"], "%s %dx%d: number keys %d, covered %d" % (game, w, h, pad["keys"], pad["covered"]))
+            ctx.close()
+    ctx, page = open_game(br, base, "x01", 320, 568)
+    page.tap("#bTab-stat"); page.wait_for_timeout(200)
+    check(page.locator("#tafel .kennzahlen").is_visible(), "x01 320x568: third tab does not show the whole card")
+    ctx.close()
+    ctx, page = open_game(br, base, "x01", 390, 844)
+    check(page.locator("#tafel .kennzahlen").is_visible(), "x01 390x844: card changed on a larger phone")
+    ctx.close()
+
+
 def main():
     from playwright.sync_api import sync_playwright
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))   # `timeout` sends SIGTERM; without this the server cleanup is skipped
@@ -116,6 +174,7 @@ def main():
         check_labels(br, base)
         check_statistics(br, base)
         check_number_cards(br, base)
+        check_board_first(br, base)
         br.close()
     print(json.dumps({"befunde": findings}, ensure_ascii=False))
     sys.exit(1 if findings else 0)

@@ -1296,7 +1296,8 @@ class TestLogWithoutNamesAndAddresses(Basis):
         self.call('GET', '/api/bild/albertine', cookie=alex, status=404)
         self.call('DELETE', '/api/freunde/albertine', cookie=alex)
         # training data consent
-        self.call('PUT', '/api/ich/trainingsdaten', {'an': True, 'fassung': api.trainingsdaten.TD_VERSION}, cookie=alex)
+        yes = {'an': True, 'fassung': api.trainingsdaten.TD_VERSION, 'age_confirmed': True}
+        self.call('PUT', '/api/ich/trainingsdaten', yes, cookie=alex)
         self.call('PUT', '/api/ich/trainingsdaten', {'an': False}, cookie=alex)
         self.call('DELETE', '/api/ich/trainingsdaten', cookie=alex)
         # taking a game out of the own statistics

@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { ladeSeite, element } from './seite-lauf.mjs';
 import { lies } from './hilfe.mjs';
+import OLD_GAMES from './bobs27-old-save.mjs';
 
 const opt = { skip: process.env.DARTS_WURZEL ? 'built version: the source is tested' : false };
 const SPIELSTAND_JS = lies('assets/spielstand.js');
-const ENDE = `\n;globalThis.__T={ dart, get EINST(){return EINST}, get D(){return D}, get runde(){return runde}, get laeuft(){return spielLaeuft}, get dran(){return dranIdx}, get cp(){return runde.map(p=>p.cp)}, get botWirft(){return botWirft}, set botWirft(v){ if(typeof botWirft!=='undefined') botWirft=v } };`;
+const ENDE = `\n;globalThis.__T={ dart, get EINST(){return EINST}, get D(){return D}, get runde(){return runde}, get laeuft(){return spielLaeuft}, get dran(){return dranIdx}, get cp(){return runde.map(p=>p.cp)}, get botWirft(){return botWirft}, set botWirft(v){ if(typeof botWirft!=='undefined') botWirft=v }, get lanes(){return SP}, get over(){return spielVorbei}, undo(){ zurueck() } };`;
 const storedAs = (page) => `od-spiel-v1-${page}`;
 const NOW = 1.8e12, MINUTE = 60e3;
 
@@ -125,6 +126,65 @@ for (const [page, g] of Object.entries(GAMES)) {
     assert.equal(open(page, { stored: s.ls }).question, null, 'the next visit does not ask again');
   });
 }
+
+// Bob's 27 had an "out at" setting that ended a lane below 0. Settings and games stored with it still load, and the game goes on
+test('bobs27: a game stored with the removed "out at" setting goes on below 0', opt, () => {
+  const stored = edited(play('bobs27', [MISS]), 'bobs27', (z, entry) => {
+    const fp = JSON.parse(entry.fp);
+    entry.fp = JSON.stringify({ ...fp, e: [...fp.e.filter(([k]) => k !== 'aus'), ['aus', 'null']] });
+    z.g.aus = 'null';
+    z.sp[0].score = 1;
+    z.sp[0].raus = false;
+  });
+  stored['tjbobs27.einst'] = JSON.stringify({ bull: 1, aus: 'null' });
+  const s = open('bobs27', { stored, type: 'reload' });
+  assert.equal(s.T.laeuft, true, 'the stored game is not discarded as changed');
+  s.T.dart(MISS);
+  s.T.dart(MISS);
+  const { state } = JSON.parse(s.ls[storedAs('bobs27')] || '{}');
+  assert.ok(state, 'the game is still running and stored');
+  const [lane] = state['sp'];
+  assert.deepEqual([lane.score, lane.pos, lane.fertig], [-1, 1, false]);
+});
+
+// Stored games of the version that still had "out at". A lane it marked as out on the last target has nothing left to throw;
+// a lane out earlier goes on.
+const reloadOld = (name) => open('bobs27', { stored: { [storedAs('bobs27')]: JSON.stringify(OLD_GAMES[name]), 'tjbobs27.einst': JSON.stringify({ bull: 0 }), 'tjbobs27.v1': JSON.stringify({ mit: name.includes('Bot') ? [0] : [0, 1], profile: [{ name: 'Player 1' }, { name: 'Player 2' }] }) }, type: 'reload' });
+const thrown = (s) => s.T.lanes.map((lane) => lane.darts);
+const missAs = (s, count, bot = false) => { for (let i = 0; i < count; i++) { s.T.botWirft = bot; s.T.dart(MISS); s.T.botWirft = false; } };
+
+for (const [name, bot] of [['outOnLastTargetOtherThrowing', false], ['outOnLastTargetBotThrowing', true]]) {
+  test(`bobs27: an old stored lane out on the last target gets no extra visit (${name})`, opt, () => {
+    const s = reloadOld(name);
+    assert.equal(s.T.laeuft, true, 'the old game is restored');
+    assert.deepEqual(thrown(s), [60, 58]);
+    missAs(s, 2, bot);
+    missAs(s, 3);
+    assert.deepEqual(thrown(s), [60, 60]);
+    assert.equal(s.T.over, true, 'the game is over after the last visit of the other seat');
+  });
+}
+
+test('bobs27: undo after restoring an old game does not reopen the lane that was out on the last target', opt, () => {
+  const s = reloadOld('outOnLastTargetOtherThrowing');
+  s.T.undo();
+  assert.deepEqual(thrown(s), [60, 57]);
+  missAs(s, 6);
+  assert.deepEqual(thrown(s), [60, 60]);
+});
+
+test('bobs27: an old game stored right after the last dart of the lane that fell out passes to the other seat', opt, () => {
+  const s = reloadOld('outOnLastTargetJustThrown');
+  missAs(s, 4);
+  assert.deepEqual(thrown(s), [60, 60]);
+});
+
+test('bobs27: an old stored lane that was out before the last target throws again', opt, () => {
+  const s = reloadOld('outInTheMiddle');
+  assert.deepEqual(thrown(s), [15, 19]);
+  missAs(s, 3);
+  assert.deepEqual(thrown(s), [16, 21]);
+});
 
 for (const page of ['121', '61']) {
   test(`${page}: a new game after the question starts from the beginning, not from the last session`, opt, () => {

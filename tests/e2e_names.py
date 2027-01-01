@@ -92,6 +92,10 @@ def game_surface(name):
                 page.evaluate("() => { %s }" % END[name])   # the end banner names the winner
                 page.wait_for_selector("#ergBand:is(.band)", timeout=online.TIMEOUT_MS)
                 page.wait_for_timeout(2000)   # the banner appears after a short delay
+                if page.evaluate("typeof SIEGWARTET !== 'undefined' && !!SIEGWARTET"):   # the winning dart waits for OK and names the winner too
+                    collect(hits, page)
+                    page.evaluate("siegBestaetigen()")
+                    page.wait_for_timeout(2000)
             collect(hits, page)
             if not page.evaluate("n => document.body.textContent.toUpperCase().includes(n)", ELEMENT_NAME.upper()) and \
                not page.evaluate("n => document.body.textContent.includes(n)", QUOTE_NAME):

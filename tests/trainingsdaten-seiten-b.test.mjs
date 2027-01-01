@@ -47,7 +47,7 @@ async function start(seite, { an = true, post = 201, zweiter = seite.zwei ? 'gas
     const u = String(url), m = init.method || 'GET';
     if (u.includes('/api/img/cams/')) { log.bilder.push(u); return bild(); }
     if (u.endsWith('/api/ich')) return antwort(200, { konto: 'tom', anzeigename: 'Tom' });
-    if (u.endsWith('/api/ich/trainingsdaten')) { log.gets.push(u); return antwort(200, { an, seit: 1, fassung: 1, anzahl: 0 }); }
+    if (u.endsWith('/api/ich/trainingsdaten')) { log.gets.push(u); return antwort(200, { an, seit: 1, fassung: 2, anzahl: 0 }); }
     if (u.endsWith('/api/trainingsdaten') && m === 'POST') {
       log.posts.push(JSON.parse(init.body));
       if (typeof post === 'function') return post(log.posts.length);
@@ -249,6 +249,11 @@ for (const seite of SEITEN) {
       else t.T.siegCheck = () => (t.T.laenge() >= 2 ? { sieger: t.T.runde[0], titel: 'x' } : null);
       await werfen(t);
       await fluss();
+      if (n !== 'cricket') {   // the winning dart asks: nothing goes up before the OK
+        await spielendePruefen(t);
+        assert.equal(t.log.posts.length, 0, 'bis zum OK nichts');
+        t.s.klick('btnNext'); await fluss();
+      }
       await spielendePruefen(t);
       const erwartet = n === 'killer' ? 1 : 2;
       assert.equal(t.log.posts.length, erwartet, 'jeder gebuchte Dart bis zum Sieg');

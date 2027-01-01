@@ -32,10 +32,10 @@ test('Kopfnavigation der Konto-Seiten bricht um statt über den Rand zu ragen', 
   assert.match(feinschliff(), /\.kopfleiste:has\(>\.kopf-rechts\)\{height:auto;min-height:/);
 });
 
-test('Konto-Band: Links und Knöpfe haben mindestens 40 px Höhe', () => {
+test('Konto-Band: Links und Knöpfe haben mindestens 44 px Höhe', () => {
   const js = lies('assets/konto.js');
-  assert.match(js, /#kontoBand a\{[^}]*min-height:40px/);
-  assert.match(js, /#kontoBand button\{[^}]*min-height:40px/);
+  assert.match(js, /#kontoBand a\{[^}]*min-height:44px/);
+  assert.match(js, /#kontoBand button\{[^}]*min-height:44px/);
 });
 
 test('Menüseiten: Liste wird nicht im Inhaltsbereich abgeschnitten', () => {

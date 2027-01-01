@@ -3,9 +3,10 @@
 import { ladeSeite, element } from '../seite-lauf.mjs';
 import { seededGlobals } from './zufall.mjs';
 import { bandSieger } from './band-seite.mjs';
+import { eingaben } from './seite-neu.mjs';
 
 const ENDE = `;globalThis.__T={ get runde(){return runde}, get dranIdx(){return dranIdx}, get sieger(){return sieger}, get G(){return G}, get GS(){return GS},
-  get gesperrt(){return gesperrt}, get EINST(){return EINST}, get spielLaeuft(){return spielLaeuft}, get korrOffen(){return korrOffen}, dart, zurueck, korrigieren };`;
+  get gesperrt(){return gesperrt}, get EINST(){return EINST}, get spielLaeuft(){return spielLaeuft}, get korrOffen(){return korrOffen}, get SIEGWARTET(){return SIEGWARTET}, dart, zurueck, korrigieren };`;
 
 const REIHE = { up: 'auf', down: 'ab', random: 'zufall' };
 const FELD = { all: 'alle', double: 'doppel', treble: 'triple' };
@@ -46,8 +47,8 @@ export function neuesSpiel(opt, next) {
 
 function neueSicht(seite) {
   const T = seite.T;
-  const taste = (id) => { if (!seite.klick(id)) throw new Error(`no click handler on ${id}`); };
   const ziel = (p) => T.GS.folge[p.s.pos] ?? null;
+  const ein = eingaben(seite, { wartet: () => !!T.SIEGWARTET, aufnahme: () => T.G.aufnahme.map(kopie) });
   return {
     // The numbers the page drew (without the bull at the end): the model needs them as "draws".
     ziehungen: () => T.GS.folge.filter((n) => n !== BULL),
@@ -66,12 +67,9 @@ function neueSicht(seite) {
       return {
         targets: T.GS.folge, position: T.runde.map((x) => x.s.pos), target: ziel(p), darts: T.runde.map((x) => x.s.darts),
         visit: T.G.aufnahme.map(kopie), turn: T.dranIdx, over: !!T.sieger, winner: T.sieger ? T.runde.indexOf(T.sieger) : null,
+        endeWartet: !!T.SIEGWARTET, eingabe: ein.letzte().eingabe,
       };
     },
-    wurf(d) { T.dart(kopie(d)); },
-    weiter() { taste('btnNext'); },
-    zurueck() { taste('btnUndo'); },
-    korrigiereOffen(i, d) { T.korrigieren(i, kopie(d)); },
-    korrOk() { if (T.korrOffen) taste('btnNext'); },
+    ...ein,
   };
 }
