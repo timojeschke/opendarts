@@ -24,6 +24,8 @@
 .cup-pair{margin-bottom:6px;min-width:0}
 .cup-against{font:400 24px/1.05 var(--hl);text-transform:uppercase;color:#ff6166;margin:4px 0 2px}
 .cup-go{flex:none;min-height:60px;padding:14px 28px;border:0;background:var(--rot);box-shadow:var(--schatten-knopf-rot);color:#fff;font:400 24px/1.05 var(--hl);text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.cup-quiet{flex:none;min-height:52px;padding:8px 20px;border:0;background:#23272e;box-shadow:var(--schatten-knopf);color:#fff;font:400 22px/1.05 var(--hl);letter-spacing:.02em;text-transform:uppercase;cursor:pointer}
+.cup-byhand{display:block;margin-top:2px;font:400 14px/1.2 var(--text);color:#b4b3ad;text-transform:none;text-align:right}
 .cup-info{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:2px}
 .cup-info>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .cup-line{display:flex;flex-wrap:wrap;column-gap:.3em;min-width:0}
@@ -36,8 +38,8 @@
 .cup-tabs{display:flex;gap:26px;margin:0 0 6px;flex:none}
 .cup-tabs button{min-height:46px;padding:0;border:0;background:none;color:#b4b3ad;font:400 22px/1.05 var(--hl);letter-spacing:.03em;text-transform:uppercase;cursor:pointer;transition:color var(--dauer-hover) var(--ease),box-shadow var(--dauer-hover) var(--ease)}
 .cup-tabs button:is(.on){color:#fff;box-shadow:inset 0 -3px var(--rot)}
-@media (hover:hover) and (pointer:fine){.cup-tabs button:hover{color:#fff}.cup-go:hover{filter:brightness(1.1)}}
-.cup-go{transition:filter var(--dauer-hover) var(--ease),transform var(--dauer-druck) var(--ease)}
+@media (hover:hover) and (pointer:fine){.cup-tabs button:hover{color:#fff}.cup-go:hover{filter:brightness(1.1)}.cup-quiet:hover{filter:brightness(1.2)}}
+.cup-go,.cup-quiet{transition:filter var(--dauer-hover) var(--ease),transform var(--dauer-druck) var(--ease)}
 
 .cup-table{width:100%;border-collapse:collapse;font-family:var(--hl);color:var(--weiss)}
 .cup-table th{font:400 16px/1.05 var(--hl);letter-spacing:.03em;text-transform:uppercase;color:#b9b8b2;text-align:right;padding:0 8px 8px}
@@ -60,7 +62,7 @@
 .cup-game.now>b{color:#fff}
 
 .cup-match{background:#1a1d22;margin-bottom:12px;min-width:0}
-.cup-match>div{display:flex;justify-content:space-between;align-items:center;gap:10px;height:44px;padding:0 16px;font:400 25px/1.05 var(--hl);text-transform:uppercase;color:#a9a8a2}
+.cup-match>div{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:2px 16px;font:400 25px/1.05 var(--hl);text-transform:uppercase;color:#a9a8a2}
 .cup-match span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cup-match b{font-weight:400;flex:none}
 .cup-match>div:is(.win){color:#fff}
@@ -74,7 +76,7 @@
 .cup-column>.k{min-height:30px;font-size:13px}
 .cup-slot{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;min-height:84px}
 .cup-tree .cup-match{margin:0 0 4px}
-.cup-tree .cup-match>div{height:auto;min-height:36px;padding:7px;font-size:15px}
+.cup-tree .cup-match>div{min-height:36px;padding:7px;font-size:15px}
 .cup-column:not(.last)>.cup-slot::after{content:"";position:absolute;left:100%;width:8px;border:solid var(--linie2);border-width:0}
 /* the label is child 1, so the first slot of a pair is an even child */
 .cup-column:not(.last)>.cup-slot:nth-child(even)::after{top:50%;bottom:0;border-width:2px 2px 0 0}
@@ -100,6 +102,8 @@
   .cup-against{font-size:30px}
   .cup-go{font-size:32px;min-height:76px;padding:18px 28px}
   .cup-info b{font-size:30px}
+  .cup-quiet{min-height:64px;font-size:28px}
+  .cup-byhand{font-size:17px}
   .cup-place .cup-name{font-size:56px}
   .cup-tabs{gap:32px;margin-bottom:14px}
   .cup-tabs button{font-size:28px}
@@ -109,7 +113,7 @@
   .cup-table .pz{min-width:58px}
   .cup-all{font-size:26px}
   .cup-game{font-size:30px}
-  .cup-match>div{height:56px;font-size:34px}
+  .cup-match>div{min-height:56px;font-size:34px}
   .cup-rounds{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
   .cup-tree{grid-template-columns:repeat(var(--columns),minmax(160px,1fr));gap:0 44px}
   .cup-column>.k{font-size:20px}
@@ -137,6 +141,8 @@
   .cup-against{font-size:40px;margin:6px 0 4px}
   .cup-go{font-size:46px;min-height:104px}
   .cup-info b{font-size:40px}
+  .cup-quiet{min-height:80px;font-size:34px}
+  .cup-byhand{font-size:22px}
   .cup-place .cup-name{font-size:72px}
   .cup-tabs button{font-size:40px;min-height:56px}
   .cup-table td{height:92px;font-size:48px}
@@ -147,7 +153,7 @@
   .cup-content.many .cup-table td:is(.nm){font-size:48px}
   .cup-all{font-size:32px;min-height:56px}
   .cup-game{font-size:40px}
-  .cup-match>div{height:68px;font-size:48px}
+  .cup-match>div{min-height:68px;font-size:48px}
   .cup-rounds{display:block}
   .cup-tree{grid-template-columns:repeat(var(--columns),minmax(240px,1fr))}
   .cup-column>.k{font-size:32px;min-height:44px}
@@ -191,6 +197,22 @@
 .cup-input::placeholder{color:#b4b3ad;opacity:1}
 .cup-results{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cup-results .wf-leise{margin:0}
+/* A name that does not fit even at its smallest size is shown whole, on two lines */
+.cup .cup-wrap{white-space:normal;overflow-wrap:anywhere}
+/* Result by hand: one counter per player */
+.cup-hand-goal{margin:0 0 16px;font:400 18px/1.05 var(--hl);letter-spacing:.06em;text-transform:uppercase;color:#b4b3ad}
+.cup-hand-rows{display:flex;flex-direction:column;gap:16px;margin-bottom:24px}
+.cup-hand-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.cup-hand-row>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font:400 34px/1.05 var(--hl);text-transform:uppercase;color:var(--weiss)}
+.cup-legs{display:flex;flex:none;margin-left:auto;align-items:center;background:#1d2025}
+.cup-legs button{width:56px;height:56px;padding:0;border:0;background:#262a30;color:#fff;font:400 28px/1 var(--hl);cursor:pointer}
+.cup-legs button:disabled{opacity:.28;cursor:default}
+.cup-legs b{width:60px;text-align:center;font:400 40px/1 var(--hl);color:var(--weiss)}
+.cup-legs .cup-goal{color:#ff6166}
+.dialog .los:disabled{opacity:.45;box-shadow:none;cursor:default}
+.dialog button:focus-visible{outline:2px solid var(--fokus);outline-offset:3px}
+@media (max-width:600px){.cup-hand-row>span{font-size:26px}}
+@media (min-width:600px) and (min-height:601px){.cup-hand-goal{font-size:22px}.cup-hand-row>span{font-size:48px}.cup-legs button{width:72px;height:72px;font-size:36px}.cup-legs b{width:80px;font-size:56px}}
 @media (max-width:640px){.dialog .titel h2{font-size:36px}}
 @media (min-width:1000px) and (min-height:900px){
   .dialog{width:min(820px,100%)}
@@ -200,4 +222,5 @@
   .dialog .wf-leise,.dialog .los{min-height:80px;font-size:32px}
   .dialog .wf-text,.cup-message{font-size:32px}
   .cup-input{min-height:80px;font-size:32px}
+  .cup-hand-goal{font-size:28px}
 }

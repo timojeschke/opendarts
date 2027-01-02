@@ -44,14 +44,30 @@
     speichern = () => {};   // einstSpeichern() writes through this one as well
     D = { mit: [0, 1], profile: names.map(neuesProfil) };
     BOTS = [];
-    const rules = { start: 501, out: 'double', inn: 'straight', legs: match.legsToWin, sets: 0 };
+    const { startOf, outOf } = Tournament.core;
+    const rules = { start: startOf(state), out: outOf(state), inn: 'straight', legs: match.legsToWin, sets: 0 };
     Object.keys(EINST).filter((k) => !(k in rules)).forEach((k) => Object.defineProperty(rules, k,
       { get: () => EINST[k], set: (v) => { EINST[k] = v }, enumerable: true }));
     SPIEL_EINST = rules;
     TAB = {};
   }
 
-  // Legs, highest finish and 180s of the finished match go into the tournament. false: not stored.
+  /* The visits of each leg in the form the tournament store keeps. The side that threw last won the leg: its
+     visits add up to the start score (a bust counts 0). It also started if it has one visit more than the other side. */
+  function visitsOf(lines, start) {
+    const numbers = [...new Set(lines.flatMap((y) => y.aufnahmen.map((a) => a.leg)))].sort((a, b) => a - b);
+    return numbers.map((number) => {
+      const sides = lines.map((y) => y.aufnahmen.filter((a) => a.leg === number));
+      const winner = sides[0].reduce((sum, a) => sum + a.z, 0) === start ? 0 : 1;
+      const starter = sides[winner].length > sides[1 - winner].length ? winner : 1 - winner;
+      const thrown = Array.from({ length: sides[0].length + sides[1].length }, (_, i) => sides[(starter + i) % 2][i >> 1]);
+      // A leg that does not alternate leaves a hole here; the store then drops the history of the match
+      const last = sides[winner][sides[winner].length - 1];
+      return [starter, (last && last.d) || 3, ...thrown.map((a) => (!a ? null : a.bust ? -1 : a.z))];
+    });
+  }
+
+  // Legs, highest finish and 180s of the finished match go into the tournament, and its visits. false: not stored.
   function record(started) {
     const cup = TournamentStore.load();
     if (!cup) return TournamentStore.absent();   // removed meanwhile is settled, unreadable is not stored
@@ -61,7 +77,8 @@
     try {
       const state = Tournament.finish(cup.state, match.id, lines.map((y) => y.legsGewonnen), Date.now());
       const stats = lines.map((y) => ({ high: y.hochCo || 0, max180: y.aufnahmen.filter((a) => a.z === 180 && !a.bust).length }));
-      return TournamentStore.save({ ...cup, state, stats: { ...cup.stats, [match.id]: stats } });
+      const visits = { ...cup.visits, [match.id]: visitsOf(lines, Tournament.core.startOf(state)) };
+      return TournamentStore.save({ ...cup, state, stats: { ...cup.stats, [match.id]: stats }, visits });
     } catch (e) { console.warn('Tournament: result not stored', e); return false }
   }
 

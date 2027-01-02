@@ -25,7 +25,19 @@ function result(rng, legsToWin) {
   return rng() < 0.5 ? legs : legs.reverse();
 }
 
-function playStep(state, rng, now) {
+// A result by hand for any open match whose players are free, or null
+function enterStep(state, rng, seen) {
+  const busy = Tournament.core.busy(state);
+  const free = state.matches.filter((m) => Tournament.core.isPlayable(state, m) && !m.players.some((id) => busy.has(id)));
+  if (!free.length) return null;
+  const match = rng.pick(free);
+  seen.add('by hand');
+  return Tournament.enterResult(state, match.id, result(rng, match.legsToWin));
+}
+
+function playStep(state, rng, now, seen) {
+  const entered = rng() < 0.1 ? enterStep(state, rng, seen) : null;
+  if (entered) return entered;
   const running = state.matches.filter((m) => m.status === 'running');
   const proposals = Tournament.nextMatches(state);
   const seats = proposals.flatMap((p) => [...p.players, p.writer]).filter(Boolean);
@@ -49,14 +61,14 @@ function change(state, rng, now, joins) {
   return null;
 }
 
-function step(state, rng, now, joins) {
+function step(state, rng, now, joins, seen) {
   try {
     const changed = change(state, rng, now, joins);
     if (changed) return changed;
   } catch (e) {
     if (!REFUSALS.test(e.message)) throw e;
   }
-  return playStep(state, rng, now);
+  return playStep(state, rng, now, seen);
 }
 
 function checkBoards(state) {
@@ -81,13 +93,14 @@ function checkPlaces(state) {
 function run(count, boards, rng, seen) {
   const format = FORMATS[(count + boards) % FORMATS.length];
   const cut = rng.pick([2, 4, 8].filter((c) => c <= count));
-  let state = create(count, { format, cut, boards, legsToWin: 1 + rng.below(3), thirdPlace: rng() < 0.5 });
+  const rules = { start: rng.pick(Tournament.core.STARTS), out: rng.pick(Tournament.core.OUTS), finalLegs: 1 + rng.below(4) };
+  let state = create(count, { format, cut, boards, legsToWin: 1 + rng.below(3), thirdPlace: rng() < 0.5, ...rules });
   const joins = { left: 2 };
   let text = JSON.stringify(state);
   for (let turn = 0; !Tournament.isOver(state); turn++) {
     assert.ok(turn < 3000, 'the tournament does not end');
     const before = state;
-    state = step(before, rng, turn * 1000, joins);
+    state = step(before, rng, turn * 1000, joins, seen);
     assert.equal(JSON.stringify(before), text, 'the old state was changed');
     text = JSON.stringify(state);
     checkBoards(state);
@@ -97,6 +110,10 @@ function run(count, boards, rng, seen) {
   checkRestore(state, text);
   checkPlaces(state);
   for (const match of state.matches) seen.add(match.stage);
+  if (state.start) seen.add('301');
+  if (state.finalLegs && state.matches.some((m) => m.legsToWin === state.finalLegs && m.stage === 'knockout' && m.legs)) {
+    seen.add('final length');
+  }
   if (state.players.some((p) => p.left)) seen.add('left');
   if (state.players.length > count) seen.add('joined');
 }
@@ -114,5 +131,5 @@ export function playAllSizes(boardCounts) {
       }
     }
   }
-  assert.deepEqual([...seen].sort(), ['decider', 'joined', 'knockout', 'league', 'left'], 'the run reached every path');
+  assert.deepEqual([...seen].sort(), ['301', 'by hand', 'decider', 'final length', 'joined', 'knockout', 'league', 'left'], 'the run reached every path');
 }

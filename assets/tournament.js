@@ -60,7 +60,7 @@
     const open = state.matches.some((m) => m.stage === 'decider' && m.status !== 'done');
     if (state.format !== 'league-knockout' || !core.leagueComplete(state) || open) return;
     const seeds = core.rankedOrder(state).slice(0, state.cut);
-    state.matches.push(...core.bracketMatches(seeds, state.legsToWin, state.thirdPlace));
+    state.matches.push(...core.bracketMatches(seeds, state.legsToWin, state.thirdPlace, state.finalLegs));
   }
 
   // Brings a freshly copied state up to date after a change
@@ -83,19 +83,32 @@
   }
 
   function needOptions(options) {
-    const { names, format, legsToWin, cut } = options;
+    const { names, format, legsToWin, cut, start = core.STARTS[0], out = core.OUTS[0], finalLegs = legsToWin } = options;
     const { minPlayers, maxPlayers, maxLegs } = core.LIMITS;
     need(core.FORMATS.includes(format), 'Unknown format: ' + format);
     need(Array.isArray(names) && names.length >= minPlayers && names.length <= maxPlayers,
       'A tournament needs ' + minPlayers + ' to ' + maxPlayers + ' players');
     names.forEach(needName);
     need(core.isInt(legsToWin, 1, maxLegs), 'Legs to win must be 1 to ' + maxLegs);
+    need(core.isInt(finalLegs, 1, maxLegs), 'Legs to win in the final must be 1 to ' + maxLegs);
+    need(core.STARTS.includes(start), 'A leg starts at ' + core.STARTS.join(' or '));
+    need(core.OUTS.includes(out), 'A leg ends with ' + core.OUTS.join(' or ') + ' out');
     if (format !== 'league-knockout') return;
     need(core.CUTS.includes(cut) && cut <= names.length, 'The cut must be 2, 4 or 8 and not exceed the number of players');
   }
 
+  // Only what differs from the default is written, so that a plain tournament reads as it always did
+  function chosenRules({ format, legsToWin, start = core.STARTS[0], out = core.OUTS[0], finalLegs = legsToWin }) {
+    return {
+      ...(start !== core.STARTS[0] && { start }),
+      ...(out !== core.OUTS[0] && { out }),
+      ...(format !== 'league' && finalLegs !== legsToWin && { finalLegs }),
+    };
+  }
+
   /* options: names (start order, also the knockout seeding), format, legsToWin, cut (league-knockout),
-     thirdPlace, boards, minutesPerLeg (assumed until the first match is finished). */
+     thirdPlace, boards, minutesPerLeg (assumed until the first match is finished), start (501 or 301),
+     out ('double' or 'single'), finalLegs (legs to win in the knockout final). */
   T.create = (options) => {
     needOptions(options);
     const { names, format, legsToWin, cut, thirdPlace = false, boards = 1, minutesPerLeg = DEFAULT_MINUTES_PER_LEG } = options;
@@ -105,11 +118,35 @@
     const state = {
       v: core.VERSION, format, legsToWin, cut: format === 'league-knockout' ? cut : 0,
       thirdPlace: format !== 'league' && thirdPlace === true, boards, minutesPerLeg, seq: 0, players: [], matches: [],
+      ...chosenRules(options),
     };
     const ids = names.map((name) => addPlayer(state, name));
-    if (format === 'knockout') state.matches = core.bracketMatches(ids, legsToWin, state.thirdPlace);
+    if (format === 'knockout') state.matches = core.bracketMatches(ids, legsToWin, state.thirdPlace, state.finalLegs);
     else core.roundRobin(ids).forEach((pair) => addLeagueMatch(state, pair));
     return core.settle(state);
+  };
+
+  /* The given names in a random order (Fisher-Yates, every order equally likely). random returns a number
+     from 0 up to, not including, 1; the kernel itself has no source of chance. */
+  T.shuffle = (names, random) => {
+    const order = names.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+  };
+
+  /* The pairings T.create would build for these options, as [name, name] in playing order of the first round;
+     [name, null] for a bye (bracket) and for whoever sits out the first league round. */
+  T.firstRound = (options) => {
+    const state = T.create(options);
+    const opening = state.format === 'knockout' ? state.matches.filter((m) => m.round === 1)
+      : state.matches.slice(0, Math.floor(state.players.length / 2));
+    const drawn = new Set(opening.flatMap((m) => m.players));
+    const sittingOut = state.players.filter((p) => !drawn.has(p.id)).map((p) => [p.id, null]);
+    const name = (id) => (id === null ? null : core.playerById(state, id).name);
+    return opening.map((m) => m.players).concat(sittingOut).map((pair) => pair.map(name));
   };
 
   function joinLeague(state, name) {
@@ -231,6 +268,22 @@
     endMatch(next, match, now);
     return core.settle(next);
   };
+
+  /* A result that was thrown without the app (another board, on paper). The match counts as played, so nothing
+     that depends on it is recalculated; it has no time of play (both times are 0) and takes no board. */
+  T.enterResult = (state, matchId, legs) => {
+    const next = core.copy(state);
+    const match = matchById(next, matchId);
+    need(core.isPlayable(next, match), 'A result by hand is only for a match that has not been started');
+    const busy = core.busy(next);
+    need(!match.players.some((id) => busy.has(id)), 'A player of this match is busy on another board');
+    needResult(legs, match);
+    Object.assign(match, { status: 'done', legs: legs.slice(), board: 1, startedAt: 0, endedAt: 0,
+      startSeq: takeSeq(next), endSeq: takeSeq(next) });
+    return core.settle(next);
+  };
+
+  T.isByHand = (match) => match.status === 'done' && match.startedAt === 0 && match.endedAt === 0;
 
   // Has anything that follows from this result already been started?
   function dependentStarted(state, match) {

@@ -227,13 +227,15 @@
   const needsThrowing = (state, matches, m) => m.status !== 'done' && [0, 1].every((side) => canFill(state, matches, m, side));
 
   // Expected legs of a match: the middle between a whitewash and the longest possible match
-  const expectedLegs = (state) => (3 * state.legsToWin - 1) / 2;
+  const expectedLegs = (match) => (3 * match.legsToWin - 1) / 2;
 
-  // Mean of the matches that were really played to a result; before the first one the assumed leg time
-  function matchDuration(state) {
+  /* Mean time of a leg in the matches that were really played to a result; before the first one the assumed
+     leg time, which is meant for 501 and shrinks with the score to throw. */
+  function legDuration(state) {
     const played = state.matches.filter((m) => m.stage !== 'decider' && m.legs && !m.walkover && m.endedAt > m.startedAt);
-    if (played.length) return played.reduce((sum, m) => sum + m.endedAt - m.startedAt, 0) / played.length;
-    return state.minutesPerLeg * MINUTE_MS * expectedLegs(state);
+    if (!played.length) return state.minutesPerLeg * MINUTE_MS * core.startOf(state) / core.STARTS[0];
+    return played.reduce((sum, m) => sum + m.endedAt - m.startedAt, 0)
+      / played.reduce((sum, m) => sum + expectedLegs(m), 0);
   }
 
   // Time for one stage: remaining times spread over the boards, running matches first
@@ -271,12 +273,12 @@
      takes the share of one leg of a match; matches that will never be thrown take no time. */
   T.estimate = (state, now) => {
     if (!Number.isFinite(now) || now < 0) throw new Error('The time (now) must be a number of milliseconds');
-    const duration = matchDuration(state);
+    const perLeg = legDuration(state);
     const bracket = core.bracketOrPreview(state).matches;
     const thrown = (m) => needsThrowing(state, bracket, m);
     const remaining = (m) => {
       if (!thrown(m)) return 0;
-      const whole = m.stage === 'decider' ? duration / expectedLegs(state) : duration;
+      const whole = perLeg * expectedLegs(m);
       return m.status === 'running' ? Math.max(0, whole - Math.max(0, now - m.startedAt)) : whole;
     };
     const league = state.matches.filter((m) => m.stage !== 'knockout' && thrown(m));

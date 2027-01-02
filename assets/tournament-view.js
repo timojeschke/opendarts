@@ -14,6 +14,9 @@
   }
   const DASH = '–';
 
+  const formatName = (format) =>
+    ({ league: Sprache.t('Liga'), knockout: Sprache.t('K.-o.'), 'league-knockout': Sprache.t('Liga + K.-o.') })[format];
+
   const playerName = (state, id) => state.players.find((p) => p.id === id).name;
   const knockout = (state) => state.matches.filter((m) => m.stage === 'knockout');
   const roundSize = (state, round) => knockout(state).filter((m) => m.round === round && !m.third).length;
@@ -102,7 +105,7 @@
       if (!group) groups.push(group = { title, rows: [] });
       group.rows.push({
         names: match.players.map((id) => (id === null ? Sprache.t('offen') : playerName(state, id))),
-        result: result(match), running: match.status === 'running',
+        result: result(match), running: match.status === 'running', byHand: Tournament.isByHand(match),
       });
     };
     for (const match of state.matches) {
@@ -166,5 +169,5 @@
     };
   }
 
-  window.TournamentView = { card, table, shownRows, gameGroups, statistics, places, bracket };
+  window.TournamentView = { formatName, card, table, shownRows, gameGroups, statistics, places, bracket };
 })();

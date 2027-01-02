@@ -104,7 +104,7 @@ test('the number of games comes from the kernel and fits the game type', () => {
   assert.equal(countText(p), '6 SPIELER · 6 SPIELE');
 });
 
-test('the line shows the game type, 501 and the legs, in the singular too', () => {
+test('the line shows the game type, the points and the legs, in the singular too', () => {
   const p = openSheet(['Alex', 'Robin']);
   assert.deepEqual(p.text('.cup-summary'), ['Liga · 501 · 2 LEGS ZUM SIEG']);
   p.dialog('Weniger Legs');
@@ -113,7 +113,7 @@ test('the line shows the game type, 501 and the legs, in the singular too', () =
 
 test('the settings of the dialog start at league, two legs and one board', () => {
   const p = openSheet(NAMES);
-  assert.deepEqual(sheetRows(p), ['Format', 'Legs zum Sieg', 'Boards', 'Spiel', 'Turniername']);
+  assert.deepEqual(sheetRows(p), ['Format', 'Punkte', 'Out', 'Legs zum Sieg', 'Boards']);
   assert.deepEqual([p.draft().format, p.draft().legsToWin, p.draft().boards], ['league', 2, 1]);
   // The focus starts on the chosen format, not in the optional name field below
   assert.deepEqual(p.made.filter((el) => el.autofocus).map((el) => el.textContent), ['Liga']);
@@ -229,9 +229,9 @@ test('from a finished tournament the next one starts only after a question', () 
   p.dialog('ABBRECHEN');
   assert.ok(p.storage.data[SLOT]);
   p.pressButton('NEUES TURNIER');
-  assert.match(p.body.textContent, /Das beendete Turnier und alle Ergebnisse werden gelöscht\./);
+  assert.match(p.body.textContent, /Das beendete Turnier steht danach unter FRÜHERE\./);
   p.dialog('NEUES TURNIER');
-  assert.deepEqual(plain(p.storage.data), {});
+  assert.deepEqual(Object.keys(p.storage.data), ['od-tournament-archive-v1'], 'only the archived tournament is left');
   assert.equal(p.main.dataset.view, 'setup');
 });
 
@@ -616,4 +616,125 @@ test('the title survives starting a match and a change through the menu', () => 
   changed.dialog('SPIELER GEHT');
   assert.equal(changed.saved().title, 'Cup');
   assert.notEqual(changed.stored().players.find((x) => x.name === 'Sam').left, null);
+});
+
+const pairsShown = (p) => p.main.querySelectorAll('.cup-round-pair').map((pair) => pair.textContent);
+// The league stores its matches round by round
+const firstMatches = (state, count) => {
+  const name = (id) => state.players.find((x) => x.id === id).name;
+  return state.matches.slice(0, count).map((m) => m.players.map(name).join('–'));
+};
+// A fixed source of chance, so the drawn order differs from the typed one
+const chance = (t) => { let at = 0; t.mock.method(Math, 'random', () => [0.1, 0.7, 0.3, 0.9, 0.2][at++ % 5]); };
+
+test('a draw mixes and numbers the list, and the round shown is the one that starts, also after a reload', (t) => {
+  const storage = fakeStorage();
+  const p = withNames(NAMES, { storage });
+  assert.deepEqual(pairsShown(p), []);
+  chance(t);
+  p.pressButton('AUSLOSEN');
+  const drawn = p.draft().names;
+  assert.deepEqual([...drawn].sort(), [...NAMES].sort());
+  assert.notDeepEqual(drawn, NAMES);
+  assert.deepEqual(p.text('.cup-nums'), ['1', '2', '3', '4', '5', '6']);
+  const shown = pairsShown(p);
+  assert.equal(shown.length, 3);
+  const again = open({ storage });
+  assert.deepEqual(pairsShown(again), shown);
+  assert.ok(again.buttons().includes('NEU AUSLOSEN'));
+  again.pressButton('TURNIER STARTEN');
+  assert.deepEqual(firstMatches(again.stored(), shown.length), shown);
+});
+
+test('a name added or removed after the draw takes the drawn round away', () => {
+  for (const change of [(p) => p.enter('Mika'), (p) => p.pressButton('Alex entfernen')]) {
+    const p = withNames(NAMES);
+    p.pressButton('AUSLOSEN');
+    change(p);
+    assert.deepEqual(pairsShown(p), []);
+    assert.deepEqual(p.text('.cup-nums'), []);
+    assert.equal(p.draft().drawn, false);
+    assert.ok(p.buttons().includes('AUSLOSEN'));
+  }
+});
+
+test('the drawn round follows the format and names who has no match in it', () => {
+  const p = withNames(NAMES.slice(0, 5));
+  p.pressButton('AUSLOSEN');
+  assert.equal(pairsShown(p).filter((pair) => pair.endsWith('–setzt aus')).length, 1);
+  p.pressButton('ÄNDERN');
+  p.dialog('K.-o.');
+  assert.equal(pairsShown(p).filter((pair) => pair.endsWith('–Freilos')).length, 3);
+});
+
+test('a stored draw is only shown for the list it was made for', () => {
+  for (const [names, shown] of [[['Alex', 'Robin'], 1], [['Alex', 'Robin', ' '], 0], [['Alex'], 0]]) {
+    const storage = fakeStorage();
+    storage.data[DRAFT] = JSON.stringify({ names, drawn: true });
+    assert.equal(pairsShown(open({ storage })).length, shown, JSON.stringify(names));
+  }
+});
+
+test('the draw button waits for the second player', () => {
+  const p = withNames(['Alex']);
+  assert.equal(p.main.querySelector('.cup-draw').hidden, true);
+  p.enter('Robin');
+  assert.equal(p.main.querySelector('.cup-draw').hidden, false);
+});
+
+const summaryText = (p) => p.text('.cup-summary')[0];
+const storedRules = (state) => [state.start, state.out, state.finalLegs];
+
+test('points, out and the length of the final are chosen, shown in the line and stored with the tournament', () => {
+  const p = openSheet(NAMES.slice(0, 4));
+  p.dialog('301');
+  p.dialog('Single');
+  assert.equal(summaryText(p), 'Liga · 301 · Single Out · 2 LEGS ZUM SIEG');
+  p.dialog('K.-o.');
+  p.dialog('Mehr Legs im Finale');
+  assert.equal(summaryText(p), 'K.-o. · 301 · Single Out · 2 LEGS ZUM SIEG · FINALE 3');
+  p.dialog('FERTIG');
+  p.pressButton('TURNIER STARTEN');
+  assert.deepEqual(storedRules(p.stored()), [301, 'single', 3]);
+  assert.deepEqual(p.stored().matches.map((m) => m.legsToWin), [2, 2, 3]);
+});
+
+test('the usual rules are not written into the tournament', () => {
+  const p = withNames(NAMES.slice(0, 4));
+  p.pressButton('TURNIER STARTEN');
+  assert.deepEqual(storedRules(p.stored()), [undefined, undefined, undefined]);
+});
+
+test('the final follows the legs of the other matches until it is chosen itself', () => {
+  const p = openSheet(NAMES.slice(0, 4));
+  p.dialog('K.-o.');
+  const finalShown = () => p.body.querySelectorAll('.cup-field')
+    .find((row) => row.querySelector('.k').textContent === 'Legs im Finale').querySelector('b').textContent;
+  p.dialog('Mehr Legs');
+  assert.equal(finalShown(), '3');
+  p.dialog('Mehr Legs im Finale');
+  p.dialog('Weniger Legs');
+  assert.equal(finalShown(), '4');
+  assert.equal(p.draft().finalLegs, 4);
+});
+
+test('the length of a final is only offered where there is one', () => {
+  const p = openSheet(NAMES);
+  assert.ok(!sheetRows(p).includes('Legs im Finale'));
+  p.dialog('Liga + K.-o.');
+  assert.ok(sheetRows(p).includes('Legs im Finale'));
+  p.dialog('Mehr Legs im Finale');
+  p.dialog('Liga');
+  assert.ok(!sheetRows(p).includes('Legs im Finale'));
+  assert.equal(summaryText(p), 'Liga · 501 · 2 LEGS ZUM SIEG');
+});
+
+test('only rules the kernel takes come back from a stored draft', () => {
+  const draftOf = (rules) => {
+    const storage = fakeStorage();
+    storage.data[DRAFT] = JSON.stringify({ names: ['Alex', 'Robin'], format: 'knockout', ...rules });
+    return summaryText(open({ storage }));
+  };
+  assert.equal(draftOf({ start: 301, out: 'single', finalLegs: 11 }), 'K.-o. · 301 · Single Out · 2 LEGS ZUM SIEG · FINALE 11');
+  assert.equal(draftOf({ start: '301', out: 'master', finalLegs: 12 }), 'K.-o. · 501 · 2 LEGS ZUM SIEG');
 });

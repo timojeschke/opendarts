@@ -17,6 +17,10 @@
     [/last player/, () => Sprache.t('Der letzte Spieler kann nicht gehen.')],
     [/match that depends/, () => Sprache.t('Zu spät: Ein Spiel, das davon abhängt, hat schon begonnen.')],
     [/played match can be corrected/, () => Sprache.t('Nur gespielte Ergebnisse lassen sich korrigieren.')],
+    [/by hand is only for a match/, () => Sprache.t('Von Hand geht das nur bei einem Spiel, das noch nicht gestartet ist.')],
+    [/busy on another board/, () => Sprache.t('Ein Spieler dieses Spiels ist gerade an einem anderen Board.')],
+    [/Invalid result/, () => Sprache.t('Genau ein Spieler muss die Legs zum Sieg erreichen.')],
+    [/Unknown match/, () => Sprache.t('Dieses Spiel gibt es nicht mehr.')],
   ];
   const sentence = (e) => (SENTENCES.find(([pattern]) => pattern.test(e.message)) || [null, () => Sprache.t('Das geht gerade nicht.')])[1]();
 
@@ -94,6 +98,44 @@
       node('div', 'cup-results', ...all.map((legs) => choice(`${legs[0]} : ${legs[1]}`, () => apply((s) => Tournament.correct(s, matchId, legs))))));
   }
 
+  /* A result thrown without the app: one counter per player, from 0 up to the legs the match goes to.
+     Only one of the two can get there, and only then it can be saved. */
+  function handSheet(matchId) {
+    const { state } = asked;
+    const match = state.matches.find((x) => x.id === matchId);
+    const goal = match.legsToWin, legs = [0, 0];
+    const save = button('los', Sprache.t('EINTRAGEN'), () => apply((s) => Tournament.enterResult(s, matchId, legs)));
+    const counters = names(state, match).map((name, side) => {
+      const value = node('b');
+      const step = (by, sign, label) => {
+        const el = button('', sign, () => {
+          legs[side] += by;
+          draw();
+          // A step that reached its end is disabled: the focus moves to the opposite one
+          if (el.disabled) (by > 0 ? less : more).focus({ preventScroll: true });
+        });
+        el.setAttribute('aria-label', label);
+        return el;
+      };
+      const less = step(-1, '−', Sprache.t('{name}: ein Leg weniger', { name })),
+        more = step(1, '+', Sprache.t('{name}: ein Leg mehr', { name }));
+      const row = node('div', 'cup-hand-row', node('span', '', name), node('div', 'cup-legs', less, value, more));
+      return { side, value, less, more, row };
+    });
+    function draw() {
+      for (const { side, value, less, more } of counters) {
+        value.textContent = String(legs[side]);
+        value.className = legs[side] === goal ? 'cup-goal' : '';
+        less.disabled = legs[side] === 0;
+        more.disabled = legs[side] === goal || (legs[side] === goal - 1 && legs[1 - side] === goal);
+      }
+      save.disabled = !legs.includes(goal);
+    }
+    draw();
+    show(Sprache.t('Ergebnis eintragen'), node('p', 'cup-hand-goal', Sprache.t('Legs · erster auf {n}', { n: goal })),
+      node('div', 'cup-hand-rows', ...counters.map((c) => c.row)), save);
+  }
+
   function leaveList() {
     const { state } = asked;
     show(Sprache.t('Spieler geht'), ...state.players.filter((p) => p.left === null).map((player) => choice(player.name, () =>
@@ -121,17 +163,35 @@
     show(title, node('p', 'wf-text', text), button('los', yes, onyes), choice(Sprache.t('ABBRECHEN'), close));
   }
 
-  function remove() {
-    if (!Store.clear()) return false;
+  // { removed, archived, unfiled } as the store says it
+  function remove(anyway) {
+    const gone = Store.retire(anyway);
+    if (!gone.removed) return gone;
     try { localStorage.removeItem('od-spiel-v1-x01-tournament') } catch (e) { console.warn('Tournament: stored game not removed', e) }
-    return true;
+    return gone;
   }
+  // The tournament cannot be filed: it goes only after a second yes. The focus starts on the way out
+  function confirmLoss(title) {
+    confirm(title, Sprache.t('Das Turnier lässt sich nicht unter FRÜHERE ablegen, der Speicher ist voll. Beim Beenden wird es gelöscht.'),
+      Sprache.t('TURNIER LÖSCHEN'), () => endTournament(title, true));
+    overlay.querySelector('.wf-leise').focus({ preventScroll: true });
+  }
+
   // Only the tournament the question was about is removed
-  function endTournament() {
+  function endTournament(title, anyway = false) {
     if (!unchanged()) return giveUp();
-    if (!remove()) return say(Sprache.t('Speichern nicht möglich. Speicher voll oder gesperrt.'));
+    const keeping = Store.keeps(asked);
+    const { removed, archived, unfiled } = remove(anyway);
+    if (unfiled) return confirmLoss(title);
+    if (!removed) return say(Sprache.t('Speichern nicht möglich. Speicher voll oder gesperrt.'));
     close();
-    changed();
+    const lost = keeping && !archived && !anyway;
+    changed(lost ? Sprache.t('Das Turnier ließ sich nicht unter FRÜHERE ablegen. Es ist gelöscht.') : '');
+  }
+
+  // The page under an open question changed with the address: the question goes
+  function dismiss() {
+    if (overlay) close();
   }
 
   function prepare(onchange, cup) {
@@ -145,8 +205,32 @@
   // After the last match: the finished tournament only goes after a question
   function newTournament(onchange, cup) {
     prepare(onchange, cup);
-    confirm(Sprache.t('Neues Turnier'), Sprache.t('Das beendete Turnier und alle Ergebnisse werden gelöscht.'),
-      Sprache.t('NEUES TURNIER'), endTournament);
+    // Without a played match nothing is archived
+    const title = Sprache.t('Neues Turnier');
+    confirm(title, Store.keeps(cup) ? Sprache.t('Das beendete Turnier steht danach unter FRÜHERE.')
+      : Sprache.t('Das beendete Turnier und alle Ergebnisse werden gelöscht.'),
+      Sprache.t('NEUES TURNIER'), () => endTournament(title));
+    Dialog.oeffnen(overlay);
+  }
+
+  // Only this entry, and only after a question
+  function removeEarlier(entry, done) {
+    prepare(done);
+    // The ids of the archive are used again: the time tells this entry from a newer one with the same id
+    const stored = () => Store.archived().some((x) => x.id === entry.id && x.savedAt === entry.savedAt);
+    confirm(Sprache.t('Turnier löschen'), Sprache.t('Dieses Turnier wird gelöscht. Das lässt sich nicht zurücknehmen.'),
+      Sprache.t('TURNIER LÖSCHEN'), () => {
+        if (stored() && !Store.removeArchived(entry.id)) return say(Sprache.t('Löschen nicht möglich. Speicher voll oder gesperrt.'));
+        close();
+        done();
+      });
+    Dialog.oeffnen(overlay);
+  }
+
+  // cup is the tournament on the page, matchId the match its card shows
+  function enterResult(onchange, cup, matchId) {
+    prepare(onchange, cup);
+    handSheet(matchId);
     Dialog.oeffnen(overlay);
   }
 
@@ -156,10 +240,13 @@
       choice(Sprache.t('ERGEBNIS KORRIGIEREN'), correctList),
       choice(Sprache.t('SPIELER GEHT'), leaveList),
       choice(Sprache.t('SPIELER KOMMT DAZU'), joinForm),
-      choice(Sprache.t('TURNIER BEENDEN'), () => confirm(Sprache.t('Turnier beenden'),
-        Sprache.t('Das Turnier und alle Ergebnisse werden gelöscht.'), Sprache.t('TURNIER BEENDEN'), endTournament)));
+      choice(Sprache.t('TURNIER BEENDEN'), () => {
+        const title = Sprache.t('Turnier beenden');
+        confirm(title, Store.keeps(cup) ? Sprache.t('Das Turnier steht danach unter FRÜHERE.')
+          : Sprache.t('Das Turnier und alle Ergebnisse werden gelöscht.'), Sprache.t('TURNIER BEENDEN'), () => endTournament(title));
+      }));
     Dialog.oeffnen(overlay);
   }
 
-  window.TournamentMenu = { open, newTournament };
+  window.TournamentMenu = { open, newTournament, enterResult, removeEarlier, dismiss };
 })();

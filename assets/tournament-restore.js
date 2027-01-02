@@ -8,6 +8,8 @@
 
   const MAX_JSON_CHARS = 2000000;
   const STATE_KEYS = ['v', 'format', 'legsToWin', 'cut', 'thirdPlace', 'boards', 'minutesPerLeg', 'seq', 'players', 'matches'];
+  // Present only where a tournament differs from the default, and then with no other value
+  const OPTIONAL_KEYS = ['start', 'out', 'finalLegs'];
   const PLAYER_KEYS = ['id', 'name', 'left'];
   const MATCH_KEYS = ['id', 'stage', 'players', 'legsToWin', 'status', 'legs', 'walkover', 'void', 'board', 'writer',
     'startedAt', 'endedAt', 'startSeq', 'endSeq'];
@@ -19,9 +21,23 @@
   const isTime = (value) => value === null || (Number.isFinite(value) && value >= 0 && value <= core.LIMITS.maxTime);
   const isSeq = (value, state) => value === null || core.isInt(value, 1, state.seq);
 
+  function validChoices(state) {
+    const has = (key) => Object.hasOwn(state, key);
+    const finalFits = () => state.format !== 'league' && core.isInt(state.finalLegs, 1, core.LIMITS.maxLegs)
+      && state.finalLegs !== state.legsToWin;
+    return (!has('start') || state.start === 301) && (!has('out') || state.out === 'single')
+      && (!has('finalLegs') || finalFits());
+  }
+
+  function validKeys(state) {
+    if (!isObject(state)) return false;
+    const chosen = OPTIONAL_KEYS.filter((key) => Object.hasOwn(state, key));
+    return hasKeys(state, STATE_KEYS.concat(chosen)) && validChoices(state);
+  }
+
   function validHead(state) {
     const { maxLegs, maxBoards, maxMinutesPerLeg } = core.LIMITS;
-    return hasKeys(state, STATE_KEYS) && state.v === core.VERSION && core.FORMATS.includes(state.format)
+    return validKeys(state) && state.v === core.VERSION && core.FORMATS.includes(state.format)
       && core.isInt(state.legsToWin, 1, maxLegs) && core.isInt(state.boards, 1, maxBoards)
       && (state.format === 'league-knockout' ? core.CUTS.includes(state.cut) : state.cut === 0)
       && Array.isArray(state.players) && state.cut <= state.players.length
@@ -97,12 +113,16 @@
     return match.stage === 'league' || validDecider(match, state, ids);
   }
 
+  // What a bracket match needs is checked with the bracket
+  const validLength = (match, state) => (match.stage === 'knockout' ? core.isInt(match.legsToWin, 1, core.LIMITS.maxLegs)
+    : match.legsToWin === (match.stage === 'decider' ? 1 : state.legsToWin));
+
   function validMatch(match, state, ids) {
     if (!isObject(match) || !Object.keys(STAGE_FIELDS).includes(match.stage)) return false;
     if (!hasKeys(match, MATCH_KEYS.concat(STAGE_FIELDS[match.stage]))) return false;
     return typeof match.id === 'string' && typeof match.walkover === 'boolean' && typeof match.void === 'boolean'
-      && match.legsToWin === (match.stage === 'decider' ? 1 : state.legsToWin)
-      && validPeople(match, ids) && validProgress(match, state) && validStage(match, state, ids) && validResult(match, state);
+      && validLength(match, state) && validPeople(match, ids) && validProgress(match, state)
+      && validStage(match, state, ids) && validResult(match, state);
   }
 
   const unique = (values) => new Set(values).size === values.length;
@@ -188,8 +208,8 @@
     if (!matches.length) return state.format !== 'knockout';
     const size = 2 * matches.filter((m) => m.round === 1).length;
     const seeds = Array.from({ length: size }, (_, i) => 'p' + (i + 1));
-    const shape = (m) => [m.id, m.round, m.slot, m.third].join(' ');
-    const expected = core.bracketMatches(seeds, 1, state.thirdPlace).map(shape);
+    const shape = (m) => [m.id, m.round, m.slot, m.third, m.legsToWin].join(' ');
+    const expected = core.bracketMatches(seeds, state.legsToWin, state.thirdPlace, state.finalLegs).map(shape);
     return state.format !== 'league' && [2, 4, 8, 16, 32].includes(size)
       && core.sameMembers(matches.map(shape), expected) && validDraw(state, matches) && validAdvance(matches);
   }

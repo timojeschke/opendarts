@@ -4,40 +4,42 @@
    tournament-menu.js, the picture of the finished tournament in tournament-winner.js. */
 (() => {
   'use strict';
-  const View = TournamentView, Store = TournamentStore, Winner = TournamentWinner;
+  const View = TournamentView, Store = TournamentStore, Winner = TournamentWinner, Earlier = TournamentEarlier;
+  const { node, button, label, pairLine, tabsFor, tabBar, fit } = TournamentPanels;
   const main = document.getElementById('cup'), menuButton = document.getElementById('cupMenu');
-  // How many table rows fit, and how many of them are the top of the table (sizes as in tournament-page.css)
-  const SIZES = [['(min-width:1000px) and (min-height:900px)', { max: 7, top: 6 }], ['(max-width:599px)', { max: 6, top: 5 }]];
   const ui = { tab: 0, all: false, error: '' };
   let running = false;   // a tournament is being played: the screen stays on
   let shown = null;      // the tournament on the page, so that the menu removes no other one
-
-  function node(tag, className, ...children) {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    el.append(...children.filter((c) => c !== null && c !== undefined && c !== ''));
-    return el;
-  }
-  function button(className, label, onclick) {
-    const el = node('button', className, label);
-    el.type = 'button';
-    el.onclick = onclick;
-    return el;
-  }
-  // A closing number stays with its word ("place 3")
-  const label = (text) => node('div', 'k', text.replace(/ (?=\d+$)/, '\u00a0'));
+  // A change of page that has not happened after this long was stopped: by the user, or answered without a page
+  const LEAVE_MS = 3000;
+  let leaving = null;    // timer while a match is being opened, the page is still on the screen
+  // Two clicks closer than this in time and place are one double click
+  const DOUBLE_MS = 500, DOUBLE_PX = 32;
+  let tap = null;        // the last click of a pointer
 
   function open(matchId) {
     location.href = Store.address('x01', '?turnier=' + encodeURIComponent(matchId));   // nosemgrep: javascript.browser.security.js-open-redirect-from-function -- fixed path of this app, the match id is only an encoded query value
   }
 
   function startMatch() {
+    // With two boards a second tap would start the next match while the first one opens
+    if (leaving !== null) return;
     const cup = Store.load();
     const proposal = cup && Tournament.nextMatches(cup.state)[0];
     if (!proposal) return render();
     const state = Tournament.start(cup.state, proposal, Date.now());
-    if (Store.save({ ...cup, state })) return open(proposal.matchId);
+    if (Store.save({ ...cup, state })) {
+      leaving = setTimeout(stayed, LEAVE_MS);
+      return open(proposal.matchId);
+    }
     ui.error = Sprache.t('Speichern nicht möglich. Speicher voll oder gesperrt.');
+    render();
+  }
+
+  // Drawn anew the card offers to go on with the match that runs, so that no second one is started
+  function stayed() {
+    leaving = null;
+    clearError();
     render();
   }
 
@@ -45,12 +47,13 @@
     ? button('cup-go', Sprache.t('WEITERSPIELEN'), () => open(card.matchId))
     : button('cup-go', Sprache.t('SPIEL STARTEN'), startMatch);
 
-  // Names side by side, on two lines when they are long; each one ends in an ellipsis on its own.
-  // A dash stays behind the first name, so that no line starts with it.
-  function pairLine(parts, separator) {
-    return node('div', 'cup-line', ...parts.map((part, i) => (separator === '–'
-      ? node('b', 'cup-part', node('span', 'cup-fit', part), i < parts.length - 1 ? node('i', '', separator) : null)
-      : node('b', 'cup-fit', i ? node('i', '', separator + ' ') : null, part))));
+  // Only a match nobody has started takes a result by hand; the button is drawn under the start button
+  function handButton(card) {
+    if (card.running) return null;
+    return button('cup-quiet cup-hand', Sprache.t('ERGEBNIS EINTRAGEN'), () => {
+      clearError();
+      TournamentMenu.enterResult(afterHandResult, shown, card.matchId);
+    });
   }
   function info(title, parts) {
     return parts ? node('div', '', label(title), pairLine(parts, '–')) : null;
@@ -60,7 +63,7 @@
     const [first, second] = card.names;
     return node('section', 'cup-card', label(card.title),
       node('div', 'cup-pair', node('div', 'cup-name', first), node('div', 'cup-against', Sprache.t('gegen')), node('div', 'cup-name', second)),
-      startButton(card),
+      startButton(card), handButton(card),
       node('div', 'cup-info', info(Sprache.t('Schreiber'), card.writer && [card.writer]), info(Sprache.t('Danach'), card.then)));
   }
 
@@ -94,86 +97,7 @@
     return node('section', 'cup-card', node('p', '', Sprache.t('Gerade kann kein Spiel starten.')));
   }
 
-  // ---------- Tables ----------
-
-  function row(cells, tag = 'td') {
-    return node('tr', '', ...cells.map(([className, text]) => node(tag, className, ...[].concat(text))));
-  }
-  function grid(head, rows) {
-    return node('table', 'cup-table', node('thead', '', row(head, 'th')), node('tbody', '', ...rows));
-  }
-
-  function tableTab(state, card) {
-    const size = (SIZES.find(([query]) => matchMedia(query).matches) || [null, { max: 8, top: 6 }])[1];
-    const all = View.table(state), current = card ? state.matches.find((m) => m.id === card.matchId).players : [];
-    const shown = ui.all ? { rows: all, cut: false } : View.shownRows(all, size.max, size.top, current);
-    const rows = shown.rows.map((r) => row([['pz' + (r.place < 4 && !r.left ? ' top' : ''), String(r.place)],
-      ['nm', [node('span', 'cup-fit', r.name), r.left ? node('span', 'cup-gone', Sprache.t('gegangen')) : null]], ['ne', r.diff], ['pt', r.points]]));
-    const table = grid([['pz', ''], ['nm', Sprache.t('Name')], ['ne', Sprache.t('Diff.')], ['pt', Sprache.t('Punkte')]], rows);
-    if (!shown.cut) return [table];
-    return [table, button('cup-all', Sprache.t('Alle {n} ansehen', { n: all.length }), () => { ui.all = true; render() })];
-  }
-
-  function gamesTab(state) {
-    return View.gameGroups(state).map((group) => node('div', 'cup-group', label(group.title), ...group.rows.map((game) =>
-      node('div', 'cup-game' + (game.running ? ' now' : ''), pairLine(game.names, '–'), node('b', '', game.result)))));
-  }
-
-  function statisticsTab(cup) {
-    const { rows, hasMax } = View.statistics(cup);
-    const columns = (name, high, max) => [['nm', name], ['ne', high]].concat(hasMax ? [['pt', max]] : []);
-    return [grid(columns(Sprache.t('Name'), Sprache.t('Finish'), Sprache.t('180er')), rows.map((r) => row(columns(r.name, r.high, r.max180))))];
-  }
-
-  // ---------- Bracket ----------
-
-  function matchBox(match) {
-    return node('div', 'cup-match' + (match.current ? ' now' : ''), ...match.sides.map((s) =>
-      node('div', s.isWinner || (match.current && match.open) ? 'win' : '', node('span', 'cup-fit', s.name),
-        node('b', '', s.legs === null ? '' : String(s.legs)))));
-  }
-
-  function roundTab(state, card) {
-    const tree = View.bracket(state, card && card.matchId);
-    const shown = tree.rounds.slice(tree.current, tree.current + 2);
-    if (tree.third && tree.current + 2 >= tree.rounds.length) shown.push(tree.third);
-    return [node('div', 'cup-rounds', ...shown.map((round) => node('div', '', label(round.title), ...round.matches.map(matchBox))))];
-  }
-
-  function treeTab(state, card) {
-    const tree = View.bracket(state, card && card.matchId);
-    const columns = tree.rounds.map((round) => node('div', 'cup-column', label(round.title),
-      ...round.matches.map((m) => node('div', 'cup-slot', matchBox(m)))));
-    columns[columns.length - 1].classList.add('last');
-    // Fixed places: the third-place box would otherwise push a column into a new row.
-    columns.forEach((column, i) => { column.style.gridColumn = String(i + 1); });
-    const third = tree.third && node('div', 'cup-third', label(tree.third.title), matchBox(tree.third.matches[0]));
-    const el = node('div', 'cup-tree', ...columns, third);
-    el.style.setProperty('--columns', String(columns.length));
-    return [el];
-  }
-
   // ---------- Page ----------
-
-  function tabsFor(cup, card) {
-    const { state } = cup;
-    const last = [Sprache.t('STATISTIK'), () => statisticsTab(cup)];
-    if (state.matches.some((m) => m.stage === 'knockout')) {
-      return [[Sprache.t('RUNDE'), () => roundTab(state, card)], [Sprache.t('BAUM'), () => treeTab(state, card), true], last];
-    }
-    return [[Sprache.t('TABELLE'), () => tableTab(state, card)], [Sprache.t('SPIELE'), () => gamesTab(state)], last];
-  }
-
-  function tabBar(tabs) {
-    const bar = node('nav', 'cup-tabs', ...tabs.map(([name], i) => {
-      const el = button(i === ui.tab ? 'on' : '', name, () => { clearError(); ui.tab = i; ui.all = false; render() });
-      el.setAttribute('role', 'tab');
-      el.setAttribute('aria-selected', String(i === ui.tab));
-      return el;
-    }));
-    bar.setAttribute('role', 'tablist');
-    return bar;
-  }
 
   // Under a full-width view: the next match in one line with its button
   function bar(card) {
@@ -182,34 +106,51 @@
       pairLine(card.names, Sprache.t('gegen'))), startButton(card));
   }
 
-  // Long names get smaller; what still does not fit at the smallest size ends in an ellipsis (CSS)
-  function fit() {
-    for (const el of main.querySelectorAll('.cup-name,.cup-fit')) {
-      el.style.fontSize = '';
-      const floor = parseFloat(getComputedStyle(el).getPropertyValue('--floor'));
-      let size = parseFloat(getComputedStyle(el).fontSize);
-      while (el.scrollWidth > el.clientWidth && size > floor) el.style.fontSize = (size -= 2) + 'px';
-    }
-  }
-
   // Another tournament starts at the first tab again; error: why the menu changed nothing
   function restart(error = '') {
     Object.assign(ui, { tab: 0, all: false, error });
     render();
-    if (error) main.scrollTop = 0;
+    if (ui.error) main.scrollTop = 0;
+  }
+
+  // The tab stays, so the result is seen where it was; the focus goes on to the next match
+  function afterHandResult(error = '') {
+    ui.error = error;
+    render();
+    const next = main.querySelector('.cup-hand') || main.querySelector('.cup-go');
+    if (next) next.focus({ preventScroll: true });
+  }
+
+  // Earlier tournaments that had to make room are named once, behind what else there is to say
+  function sayDropped() {
+    const count = Store.takeDropped();
+    if (!count) return;
+    const text = count === 1 ? Sprache.t('Kein Platz mehr: Das älteste Turnier unter FRÜHERE wurde entfernt.')
+      : Sprache.t('Kein Platz mehr: Die {n} ältesten Turniere unter FRÜHERE wurden entfernt.', { n: count });
+    ui.error = [ui.error, text].filter(Boolean).join(' ');
   }
 
   function render() {
     const cup = shown = Store.load();
+    // Only where the sentence can be seen: the list of earlier tournaments has no line for it
+    if (cup || !Earlier.listed()) sayDropped();
     menuButton.hidden = !cup;
+    // An anchor of the earlier tournaments would outlive this one and hide what is said after it
+    if (cup && Earlier.listed()) Earlier.remember(false);
     running = !!cup && !Tournament.isOver(cup.state);
+    const entry = cup ? null : Earlier.opened();
+    // The game type belongs to the setup: it does not stay above another view
+    if (cup || entry) TournamentSetup.dismiss();
     if (!cup) {
+      if (entry) return Earlier.show(main, entry, restart);
       main.dataset.view = 'setup';
-      return TournamentSetup.show(main, restart);
+      return TournamentSetup.show(main, restart, ui.error);
     }
     main.classList.remove('crowded');
     const { state } = cup, over = !running, card = over ? null : View.card(state);
-    const tabs = tabsFor(cup, card);
+    const tabs = tabsFor(cup, card, ui.all, () => { ui.all = true; render() });
+    const pick = (i) => { clearError(); ui.tab = i; ui.all = false; render() };
+    const nav = () => tabBar(tabs, ui.tab, pick);
     const [, content, wide] = tabs[ui.tab] || tabs[0];
     const full = !!wide || ui.all;
     const top = over ? endCard(cup) : card ? nextCard(card) : waitingCard();
@@ -217,26 +158,53 @@
     const alert = ui.error ? node('p', 'cup-alert', ui.error) : null;
     if (alert) alert.setAttribute('role', 'alert');
     main.dataset.view = full ? 'full' : 'split';
-    const parts = full ? [tabBar(tabs), body, over ? top : bar(card)] : [top, node('section', 'cup-side', tabBar(tabs), body)];
+    const parts = full ? [nav(), body, over ? top : bar(card)] : [top, node('section', 'cup-side', nav(), body)];
     main.replaceChildren(...[alert].concat(parts).filter(Boolean));
-    fit();
+    fit(main);
   }
 
   // A write of another tab: the setup is only replaced by a tournament, a half typed name stays
   function storageChanged({ key }) {
+    if (key === Store.ARCHIVE && main.dataset.view === 'setup') return TournamentSetup.refresh();
+    if (key === Store.ARCHIVE && main.dataset.view === 'old') return render();
     if (key !== null && key !== Store.SLOT) return;
-    if (main.dataset.view === 'setup' && !Store.load()) return;
+    if ((main.dataset.view === 'setup' || main.dataset.view === 'old') && !Store.load()) return;
     clearError();
     render();
   }
 
+  // Closed, replaced or covered by a dialog: what was clicked there is out of reach now
+  const gone = (el) => !el.isConnected || !el.getClientRects().length || !!el.closest('[inert],.schleier:not(.an)');
+
+  /* The second half of a double click must not reach what came up under the pointer. Keys are not meant;
+     controls marked to repeat are drawn anew by each step and take one click after the other. */
+  function guardDoubleClick(e) {
+    if (!e.detail) return;
+    const target = e.target.closest('button') || e.target, before = tap;
+    const repeats = (el) => !!el.dataset.repeat;
+    if (before && e.timeStamp - before.time < DOUBLE_MS && Math.hypot(e.clientX - before.x, e.clientY - before.y) < DOUBLE_PX
+      && gone(before.target) && !(repeats(before.target) && repeats(target))) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    tap = { target, time: e.timeStamp, x: e.clientX, y: e.clientY };
+  }
+  window.addEventListener('click', guardDoubleClick, true);
+
   menuButton.onclick = () => { clearError(); TournamentMenu.open(restart, shown) };
   // Back from a match (history cache), a change in another tab, another size
-  window.addEventListener('pageshow', (e) => { if (!e.persisted) return; clearError(); render() });
+  window.addEventListener('pageshow', (e) => { if (!e.persisted) return; clearTimeout(leaving); stayed() });
   window.addEventListener('storage', storageChanged);
+  // Back and forward between the list and an earlier tournament
+  window.addEventListener('popstate', () => { TournamentMenu.dismiss(); TournamentSetup.dismiss(); clearError(); render() });
   // The setup is not rebuilt: the on-screen keyboard resizes the window while a name is typed
   window.addEventListener('resize', () => (main.dataset.view === 'setup' ? TournamentSetup.place() : render()));
-  if (document.fonts) document.fonts.ready.then(fit);
+  // Again once the web font is there: the first render measures with the fallback font
+  if (document.fonts) {
+    document.fonts.ready.then(() => fit(main));
+    document.fonts.addEventListener('loadingdone', () => fit(main));
+  }
   // Installed web app on iOS and iPadOS: class for the spacing below the status bar (tournament-page.css)
   if (typeof navigator !== 'undefined' && navigator.standalone === true) document.documentElement.classList.add('web-app');
   if (window.ScreenWake) ScreenWake.start(() => ({ laeuft: running, wuerfe: '' }));

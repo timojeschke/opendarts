@@ -77,7 +77,7 @@
     if (real.length || state.format !== 'league-knockout') return { matches: real, preview: false };
     const entrants = Math.min(state.cut, state.players.filter((p) => p.left === null).length);
     const seeds = Array.from({ length: entrants }, (_, i) => 's' + (i + 1));
-    const matches = core.bracketMatches(seeds, state.legsToWin, state.thirdPlace);
+    const matches = core.bracketMatches(seeds, state.legsToWin, state.thirdPlace, state.finalLegs);
     core.fillBracket(state, matches);
     return { matches, preview: true };
   };

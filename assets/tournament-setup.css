@@ -21,13 +21,23 @@
 .cup .cup-alert{overflow-wrap:anywhere}
 .cup-sheet .cup-alert{margin:0 0 12px;overflow-wrap:anywhere}
 .cup-names{display:flex;flex-wrap:wrap;gap:8px}
-/* Half a row per player; a long name takes a row of its own and ends in an ellipsis beyond that */
-.cup-chip{flex:1 0 calc(50% - 4px);max-width:100%;scroll-margin-bottom:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--row);padding:0 4px 0 16px;background:#1a1d22}
-.cup-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 var(--name)/1.1 var(--hl);text-transform:uppercase;color:var(--weiss)}
+/* Half a row per player; a long name takes a row of its own and breaks beyond that */
+.cup-chip{flex:1 0 auto;min-width:calc(50% - 4px);max-width:100%;scroll-margin-bottom:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--row);padding:0 4px 0 16px;background:#1a1d22}
+.cup-chip span{flex:1;min-width:0;padding:4px 0;overflow-wrap:break-word;font:400 var(--name)/1.1 var(--hl);text-transform:uppercase;color:var(--weiss)}
 .cup-remove{flex:none;width:var(--cross);min-height:var(--cross);padding:0;border:0;background:#262a30;box-shadow:var(--schatten-knopf);color:#b9b8b2;font:400 var(--name)/1 var(--text);cursor:pointer}
+.cup-nums{flex:none;min-width:1.4em;font:400 var(--name)/1.1 var(--hl);color:#ff6166}
+.cup-draw{width:100%}
+.cup-draw[hidden]{display:none}
+/* The round a draw leads to; on the board it stands under the game type */
+.cup-round{display:flex;flex-direction:column;min-width:0;padding:16px;background:#14161a}
+.cup-round:empty{display:none}
+.cup-round-title{margin:0 0 8px;font:400 18px/1.05 var(--hl);letter-spacing:.06em;text-transform:uppercase;color:#b4b3ad}
+.cup-round-pair{display:flex;flex-wrap:wrap;gap:0 .3em;padding:8px 0;border-top:1px solid #262a30;font:400 24px/1.1 var(--hl);text-transform:uppercase;color:var(--weiss)}
+.cup-round-pair>span{min-width:0;overflow-wrap:anywhere}
+.cup-round-pair>i,.cup-round-pair>.cup-alone{font-style:normal;color:#b9b8b2}
 .crowded .cup-chip{min-height:50px}
 .crowded .cup-names{gap:6px}
-.crowded .cup-chip{flex-basis:calc(50% - 3px)}
+.crowded .cup-chip{min-width:calc(50% - 3px)}
 
 .cup-foot{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;background:#1a1d22;padding:12px var(--gutter) max(var(--air),env(safe-area-inset-bottom))}
 .cup-short{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0;background:#14161a;border:1px solid var(--linie);padding:28px 16px}
@@ -40,13 +50,51 @@
 .cup-foot .cup-go{width:100%;max-width:620px;min-height:var(--main-height);font-size:var(--main)}
 .cup-go:disabled{opacity:.45;box-shadow:none;cursor:default;filter:none}
 
+/* The tabs of the setup, and the earlier tournaments */
+.cup-setup-tabs{justify-content:center;margin:0;padding:var(--air) var(--gutter) 0}
+.cup-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cup-middle[hidden],.cup-foot[hidden]{display:none}
+.cup-middle.cup-earlier{margin:0 auto}
+.cup-old{display:flex;flex-direction:column}
+.cup-old-row{display:grid;grid-template-columns:max-content minmax(0,1fr) 16px;align-items:center;gap:4px 12px;width:100%;min-height:72px;padding:12px 16px;border:0;border-top:1px solid #262a30;background:#14161a;color:var(--weiss);text-align:left;cursor:pointer}
+.cup-old-more{grid-column:3;font:400 22px/1 var(--hl);font-style:normal;color:#b4b3ad;text-align:right}
+@media (hover:hover) and (pointer:fine){.cup-old-row:hover{filter:brightness(1.2)}}
+.cup-old-kind{display:block;font:400 22px/1.1 var(--hl);text-transform:uppercase}
+.cup-old-meta,.cup-old-winner small{display:block;font:400 14px/1.3 var(--text);text-transform:none;color:#b4b3ad}
+.cup-old-winner{min-width:0;justify-self:end;text-align:right;overflow-wrap:anywhere;font:400 26px/1.1 var(--hl);text-transform:uppercase;color:#ff6166}
+.cup-old-none{margin:0;text-align:center;font:400 var(--label)/1.4 var(--hl);letter-spacing:.06em;text-transform:uppercase;color:#b9b8b2}
+@media (max-width:600px){
+  .cup-old-row{grid-template-columns:minmax(0,1fr) 16px}
+  .cup-old-more{grid-column:2;grid-row:1/span 2}
+  .cup-old-winner{grid-column:1;grid-row:2}
+  .cup-old-winner{display:flex;align-items:baseline;gap:8px;justify-self:start;text-align:left}
+  .cup-old-winner>small{flex:none;white-space:nowrap}
+  .cup-old-winner>span{min-width:0}
+}
+
+/* One earlier tournament, to look at only: one column, the page scrolls as a whole */
+.app>main.cup[data-view=old]{gap:14px}
+.cup-old-back{align-self:flex-start;min-height:48px;padding:0 18px;background:#1d2025;font-size:20px}
+.cup-old-head{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;min-width:0;text-align:center}
+.cup-old-title{margin:0;font:400 30px/1.05 var(--hl);text-transform:uppercase;color:var(--weiss)}
+.cup-old-date{font:400 15px/1.3 var(--text);color:#b4b3ad}
+.cup-old-champion{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 12px;margin-top:6px;min-width:0;max-width:100%}
+.cup-old-champion>.k{flex:none}
+.cup-old-champion>b{min-width:0;overflow-wrap:anywhere;font:400 34px/1.05 var(--hl);text-transform:uppercase;color:#ff6166}
+main[data-view=old]>.cup-tabs{justify-content:center;margin:8px 0 0}
+main[data-view=old]>.cup-content{flex:none;overflow-x:auto}
+.cup-old-share{align-self:center;width:100%;max-width:420px;font-size:20px}
+main[data-view=old]>.cup-alert{align-self:center;text-align:center}
+.cup-old-delete{align-self:center;flex:none;min-height:48px;margin-top:auto;padding:0 24px;border:0;background:none;color:#b4b3ad;font:400 20px/1.05 var(--hl);letter-spacing:.02em;text-transform:uppercase;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.cup-old-delete:hover{color:var(--weiss)}}
+
 /* The finished tournament: the picture, and the way to the next one */
 .cup-card .cup-go{white-space:normal}
 .cup-again{flex:none;min-height:56px;padding:12px 28px;border:0;background:#23272e;box-shadow:var(--schatten-knopf);color:#fff;font:400 22px/1.05 var(--hl);text-transform:uppercase;cursor:pointer}
 @media (hover:hover) and (pointer:fine){.cup-add:hover,.cup-change:hover,.cup-again:hover,.cup-remove:hover{filter:brightness(1.2)}}
 /* Pressed state and hover timing of the own buttons; the ids lift it over the shared press rule */
-.cup :is(.cup-add,.cup-change,.cup-again,.cup-remove):not(#_):not(#__){transition:filter var(--dauer-hover) var(--ease),background-color var(--dauer-hover) var(--ease),transform var(--dauer-druck) var(--ease)}
-.cup :is(.cup-add,.cup-change,.cup-again,.cup-go,.cup-remove):not(:disabled):not(#_):not(#__):active{transform:scale(.97)}
+.cup :is(.cup-add,.cup-change,.cup-again,.cup-quiet,.cup-remove,.cup-old-row,.cup-old-delete):not(#_):not(#__){transition:filter var(--dauer-hover) var(--ease),background-color var(--dauer-hover) var(--ease),transform var(--dauer-druck) var(--ease)}
+.cup :is(.cup-add,.cup-change,.cup-again,.cup-quiet,.cup-go,.cup-remove,.cup-old-row,.cup-old-delete):not(:disabled):not(#_):not(#__):active{transform:scale(.97)}
 .cup .cup-input:active:not(#_):not(#__){background:#181b20!important;border-color:var(--weiss)!important}
 
 /* A dash stays with the first of two names */
@@ -58,12 +106,11 @@
 
 /* Game type (dialog) */
 .cup-sheet .titel h2{flex:1}
-.cup-values{display:flex;flex-direction:column;gap:12px}
+.cup-values{display:flex;flex-direction:column;gap:8px}
 .cup-field{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:var(--target)}
-.cup-field.wide{flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+.cup-field.wide{flex-direction:column;align-items:stretch;gap:8px}
 .cup-field>.k{font:400 var(--label)/1.05 var(--hl);letter-spacing:.06em;text-transform:uppercase;color:#b9b8b2}
-.cup-values+.cup-field{margin-top:12px}
-.cup-sheet .cup-input{min-height:var(--target);font-size:17px}
+.cup-sheet .cup-input{width:100%;min-height:var(--target);margin-top:16px;font-size:17px}
 .cup-seg{display:flex;background:#1d2025;box-shadow:var(--schatten-knopf)}
 .cup-seg button{flex:1 1 auto;min-width:var(--target);min-height:var(--target);padding:8px 16px;border:0;background:none;color:#b9b8b2;font:400 var(--button)/1.05 var(--hl);letter-spacing:.02em;text-transform:uppercase;cursor:pointer}
 .cup-seg button[aria-pressed=true]{background:#f3f2ee;color:#111}
@@ -75,7 +122,6 @@
 .cup-step button{width:var(--target);min-height:var(--target);padding:0;border:0;background:#23272e;box-shadow:var(--schatten-knopf);color:#fff;font:400 var(--button)/1 var(--hl);cursor:pointer}
 .cup-step button:disabled{opacity:.35;box-shadow:none;cursor:default}
 .cup-step b{width:var(--target);text-align:center;font:400 var(--name)/1 var(--hl);color:var(--weiss)}
-.cup-fixed{font:400 var(--name)/1 var(--hl);color:var(--weiss)}
 
 @media (min-width:600px) and (min-height:601px){
   .cup,.cup-sheet{--gutter:28px;--air:32px;--width:680px;--head:60px;--row:68px;--name:32px;--cross:54px;--label:22px;--line:38px;--button:26px;--target:64px;--main:34px;--main-height:84px}
@@ -86,10 +132,48 @@
   .cup .cup-foot .cup-summary{font-size:30px}
   .cup-foot .cup-change{font-size:26px;min-height:var(--target);padding:8px 22px}
   .cup-again{min-height:64px;font-size:28px}
+  .cup-round{padding:24px}
+  .cup-old-row{min-height:96px;padding:16px 24px}
+  .app>main.cup[data-view=old]{gap:24px}
+  .cup-old-title{font-size:48px}
+  .cup-old-date{font-size:19px}
+  .cup-old-champion>b{font-size:56px}
+  .cup-old-back{min-height:56px;padding:0 24px;font-size:26px}
+  main[data-view=old]>.cup-tabs{margin:12px 0 0}
+  .cup-old-share{max-width:520px;min-height:68px;font-size:26px}
+  .cup-old-delete{min-height:56px;font-size:26px}
+  .cup-old-kind{font-size:30px}
+  .cup-old-winner{font-size:36px}
+  .cup-old-meta,.cup-old-winner small{font-size:17px}
+  .cup-round-title{font-size:22px}
+  .cup-round-pair{padding:12px 0;font-size:34px}
 }
 @media (min-width:1000px) and (min-height:900px){
   .cup,.cup-sheet{--gutter:36px;--air:28px;--width:1200px;--head:64px;--row:80px;--name:40px;--cross:64px;--label:32px;--line:40px;--button:34px;--target:80px;--main:46px;--main-height:100px}
-  .cup-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cup-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;row-gap:16px}
+  .cup-players{grid-row:1/span 2}
+  .cup-round{grid-column:2}
+  .cup-round-title{font-size:28px}
+  .cup-round-pair{font-size:38px}
+  .cup-old-kind{font-size:38px}
+  .app>main.cup[data-view=old]{gap:12px;padding:18px 28px}
+  .cup-old-title{font-size:46px}
+  .cup-old-date{font-size:24px}
+  .cup-old-champion{margin-top:0}
+  .cup-old-champion>b{font-size:60px}
+  .cup-old-back{min-height:64px;font-size:32px}
+  main[data-view=old]>.cup-tabs{margin:0}
+  main.cup[data-view=old] .cup-table td{height:74px}
+  main.cup[data-view=old] .cup-table td:is(.nm){font-size:48px}
+  /* Read from the board: names shrink less before they break */
+  main.cup[data-view=old] .cup-table .cup-fit{--floor:36px}
+  main.cup[data-view=old] .cup-tree .cup-match span{--floor:26px}
+  main.cup[data-view=old] .cup-slot{min-height:96px}
+  main.cup[data-view=old] .cup-tree .cup-match>div{min-height:47px}
+  .cup-old-share{max-width:640px;min-height:72px;font-size:32px}
+  .cup-old-delete{min-height:64px;font-size:32px}
+  .cup-old-winner{font-size:46px}
+  .cup-old-meta,.cup-old-winner small{font-size:22px}
   .cup-new .cup-input,.cup-sheet .cup-input{font-size:28px}
   .cup .cup-alert,.cup-sheet .cup-alert{font-size:32px}
   /* Read from a distance: game type line and its button. Two classes, to win over the paragraph size of the page */
@@ -100,4 +184,4 @@
   .cup-foot{padding-bottom:24px}
   .cup-again{min-height:80px;font-size:34px}
 }
-@media (prefers-reduced-motion:reduce){.cup button.cup-add,.cup button.cup-change,.cup button.cup-again,.cup button.cup-go,.cup button.cup-remove,.cup-sheet button{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.cup button.cup-add,.cup button.cup-change,.cup button.cup-again,.cup button.cup-quiet,.cup button.cup-go,.cup button.cup-remove,.cup-sheet button{transition:none!important}}

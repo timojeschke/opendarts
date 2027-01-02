@@ -220,7 +220,7 @@ test('nothing is sent anywhere: the script knows no way out but the share sheet 
 });
 
 test('a font or a logo that does not load still gives a picture with all its words', async () => {
-  const fonts = { load: () => Promise.reject(new Error('NetworkError')), ready: new Promise(() => {}) };
+  const fonts = { load: () => Promise.reject(new Error('NetworkError')), ready: new Promise(() => {}), addEventListener() {} };
   for (const broken of [{ fonts }, { logo: false }]) {
     const d = device(broken);
     await d.Winner.share(d.cup);
@@ -254,7 +254,7 @@ test('after a picture that failed the next tap draws again, and the old sentence
 test('the picture is drawn only after its own font has been asked for and has arrived', async () => {
   const asked = [];
   let arrive;
-  const fonts = { load: (font) => { asked.push(font); return new Promise((resolve) => { arrive = resolve; }); }, ready: new Promise(() => {}) };
+  const fonts = { load: (font) => { asked.push(font); return new Promise((resolve) => { arrive = resolve; }); }, ready: new Promise(() => {}), addEventListener() {} };
   const d = device({ fonts });
   const picture = d.Winner.prepare(d.cup);
   await new Promise((resolve) => setImmediate(resolve));

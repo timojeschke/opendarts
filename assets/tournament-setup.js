@@ -3,17 +3,21 @@
    at once and survives a reload. Names and the title only ever as text. */
 (() => {
   'use strict';
-  const Store = TournamentStore, { LIMITS, FORMATS, CUTS, isName, isInt } = Tournament.core;
+  const Store = TournamentStore, { LIMITS, FORMATS, CUTS, STARTS, OUTS, isName, isInt } = Tournament.core;
   const SLOT = 'od-tournament-draft-v1', GAME_SLOT = 'od-spiel-v1-x01-tournament';
-  const WIDE = '(min-width:1000px) and (min-height:900px)', POINTS = '501';
-  const DEFAULTS = { names: [], title: '', format: 'league', legsToWin: 2, cut: 4, thirdPlace: false, boards: 1 };
-  const formatName = (format) =>
-    ({ league: Sprache.t('Liga'), knockout: Sprache.t('K.-o.'), 'league-knockout': Sprache.t('Liga + K.-o.') })[format];
+  const WIDE = '(min-width:1000px) and (min-height:900px)';
+  const DEFAULTS = { names: [], title: '', format: 'league', legsToWin: 2, cut: 4, thirdPlace: false, boards: 1, drawn: false,
+    start: STARTS[0], out: OUTS[0], finalLegs: 0 };   // 0: the final is as long as the other matches
+  const { formatName } = TournamentView;
 
   const unreadableNotice = () => Sprache.t('Das gespeicherte Turnier ist nicht lesbar. Beim Start wird es ersetzt.');
 
+  const outName = (out) => ({ double: 'Double', single: 'Single' })[out];
+
   let draft = DEFAULTS, view = null, overlay = null;
   let sheetAlert = null;   // the message line of the game type while it is open
+  let closeSheet = null;   // closes the game type while it is open
+  let unstored = false;    // the browser refused the draft: the one in the page is the newer one
 
   const warn = (e) => console.warn('TournamentSetup: ' + ((e && e.name) || 'storage error'));
   const tidy = (text) => text.replace(/\s+/g, ' ').trim();
@@ -45,9 +49,14 @@
       names, title: isName(from.title) ? from.title : '',
       format: FORMATS.includes(from.format) ? from.format : DEFAULTS.format,
       legsToWin: number(from.legsToWin, LIMITS.maxLegs, DEFAULTS.legsToWin),
+      start: STARTS.includes(from.start) ? from.start : DEFAULTS.start,
+      out: OUTS.includes(from.out) ? from.out : DEFAULTS.out,
+      finalLegs: number(from.finalLegs, LIMITS.maxLegs, DEFAULTS.finalLegs),
       cut: CUTS.includes(from.cut) ? from.cut : DEFAULTS.cut,
       thirdPlace: from.thirdPlace === true,
       boards: number(from.boards, LIMITS.maxBoards, DEFAULTS.boards),
+      // A list that lost a name on the way is no longer the one that was drawn
+      drawn: from.drawn === true && names.length >= LIMITS.minPlayers && names.length === [].concat(from.names).length,
     };
   }
 
@@ -58,8 +67,9 @@
     draft = { ...draft, ...patch };
     try {
       localStorage.setItem(SLOT, JSON.stringify(draft));
+      unstored = false;
       if (sheetAlert) sheetAlert.textContent = '';
-    } catch (e) { warn(e); say(Sprache.t('Speichern nicht möglich. Speicher voll oder gesperrt.')) }
+    } catch (e) { warn(e); unstored = true; say(Sprache.t('Speichern nicht möglich. Speicher voll oder gesperrt.')) }
   }
 
   // Cuts the number of players allows; with too few players to start, the smallest one stands for all
@@ -70,8 +80,9 @@
 
   function options(d) {
     return { names: d.names, format: d.format, legsToWin: d.legsToWin, cut: cutOf(d),
-      thirdPlace: thirdPossible(d) && d.thirdPlace, boards: d.boards };
+      thirdPlace: thirdPossible(d) && d.thirdPlace, boards: d.boards, start: d.start, out: d.out, finalLegs: finalOf(d) };
   }
+  const finalOf = (d) => d.finalLegs || d.legsToWin;
 
   function node(tag, className, ...children) {
     const el = document.createElement(tag);
@@ -96,7 +107,11 @@
   // ---------- The page ----------
 
   function summary() {
-    return [formatName(draft.format), POINTS, Sprache.t('{n} LEGS ZUM SIEG', { n: draft.legsToWin })].join(' · ');
+    const final = finalOf(draft);
+    return [formatName(draft.format), String(draft.start), draft.out === 'single' ? 'Single Out' : null,
+      Sprache.t('{n} LEGS ZUM SIEG', { n: draft.legsToWin }),
+      draft.format !== 'league' && final !== draft.legsToWin ? Sprache.t('FINALE {n}', { n: final }) : null,
+    ].filter(Boolean).join(' · ');
   }
 
   function countLine() {
@@ -111,21 +126,41 @@
   function remove(name) {
     const at = draft.names.indexOf(name);
     say('');
-    change({ names: draft.names.filter((other) => other !== name) });
+    change({ names: draft.names.filter((other) => other !== name), drawn: false });
     update();
     const next = view.names.querySelectorAll('button');
     (next[Math.min(at, next.length - 1)] || view.input).focus();
   }
 
-  function chip(name) {
+  function chip(name, at) {
     const cross = button('cup-remove', '×', () => remove(name));
     cross.setAttribute('aria-label', Sprache.t('{name} entfernen', { name }));
-    return node('div', 'cup-chip', node('span', '', name), cross);
+    cross.dataset.repeat = 'name';   // the next name moves under the pointer and can go at once
+    return node('div', 'cup-chip', draft.drawn ? node('i', 'cup-nums', String(at + 1)) : null, node('span', '', name), cross);
+  }
+
+  // The list in a new random order; the card below shows who it pairs first
+  function drawOrder() {
+    say('');
+    change({ names: Tournament.shuffle(draft.names, Math.random), drawn: true });
+    update();
+  }
+
+  // Computed from the draft on every change, so it is always the round the start will make
+  function roundCard() {
+    if (!draft.drawn) return [];
+    const alone = draft.format === 'knockout' ? Sprache.t('Freilos') : Sprache.t('setzt aus');
+    const pairs = Tournament.firstRound(options(draft)).map(([first, second]) => node('div', 'cup-round-pair',
+      node('span', '', first), node('i', '', '–'), node('span', second === null ? 'cup-alone' : '', second ?? alone)));
+    return [node('h2', 'cup-round-title', Sprache.t('Erste Runde · ausgelost')), ...pairs];
   }
 
   // Redraws what follows from the draft; the input keeps its text and focus
   function update() {
     view.names.replaceChildren(...draft.names.map(chip));
+    view.draw.hidden = draft.names.length < LIMITS.minPlayers;
+    view.draw.textContent = draft.drawn ? Sprache.t('NEU AUSLOSEN') : Sprache.t('AUSLOSEN');
+    view.round.replaceChildren(...roundCard());
     view.summary.textContent = summary();
     // A live region: rewriting the same words would have them read out again
     const count = countLine();
@@ -147,7 +182,7 @@
     view.input.focus();
     if (why) return;
     view.input.value = '';
-    change({ names: draft.names.concat(name) });
+    change({ names: draft.names.concat(name), drawn: false });
     update();
     const last = view.names.querySelectorAll('.cup-chip');
     if (last.length && last[last.length - 1].scrollIntoView) last[last.length - 1].scrollIntoView({ block: 'nearest' });
@@ -169,7 +204,11 @@
     if (!Store.save({ state, stats: {}, title: draft.title })) return stopStart(Sprache.t('Speichern nicht möglich. Speicher voll oder gesperrt.'));
     // The stored running match of an earlier tournament has the same match ids
     try { localStorage.removeItem(GAME_SLOT); localStorage.removeItem(SLOT) } catch (e) { warn(e) }
-    view.done();
+    // The next setup starts afresh
+    const { done } = view;
+    view = null;
+    unstored = false;
+    done();
   }
 
   // On the board the line stands beside the players, otherwise in the bar so that a long list never hides it
@@ -178,14 +217,49 @@
     const wide = matchMedia(WIDE).matches;
     if (wide !== view.wide) {
       view.wide = wide;
-      if (wide) view.columns.append(view.short); else view.foot.prepend(view.short);
+      if (wide) view.columns.append(view.short, view.round);
+      else {
+        view.foot.prepend(view.short);
+        view.players.append(view.round);
+      }
     }
     fade();
   }
 
-  function show(main, done) {
-    draft = read();
+  // The two tabs above the setup: a new tournament, or the earlier ones
+  function tabs() {
+    const bar = node('nav', 'cup-tabs cup-setup-tabs', ...[[false, Sprache.t('NEUES TURNIER')], [true, Sprache.t('FRÜHERE')]]
+      .map(([earlier, name]) => {
+        const el = button('', name, () => { say(''); TournamentEarlier.remember(earlier); choose(earlier) });
+        el.setAttribute('role', 'tab');
+        return el;
+      }));
+    bar.setAttribute('role', 'tablist');
+    return bar;
+  }
+  // The setup stays as it is behind the list: a half typed name is still there afterwards
+  function choose(earlier) {
+    view.tabs.querySelectorAll('button').forEach((el, i) => {
+      const on = (i === 1) === earlier;
+      el.className = on ? 'on' : '';
+      el.setAttribute('aria-selected', String(on));
+    });
+    view.middle.hidden = view.foot.hidden = earlier;
+    view.earlier.hidden = !earlier;
+    refresh();
+    fade();
+  }
+  // Read again each time: another tab may have added or removed one
+  function refresh() {
+    if (view && !view.earlier.hidden) view.earlier.replaceChildren(TournamentEarlier.list(view.done));
+  }
+
+  // notice: what the page has to say about the tournament that just left; the next action takes it away
+  function show(main, done, notice = '') {
+    // What the browser did not take lasts in the page, and so does a half typed name
+    if (!unstored) draft = read();
     const input = node('input', 'cup-input');
+    input.value = view ? view.input.value : '';
     input.type = 'text';
     input.autocomplete = 'off';
     input.enterKeyHint = 'done';
@@ -196,8 +270,15 @@
     const alert = node('p', 'cup-alert');
     alert.setAttribute('role', 'alert');
     const names = node('div', 'cup-names');
-    const columns = node('div', 'cup-columns', node('div', 'cup-players', form, alert, names));
-    const scroll = node('div', 'cup-scroll', node('div', 'cup-middle', node('h1', '', Sprache.t('TURNIER ANLEGEN')), columns));
+    const shuffle = button('cup-quiet cup-draw', '', drawOrder);
+    const round = node('div', 'cup-round');
+    round.setAttribute('aria-live', 'polite');
+    const players = node('div', 'cup-players', form, alert, shuffle, names);
+    const columns = node('div', 'cup-columns', players);
+    // The tab says it; the heading stays for screen readers
+    const middle = node('div', 'cup-middle', node('h1', 'cup-hidden', Sprache.t('TURNIER ANLEGEN')), columns);
+    const earlier = node('div', 'cup-middle cup-earlier');
+    const scroll = node('div', 'cup-scroll', middle, earlier);
     const line = node('p', 'cup-summary');
     const short = node('div', 'cup-short', line, button('cup-change', Sprache.t('ÄNDERN'), settings));
     const count = node('p', 'cup-count');
@@ -205,12 +286,14 @@
     count.setAttribute('aria-atomic', 'true');
     const go = button('cup-go', Sprache.t('TURNIER STARTEN'), start);
     const foot = node('div', 'cup-foot', count, go);
-    const notice = Store.unreadable() ? unreadableNotice() : '';
-    view = { main, done, input, alert, notice, names, columns, scroll, summary: line, short, count, start: go, foot, wide: null };
-    main.replaceChildren(scroll, foot);
-    say('');
+    const lasting = Store.unreadable() ? unreadableNotice() : '';
+    view = { main, done, input, alert, notice: lasting, tabs: tabs(), middle, earlier, names, draw: shuffle, round, players, columns, scroll, summary: line, short, count, start: go, foot, wide: null };
+    main.replaceChildren(view.tabs, scroll, foot);
+    say(notice);
     update();
     place();
+    choose(TournamentEarlier.listed());
+    TournamentEarlier.refocus(view.earlier);
   }
 
   // ---------- The game type ----------
@@ -223,6 +306,7 @@
     const group = node('div', 'cup-seg', ...entries.map(([value, text]) => {
       const el = button('', text, () => set(sheet, patch(value), key + value));
       el.setAttribute('aria-pressed', String(value === current));
+      el.dataset.repeat = 'sheet';
       sheet.controls[key + value] = el;
       return el;
     }));
@@ -236,6 +320,7 @@
       const el = button('', sign, () => set(sheet, { [key]: value + by }, key + sign));
       el.setAttribute('aria-label', label);
       el.disabled = value + by < 1 || value + by > max;
+      el.dataset.repeat = 'sheet';
       sheet.controls[key + sign] = el;
       return el;
     };
@@ -248,9 +333,16 @@
     const rows = [
       field(Sprache.t('Format'), choices(sheet, 'format', Sprache.t('Format'), FORMATS.map((f) => [f, formatName(f)]),
         draft.format, (format) => ({ format })), 'wide'),
+      field(Sprache.t('Punkte'), choices(sheet, 'start', Sprache.t('Punkte'), STARTS.map((n) => [n, String(n)]),
+        draft.start, (start) => ({ start }))),
+      field(Sprache.t('Out'), choices(sheet, 'out', Sprache.t('Out'), OUTS.map((o) => [o, outName(o)]), draft.out, (out) => ({ out }))),
       field(Sprache.t('Legs zum Sieg'), stepper(sheet, 'legsToWin', draft.legsToWin, LIMITS.maxLegs,
         Sprache.t('Weniger Legs'), Sprache.t('Mehr Legs'))),
     ];
+    if (draft.format !== 'league') {
+      rows.push(field(Sprache.t('Legs im Finale'), stepper(sheet, 'finalLegs', finalOf(draft), LIMITS.maxLegs,
+        Sprache.t('Weniger Legs im Finale'), Sprache.t('Mehr Legs im Finale'))));
+    }
     if (draft.format === 'league-knockout') {
       rows.push(field(Sprache.t('Kommen weiter'), choices(sheet, 'cut', Sprache.t('Kommen weiter'),
         cutsFor(players).map((cut) => [cut, String(cut)]), cutOf(draft), (cut) => ({ cut }))));
@@ -261,7 +353,6 @@
     }
     rows.push(field(Sprache.t('Boards'), stepper(sheet, 'boards', draft.boards, LIMITS.maxBoards,
       Sprache.t('Weniger Boards'), Sprache.t('Mehr Boards'))));
-    rows.push(field(Sprache.t('Spiel'), node('b', 'cup-fixed', POINTS)));
     sheet.values.replaceChildren(...rows);
   }
 
@@ -281,21 +372,22 @@
     input.autocomplete = 'off';
     input.maxLength = LIMITS.maxName;
     input.value = draft.title;
-    input.placeholder = Sprache.t('freiwillig');
+    input.placeholder = Sprache.t('Turniername (freiwillig)');
     input.setAttribute('aria-label', Sprache.t('Turniername'));
     input.oninput = () => {
       const typed = printable(input.value);
       if (typed !== input.value) input.value = typed;
       change({ title: tidy(typed) });
     };
-    return field(Sprache.t('Turniername'), input, 'wide');
+    return input;
   }
 
   function settings() {
     overlay = node('div', 'schleier');
     overlay.id = 'cupDialog';
     overlay.setAttribute('data-t-aus', '');
-    const close = () => { sheetAlert = null; Dialog.schliessen(overlay, { entfernen: true }) };
+    const close = () => { sheetAlert = closeSheet = null; Dialog.schliessen(overlay, { entfernen: true }) };
+    closeSheet = close;
     const heading = node('h2', '', Sprache.t('Spielart'));
     heading.id = 'cupDialogTitle';
     const cross = button('zu', '×', close);
@@ -314,5 +406,8 @@
     Dialog.oeffnen(overlay);
   }
 
-  window.TournamentSetup = { show, place, tidy, sameName };
+  // The page under the open game type changed: it goes
+  const dismiss = () => { if (closeSheet) closeSheet() };
+
+  window.TournamentSetup = { show, place, refresh, dismiss, tidy, sameName };
 })();

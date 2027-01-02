@@ -11,6 +11,12 @@
   core.VERSION = 1;
   core.FORMATS = ['league', 'knockout', 'league-knockout'];
   core.CUTS = [2, 4, 8];
+  // The X01 rules a tournament can be played with; the first of each is the default
+  core.STARTS = [501, 301];
+  core.OUTS = ['double', 'single'];
+  // A state names its rules only where they differ from the default
+  core.startOf = (state) => state.start || core.STARTS[0];
+  core.outOf = (state) => state.out || core.OUTS[0];
   core.LIMITS = { minPlayers: 2, maxPlayers: 32, maxLegs: 11, maxBoards: 16, maxName: 40, maxMinutesPerLeg: 60,
     maxTime: 8.64e15, maxSeq: 1e9 };
   // Control characters, line breaks and characters that turn the writing direction around
@@ -68,21 +74,26 @@
   }
 
   /* All matches of a bracket for the seeded players (best first). The next power of two is filled with
-     byes (null), which fall to the best seeds. Rounds and slots count from 1. */
-  core.bracketMatches = (seeds, legsToWin, thirdPlace) => {
+     byes (null), which fall to the best seeds. Rounds and slots count from 1. The final may be longer
+     than the other matches. */
+  core.bracketMatches = (seeds, legsToWin, thirdPlace, finalLegs = legsToWin) => {
     if (seeds.length < 2) return [];
     let size = 2;
     while (size < seeds.length) size *= 2;
     const order = seedOrder(size);
     const seeded = (i) => (order[i] <= seeds.length ? seeds[order[i] - 1] : null);
     const matches = [];
+    const rounds = Math.log2(size);
+    const legsOf = (round) => (round === rounds ? finalLegs : legsToWin);
     for (let slot = 1; slot <= size / 2; slot++) {
-      matches.push(knockoutMatch({ round: 1, slot, third: false }, [seeded(2 * slot - 2), seeded(2 * slot - 1)], legsToWin));
+      matches.push(knockoutMatch({ round: 1, slot, third: false }, [seeded(2 * slot - 2), seeded(2 * slot - 1)], legsOf(1)));
     }
     let round = 1;
     for (let count = size / 4; count >= 1; count /= 2) {
       round++;
-      for (let slot = 1; slot <= count; slot++) matches.push(knockoutMatch({ round, slot, third: false }, [null, null], legsToWin));
+      for (let slot = 1; slot <= count; slot++) {
+        matches.push(knockoutMatch({ round, slot, third: false }, [null, null], legsOf(round)));
+      }
     }
     if (thirdPlace && size >= 4) matches.push(knockoutMatch({ round, slot: 2, third: true }, [null, null], legsToWin));
     return matches;
